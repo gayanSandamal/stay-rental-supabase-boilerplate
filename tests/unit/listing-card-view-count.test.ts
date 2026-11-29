@@ -90,7 +90,9 @@ describe('the card renders only a count it was actually given', () => {
   });
 
   it('shows the count in both grid and list view modes', () => {
-    expect(source.match(/<ViewCount/g)?.length).toBe(2);
+    // Both layouts render the shared <Facts> row, which carries the count.
+    expect(source.match(/<ViewCount/g)?.length).toBe(1);
+    expect(source.match(/<Facts listing/g)?.length).toBe(2);
   });
 
   it('singularises one view', () => {

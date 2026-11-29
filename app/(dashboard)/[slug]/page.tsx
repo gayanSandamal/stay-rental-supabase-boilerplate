@@ -140,7 +140,7 @@ export default async function LandlordProfilePage({
 
         {/* Listings grid */}
         {listings.length > 0 ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {listings.map((listing) => (
               <ListingCard
                 key={listing.id}

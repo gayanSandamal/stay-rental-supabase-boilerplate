@@ -35,8 +35,13 @@ export function PublisherInfo({
   const textSize = size === 'lg' ? 'text-base' : size === 'md' ? 'text-sm' : 'text-xs';
   const dateSize = size === 'lg' ? 'text-sm' : size === 'md' ? 'text-xs' : 'text-xs';
 
+  // "Green Lanka … From Green Lanka" says nothing twice.
+  const showSourceContact =
+    !!sourceContactName &&
+    sourceContactName.trim().toLowerCase() !== publisherName.trim().toLowerCase();
+
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 min-w-0">
       <div className="flex items-center flex-wrap gap-2">
         {publisherType === 'business' ? (
           <Building2 className={`${iconSize} text-teal-800`} />
@@ -53,18 +58,11 @@ export function PublisherInfo({
           </span>
         )}
       </div>
-      {teamMemberName && (
-        <p className={`${dateSize} text-gray-500 ml-5`}>
-          by {teamMemberName}
-        </p>
-      )}
-      {sourceContactName && (
-        <p className={`${dateSize} text-gray-500 ml-5`}>
-          From {sourceContactName}
-        </p>
-      )}
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-0.5 ml-5 ${dateSize} text-gray-500`}>
+      {teamMemberName && <span>by {teamMemberName}</span>}
+      {showSourceContact && <span>From {sourceContactName}</span>}
       {showDate && (
-        <div className={`flex items-center gap-1 ml-5`}>
+        <div className="flex items-center gap-1">
           <Calendar className={`${iconSize} text-gray-400`} />
           <span className={`${dateSize} text-gray-500`}>
             {new Date(createdAt).toLocaleDateString('en-US', {
@@ -75,6 +73,7 @@ export function PublisherInfo({
           </span>
         </div>
       )}
+      </div>
     </div>
   );
 }

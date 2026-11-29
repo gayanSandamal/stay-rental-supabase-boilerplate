@@ -18,6 +18,12 @@ import { WhatsAppConciergeButton } from '@/components/whatsapp-concierge-button'
 
 type ViewMode = 'grid' | 'list' | 'map';
 
+const VIEW_MODES = [
+  { mode: 'grid', label: 'Photo cards', icon: Grid },
+  { mode: 'list', label: 'Compact list', icon: List },
+  { mode: 'map', label: 'Map (coming soon)', icon: Map },
+] as const;
+
 interface EnhancedListingsGridProps {
   initialListings: Listing[];
   showPublisher?: boolean;
@@ -123,42 +129,41 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
 
   return (
     <div>
-      {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-        <div className="flex items-center gap-4 flex-wrap">
-          <p className="text-sm text-gray-600">
-            Showing <span className="font-semibold text-gray-900">{listings.length}</span> {listings.length === 1 ? 'listing' : 'listings'}
-          </p>
-          <SaveSearchButton />
-        </div>
+      {/* Toolbar — one row at every width */}
+      <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+        <p className="text-sm text-gray-600 whitespace-nowrap" aria-live="polite">
+          <span className="font-semibold text-gray-900">
+            {listings.length}
+            {hasMore && listings.length >= 20 ? '+' : ''}
+          </span>{' '}
+          {listings.length === 1 ? 'listing' : 'listings'}
+        </p>
 
-        {/* View Toggle */}
-        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
-          <Button
-            variant={viewMode === 'grid' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('grid')}
-            className="rounded-none border-0 h-9"
+        <div className="flex items-center gap-2">
+          <SaveSearchButton />
+          <div
+            role="group"
+            aria-label="Listing layout"
+            className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white"
           >
-            <Grid className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={viewMode === 'list' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('list')}
-            className="rounded-none border-0 h-9"
-          >
-            <List className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={viewMode === 'map' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('map')}
-            className="rounded-none border-0 h-9"
-            disabled
-          >
-            <Map className="h-4 w-4" />
-          </Button>
+            {VIEW_MODES.map(({ mode, label, icon: Icon }) => (
+              <Button
+                key={mode}
+                variant={viewMode === mode ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode(mode)}
+                aria-label={label}
+                aria-pressed={viewMode === mode}
+                className={`rounded-none border-0 h-10 w-11 sm:h-9 sm:w-9 ${
+                  // Not built yet: a dead button is just noise on a phone.
+                  mode === 'map' ? 'hidden sm:inline-flex' : ''
+                }`}
+                disabled={mode === 'map'}
+              >
+                <Icon className="h-4 w-4" />
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -167,7 +172,10 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
         <>
           {viewMode === 'grid' && (
             <>
-              <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+              {/* `grid-cols-1` is load-bearing: without it the phone column is
+                  implicit and sizes to the longest unbroken address, pushing
+                  every card past the edge of the screen. */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
                 {listings.map((listing) => (
                   <ListingCard key={listing.id} listing={listing} showPublisher={showPublisher} />
                 ))}
@@ -188,7 +196,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
           )}
           {viewMode === 'list' && (
             <>
-              <div className="space-y-4">
+              <div className="space-y-3 md:space-y-4">
                 {listings.map((listing) => (
                   <ListingCard key={listing.id} listing={listing} viewMode="list" showPublisher={showPublisher} />
                 ))}
@@ -216,7 +224,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
           )}
         </>
       ) : (
-        <Card className="p-12 text-center">
+        <Card className="p-6 sm:p-12 text-center">
           <div className="max-w-md mx-auto">
             <p className="text-lg font-semibold text-gray-900 mb-2">
               {searchParams.get('search') ? (
