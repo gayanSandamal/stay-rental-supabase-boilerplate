@@ -106,7 +106,7 @@ npm run db:seed-listings   # if you have listing seed data
   pnpm db:migrate-all
   ```
 
-**Search suggestions cron:** The `search_location_suggestions` materialized view is refreshed every 15 minutes via Vercel Cron (`/api/cron/refresh-suggestions`). Ensure `CRON_SECRET` is set in Vercel so the cron can authenticate.
+**Search suggestions cron:** The `search_location_suggestions` materialized view is refreshed hourly by Supabase pg_cron (`/api/cron/refresh-suggestions`). Ensure `CRON_SECRET` is set in Vercel so the cron can authenticate.
 
 ---
 

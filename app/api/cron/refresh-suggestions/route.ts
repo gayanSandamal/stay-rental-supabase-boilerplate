@@ -3,7 +3,7 @@ import { refreshSearchLocationSuggestions } from '@/lib/db/search-suggestions';
 
 /**
  * Vercel Cron: refreshes search_location_suggestions materialized view.
- * Runs every 15 minutes. Secured by CRON_SECRET.
+ * Runs hourly (lib/cron/schedule.ts). Secured by CRON_SECRET.
  */
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get('authorization');
