@@ -68,9 +68,10 @@ export function SaveSearchButton() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5">
+        <Button variant="outline" size="sm" className="gap-1.5 h-10 sm:h-9 rounded-lg">
           <BookmarkPlus className="h-4 w-4" />
-          Save this search
+          <span aria-hidden className="sm:hidden">Save</span>
+          <span className="sr-only sm:not-sr-only">Save this search</span>
         </Button>
       </DialogTrigger>
       <DialogContent>

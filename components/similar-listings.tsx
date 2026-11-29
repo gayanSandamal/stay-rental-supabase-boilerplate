@@ -26,7 +26,7 @@ export async function SimilarListings({
   return (
     <section className="mt-12">
       <h2 className="text-2xl font-bold text-gray-900 mb-6">Similar Listings</h2>
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {similar.map((listing) => (
           <ListingCard
             key={listing.id}

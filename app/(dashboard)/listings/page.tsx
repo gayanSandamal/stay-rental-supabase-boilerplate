@@ -112,14 +112,12 @@ export default function ListingsPage(props: {
    */
   return (
     <main className="min-h-screen bg-[#F7F4ED]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         <Suspense fallback={null}>
           <SignedUpBannerSlot searchParams={props.searchParams} />
         </Suspense>
         {/* Page header + search/filter row */}
-        <div className="mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
-            <div>
+        <div className="mb-3 sm:mb-5">
               {/*
                 Keyword-bearing but STATIC. A filter-aware heading would need
                 `searchParams`, and awaiting that in the page body postpones PPR
@@ -128,17 +126,20 @@ export default function ListingsPage(props: {
                 filter-aware because generateMetadata may await; the visible
                 heading trades that for a shell that paints instantly.
               */}
-              <h1 className="text-3xl font-bold text-gray-900 mb-1">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">
                 Houses &amp; Apartments for Rent in Sri Lanka
               </h1>
               <p className="text-sm text-gray-600">
-                Verified contact numbers, direct from the owner. Filter by power
-                backup, water source, fibre and deposit months.
+                Verified contact numbers, direct from the owner.{' '}
+                <span className="hidden sm:inline">
+                  Filter by power backup, water source, fibre and deposit months.
+                </span>
               </p>
-            </div>
-          </div>
+        </div>
 
-          {/* Search + Filters */}
+        {/* Search + Filters. Pinned under the site header on phones, so refining
+            never means scrolling back up past a screen of photos. */}
+        <div className="sticky top-16 z-30 -mx-4 px-4 py-2 mb-2 bg-[#F7F4ED] sm:static sm:z-auto sm:mx-0 sm:p-0 sm:mb-6">
           <Suspense fallback={
             <div className="flex gap-3">
               <div className="flex-1 h-11 bg-white rounded-xl animate-pulse" />

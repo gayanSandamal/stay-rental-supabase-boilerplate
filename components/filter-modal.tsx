@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormBuilder, FormConfig } from '@/components/form-builder';
 import { formConfigs } from '@/lib/forms';
@@ -109,7 +110,7 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
   // Custom form config
   const filterFormConfig: FormConfig = {
     ...formConfigs.filter,
-    title: 'Filter Listings',
+    title: undefined, // the dialog header already says it
     defaultValues,
     onSubmit: (data) => {
       applyFilters(data);
@@ -123,10 +124,34 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
     },
   };
 
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // Lock the page behind the sheet and let Escape close it.
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+  // Portalled: the search bar that opens this is sticky with a z-index, which
+  // makes a stacking context the site header would otherwise paint over.
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Filter listings"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center"
+    >
       {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -134,12 +159,12 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
       />
       
       {/* Modal */}
-      <div className="relative z-50 w-full max-w-4xl max-h-[90vh] mx-4 bg-white rounded-lg shadow-xl flex flex-col">
+      <div className="relative z-50 w-full max-w-4xl max-h-[92dvh] sm:max-h-[90vh] sm:mx-4 bg-white rounded-t-2xl sm:rounded-lg shadow-xl flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between px-4 py-3 sm:p-6 border-b">
+          <div className="flex items-center gap-2 sm:gap-3">
             <SlidersHorizontal className="h-5 w-5 text-gray-600" />
-            <h2 className="text-xl font-semibold text-gray-900">Filter Listings</h2>
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Filters</h2>
             {hasActiveFilters && (
               <span className="text-sm bg-teal-100 text-teal-900 px-2 py-1 rounded-full">
                 {Array.from(searchParams.keys()).length} active
@@ -160,7 +185,8 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
               variant="ghost"
               size="sm"
               onClick={onClose}
-              className="h-8 w-8 p-0"
+              className="h-10 w-10 p-0"
+              aria-label="Close filters"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -168,35 +194,32 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
         </div>
 
         {/* Content - Scrollable */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div ref={bodyRef} className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
           <FormBuilder config={filterFormConfig} />
         </div>
 
         {/* Footer */}
-        <div className="border-t p-6 flex justify-end gap-3">
+        <div className="border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-6 flex justify-end gap-3">
           <Button
             variant="outline"
             onClick={onClose}
+            className="h-11 sm:h-9"
           >
             Cancel
           </Button>
           <Button
             onClick={() => {
-              // Trigger form submit
-              const form = document.querySelector('form');
-              if (form) {
-                form.requestSubmit();
-              }
+              // THIS form. `document.querySelector('form')` found the page's
+              // search box first, so Apply silently did nothing on /listings.
+              bodyRef.current?.querySelector('form')?.requestSubmit();
             }}
-            className="bg-teal-800 hover:bg-teal-900"
+            className="bg-teal-800 hover:bg-teal-900 h-11 flex-1 sm:h-9 sm:flex-none"
           >
             Apply Filters
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
-
-
-

@@ -1,3 +1,4 @@
+import { utilityLabel } from '@/lib/listings/display';
 import { publisherDisplayName } from '@/lib/publisher-name';
 import { getListingById, getUser, getUserWithLandlord } from '@/lib/db/queries';
 import { TEMPORARY_RENTAL_HELP_TEXT } from '@/lib/forms/listing-form-config';
@@ -507,7 +508,7 @@ export default async function ListingDetailPage({
                   <div className="flex items-center">
                     <Zap className="h-5 w-5 mr-2 text-orange-500" />
                     <span className="text-gray-700">
-                      Power Backup: {listing.powerBackup}
+                      Power Backup: {utilityLabel(listing.powerBackup) ?? 'None'}
                     </span>
                   </div>
                 )}
@@ -515,7 +516,7 @@ export default async function ListingDetailPage({
                   <div className="flex items-center">
                     <Droplet className="h-5 w-5 mr-2 text-cyan-500" />
                     <span className="text-gray-700">
-                      Water Source: {listing.waterSource}
+                      Water Source: {utilityLabel(listing.waterSource) ?? 'None'}
                       {!!listing.waterTankSize && ` (${listing.waterTankSize}L tank)`}
                     </span>
                   </div>

@@ -128,13 +128,14 @@ export function ActiveFiltersChips() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 mb-6">
-      <span className="text-sm text-gray-600 mr-1">Filters:</span>
+    <div className="flex sm:flex-wrap items-center gap-2 mb-3 sm:mb-6 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+      <span className="hidden sm:inline text-sm text-gray-600 mr-1">Filters:</span>
       {activeFilters.map((filter) => (
         <button
           key={filter.key}
           onClick={() => removeFilter(filter.key)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-teal-100 text-teal-900 rounded-full text-sm font-medium hover:bg-teal-200 transition-colors"
+          aria-label={`Remove filter: ${filter.label}`}
+          className="inline-flex flex-shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-2 sm:py-1.5 bg-teal-100 text-teal-900 rounded-full text-sm font-medium hover:bg-teal-200 transition-colors"
         >
           <span>{filter.label}</span>
           <X className="h-3.5 w-3.5" />
@@ -143,7 +144,7 @@ export function ActiveFiltersChips() {
       {activeFilters.length > 1 && (
         <button
           onClick={clearAllFilters}
-          className="inline-flex items-center gap-1 px-3 py-1.5 text-gray-600 hover:text-gray-900 text-sm font-medium underline"
+          className="inline-flex flex-shrink-0 whitespace-nowrap items-center gap-1 px-3 py-1.5 text-gray-600 hover:text-gray-900 text-sm font-medium underline"
         >
           Clear all
         </button>

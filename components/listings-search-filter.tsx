@@ -27,8 +27,8 @@ export function ListingsSearchFilter() {
   };
 
   return (
-    <div className="flex items-center gap-3">
-      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(e); }} className="flex-1">
+    <div className="flex items-center gap-2 sm:gap-3">
+      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(e); }} className="flex-1 min-w-0">
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 z-10 pointer-events-none" />
           <SearchInputWithSuggestions
@@ -44,9 +44,9 @@ export function ListingsSearchFilter() {
                 router.push(`/listings?${params.toString()}`);
               }
             }}
-            placeholder="Search by location, property type, features..."
+            placeholder="Search city or area"
             variant="listings"
-            inputClassName="w-full h-11 pl-10 pr-4 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent shadow-sm"
+            inputClassName="w-full h-11 pl-10 pr-4 bg-white border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent shadow-sm"
           />
         </div>
       </form>

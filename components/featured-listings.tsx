@@ -65,7 +65,7 @@ export async function FeaturedListings() {
           </div>
         </ScrollReveal>
 
-        <ScrollReveal stagger className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ScrollReveal stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {display.map((listing) => (
             <ListingCard
               key={listing.id}
