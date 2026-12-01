@@ -3,6 +3,7 @@ import postgres from 'postgres';
 import * as schema from './schema';
 import dotenv from 'dotenv';
 import { holdInvocationUntilIdle } from './hold-until-idle';
+import { watchedClient } from './stall-watchdog';
 
 dotenv.config();
 
@@ -18,7 +19,7 @@ if (!connectionString) {
 
 const IDLE_TIMEOUT_SECONDS = 2;
 
-export const client = postgres(connectionString, {
+const options = {
   max: process.env.VERCEL ? 1 : 10,
   /*
    * SHORT, BECAUSE EVERY SECOND OF IT IS BILLED — on every DB-touching request.
@@ -83,6 +84,28 @@ export const client = postgres(connectionString, {
    */
   idle_timeout: IDLE_TIMEOUT_SECONDS,
   connect_timeout: 10,
+};
+
+/** The raw pool, for the scripts in lib/db. App code goes through `db`. */
+export const client = postgres(connectionString, options);
+
+/*
+ * What drizzle actually talks to: the same pool behind a stall watchdog that
+ * replaces it if a query stops answering. See lib/db/stall-watchdog.ts for the
+ * 2026-12-01 incident. The first pool IS `client`, so scripts and app share it
+ * until a stall forces a fresh one.
+ */
+const watched = watchedClient({
+  create: (() => {
+    let firstCall = true;
+    return () => {
+      if (firstCall) {
+        firstCall = false;
+        return client;
+      }
+      return postgres(connectionString, options);
+    };
+  })(),
 });
 
 /*
@@ -93,7 +116,7 @@ export const client = postgres(connectionString, {
  * and for why it is not `attachDatabasePool` (throws for postgres-js) or
  * postgres-js's `debug` hook (would put query parameters in error logs).
  */
-export const db = drizzle(client, {
+export const db = drizzle(watched as unknown as typeof client, {
   schema,
   logger: { logQuery: () => holdInvocationUntilIdle(IDLE_TIMEOUT_SECONDS) },
 });
