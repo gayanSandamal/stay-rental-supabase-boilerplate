@@ -570,6 +570,11 @@ a live multi-photo post still yielded exactly one. Do not go looking for a
 parser bug; the bytes are not in the response. But three of our own bugs sat on
 top and made the limit look worse than it is:
 
+- **The album IS in the response (2026-12-01).** `og:image` is one photo, but the
+  embedded JSON carries `all_subattachments` (five nodes at most; the sixth comes
+  from `media/set/?set=pcb.<id>`). `lib/imports/facebook/album.ts` takes an album
+  only if it contains the served og:image, caps at 6, and falls back to the single
+  og:image on any failure. This supersedes the one-photo claim above.
 - **The paste must survive every button on the review screen.** The Post-text
   textarea lives in the re-extract `<form>`; Save and Publish submit a
   *different* one, and neither wrote `rawText` — so an operator who pasted the

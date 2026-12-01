@@ -556,8 +556,8 @@ export function ReviewForm({
           <legend className="mb-2 text-sm font-semibold text-slate-900">Photos</legend>
           <ImageUploader value={photoUrls} onChange={setPhotoUrls} disabled={locked} />
           <p className="text-xs text-slate-500">
-            Facebook only ever hands over the cover photo. Add the rest by uploading them
-            above, copying an image from the post and pressing Ctrl+V / ⌘V, or pasting
+            Importing from a link fetches up to 6 photos from the post. Add any that are
+            missing by uploading them above, copying an image from the post and pressing Ctrl+V / ⌘V, or pasting
             their URLs below.
           </p>
 

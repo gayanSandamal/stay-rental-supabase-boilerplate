@@ -24,6 +24,13 @@
  */
 
 import { GRAPH_API_BASE, socialConfig } from '@/lib/social/config';
+import {
+  embeddedAlbum,
+  MAX_IMPORT_PHOTOS,
+  mergePhotos,
+  photoSetUrl,
+  photoSetUrls,
+} from './album';
 import { embeddedPostText, isTruncatedPreview } from './embedded';
 import { isAllowedFacebookHost, isAllowedImageHost } from './url';
 
@@ -130,10 +137,8 @@ async function readCapped(res: Response): Promise<string> {
  * property-first tag before every content-first one, silently reordering an
  * album. For images that means the cover photo might not come first.
  *
- * Most Facebook posts still expose a single og:image — verified against a live
- * multi-photo post, where the whole 346 KB response contained exactly one image
- * URL. This is for the posts that do emit more, and it costs nothing when they
- * do not.
+ * Most Facebook posts expose a single og:image. The rest of the album is in the
+ * embedded JSON — see ./album.ts.
  */
 function metaContentAll(html: string, property: string): string[] {
   const escaped = property.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -217,7 +222,7 @@ export async function fetchOpenGraph(url: string): Promise<OpenGraphPost | null>
   const title = stripSiteSuffix(metaContent(html, 'og:title'));
   const preview = metaContent(html, 'og:description');
   const description = embeddedPostText(html, preview) ?? preview;
-  const imageUrls = metaContentAll(html, 'og:image');
+  const imageUrls = await albumPhotos(html, metaContentAll(html, 'og:image'));
 
   // A login wall still renders a generic og:title ("Facebook"), so a title on
   // its own proves nothing. Real content has a description or an image.
@@ -230,6 +235,24 @@ export async function fetchOpenGraph(url: string): Promise<OpenGraphPost | null>
   }
 
   return { title, description, truncated, imageUrls };
+}
+
+/**
+ * Every photo on the post, up to MAX_IMPORT_PHOTOS, or just the og:image(s)
+ * when the page carries no album we can prove belongs to it. The second request
+ * happens only when Facebook cut the album short and there is room for more.
+ */
+async function albumPhotos(html: string, ogImages: string[]): Promise<string[]> {
+  const album = embeddedAlbum(html, ogImages[0] ?? null);
+  if (!album) return mergePhotos(ogImages, []);
+
+  let more: string[] = [];
+  if (album.setToken && album.urls.length < Math.min(album.count, MAX_IMPORT_PHOTOS)) {
+    const res = await fetchAllowlisted(photoSetUrl(album.setToken));
+    const page = res?.ok ? await readCapped(res).catch(() => '') : '';
+    more = photoSetUrls(page, album.urls);
+  }
+  return mergePhotos(album.urls, more);
 }
 
 /**
@@ -264,7 +287,7 @@ export async function fetchOwnPagePost(graphId: string): Promise<GraphPost | nul
 
     return {
       message: body.message ?? null,
-      imageUrls: [...new Set(imageUrls)],
+      imageUrls: mergePhotos(imageUrls, []),
       authorName: body.from?.name ?? null,
     };
   } catch (err) {
