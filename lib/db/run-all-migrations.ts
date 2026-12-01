@@ -70,6 +70,7 @@ const MIGRATIONS = [
   '0065_pasted_imports.sql',
   '0067_mcp_connector.sql',
   '0068_key_money_and_import_phones.sql',
+  '0069_import_without_consent_and_optional_rent.sql',
 ];
 
 function splitStatements(sql: string): string[] {

@@ -149,6 +149,7 @@ export function summarizeListing(l: ListingRow & Record<string, any>, origin: st
     title: l.title,
     url: listingUrl(origin, l.id),
     rentPerMonthLKR: num(l.rentPerMonth),
+    priceNegotiable: l.priceNegotiable,
     city: l.city,
     district: l.district,
     propertyType: l.propertyType,

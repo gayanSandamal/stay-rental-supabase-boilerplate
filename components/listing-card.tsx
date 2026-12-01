@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Bed, Bath, Zap, Droplet, Wifi, ShieldCheck, Eye, ArrowRight, Star, Clock, Building2, CalendarClock } from 'lucide-react';
 import { PublisherInfo } from './publisher-info';
+import { NEGOTIABLE_LABEL, parseRent, rentLabel } from '@/lib/listings/rent';
 import { splitLocation, utilityLabel } from '@/lib/listings/display';
 import { TEMPORARY_RENTAL_HELP_TEXT } from '@/lib/forms/listing-form-config';
 import {
@@ -194,10 +195,20 @@ function Publisher({ listing, className = '' }: { listing: any; className?: stri
 }
 
 function Rent({ listing, className = '' }: { listing: any; className?: string }) {
+  const rent = parseRent(listing.rentPerMonth);
   return (
     <div className={`font-extrabold text-slate-900 ${className}`}>
-      LKR {Number(listing.rentPerMonth).toLocaleString('en-US')}
-      <span className="text-xs font-normal text-slate-500 ml-1">/mo</span>
+      {rent === null ? (
+        rentLabel(listing)
+      ) : (
+        <>
+          LKR {rent.toLocaleString('en-US')}
+          <span className="text-xs font-normal text-slate-500 ml-1">/mo</span>
+          {listing.priceNegotiable && (
+            <span className="ml-1.5 text-xs font-medium text-teal-700">{NEGOTIABLE_LABEL}</span>
+          )}
+        </>
+      )}
     </div>
   );
 }

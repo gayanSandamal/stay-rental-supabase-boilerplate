@@ -58,7 +58,8 @@ export function EditListingForm({ listing }: EditListingFormProps) {
     bedrooms: listing.bedrooms,
     bathrooms: listing.bathrooms || undefined,
     areaSqft: listing.areaSqft || undefined,
-    rentPerMonth: Number(listing.rentPerMonth),
+    rentPerMonth: listing.rentPerMonth === null ? '' : Number(listing.rentPerMonth),
+    priceNegotiable: listing.priceNegotiable,
     depositType: upfrontType(listing),
     depositMonths: listing.depositMonths || 3,
     keyMoney: listing.keyMoney ? Number(listing.keyMoney) : undefined,
@@ -127,6 +128,13 @@ export function EditListingForm({ listing }: EditListingFormProps) {
           pricingEnabled || !['visibilitySection', 'exclusive'].includes(field.name)
       )
       .map((field) => {
+        if (field.name === 'rentPerMonth') {
+          return {
+            ...field,
+            required: false,
+            helpText: 'Monthly rent in LKR. Leave empty to show “Price on request”.',
+          };
+        }
         if (field.type === 'contact-numbers') {
           return {
             ...field,

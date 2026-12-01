@@ -9,6 +9,9 @@
  * never arrives is just publishing someone's property without asking. So the
  * question moved to the front, where it cannot silently fail to be asked.
  *
+ * 0069 ADDED ONE STAFF-ONLY EXCEPTION, waiveImportConsent: publish without
+ * asking, unverified and website-only. It never applies to anyone we asked.
+ *
  * SILENCE IS A NO. There is no timeout that publishes anyway. An import with no
  * answer stays `awaiting_consent` forever, and that is the EXPECTED terminal
  * state for most of them — people do not reply to businesses they have never
@@ -30,7 +33,7 @@
  */
 
 import crypto from 'node:crypto';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import { postImports, type PostImport } from '@/lib/db/schema';
 import { logAudit } from '@/lib/db/audit-logger';
@@ -74,8 +77,13 @@ export function hashConsentToken(token: string): string {
  */
 export class ImportConsentError extends Error {}
 
-export function assertImportConsent(record: Pick<PostImport, 'consentGrantedAt'>): void {
-  if (!record.consentGrantedAt) {
+export function assertImportConsent(
+  record: Pick<PostImport, 'consentGrantedAt'> &
+    Partial<Pick<PostImport, 'consentWaivedAt' | 'consentDeclinedAt'>>
+): void {
+  // A waiver (0069) stands in for consent, but nothing outranks a stated NO.
+  const waived = !!record.consentWaivedAt && !record.consentDeclinedAt;
+  if (!record.consentGrantedAt && !waived) {
     throw new ImportConsentError(
       'The owner has not agreed to this listing being published. Send the consent request and wait for their reply.'
     );
@@ -296,6 +304,47 @@ export async function grantManualImportConsent(
     entityId: importId,
     userId: opsUserId,
     metadata: { step: 'consent_granted', channel: 'manual' },
+  }).catch(() => {});
+
+  return updated;
+}
+
+/**
+ * Staff choose to publish WITHOUT asking the owner (0069). Records that choice
+ * and nothing else: `consentGrantedAt` stays null, because nobody agreed, and
+ * publishImport reads that to mark the listing ownerUnconfirmed.
+ *
+ * Two people this can never reach, enforced in the UPDATE itself so a reply
+ * landing mid-click cannot race it:
+ *  - someone who said NO. We told them we would delete everything we hold.
+ *  - someone our template actually reached. It promised "if you do not reply,
+ *    we will not publish it", and that has to stay true.
+ * Gated behind `allowImportWithoutConsent` by the caller.
+ */
+export async function waiveImportConsent(
+  importId: number,
+  opsUserId: number
+): Promise<PostImport | null> {
+  const [updated] = await db
+    .update(postImports)
+    .set({ consentWaivedAt: new Date(), consentWaivedBy: opsUserId, updatedAt: new Date() })
+    .where(
+      and(
+        eq(postImports.id, importId),
+        isNull(postImports.consentDeclinedAt),
+        inArray(postImports.status, ['draft', 'awaiting_consent']),
+        or(isNull(postImports.consentOutcome), ne(postImports.consentOutcome, 'sent'))
+      )
+    )
+    .returning();
+  if (!updated) return null;
+
+  await logAudit({
+    action: 'post_import_published',
+    entityType: 'post_import',
+    entityId: importId,
+    userId: opsUserId,
+    metadata: { step: 'consent_waived', ownerAsked: false, sourceUrl: updated.sourceUrl },
   }).catch(() => {});
 
   return updated;

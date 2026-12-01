@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
       bathrooms: listings.bathrooms,
       areaSqft: listings.areaSqft,
       rentPerMonth: listings.rentPerMonth,
+      priceNegotiable: listings.priceNegotiable,
       depositMonths: listings.depositMonths,
       keyMoney: listings.keyMoney,
       verified: listings.verified,
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
 
   const headers = [
     'ID', 'Title', 'Status', 'Address', 'City', 'District', 'Type',
-    'Bedrooms', 'Bathrooms', 'Area (sqft)', 'Rent/Month (LKR)', 'Deposit (months)', 'Key Money (LKR)',
+    'Bedrooms', 'Bathrooms', 'Area (sqft)', 'Rent/Month (LKR)', 'Negotiable', 'Deposit (months)', 'Key Money (LKR)',
     'Verified', 'Visited', 'Created At', 'Published At', 'Expires At',
     'Landlord Name', 'Landlord Email',
   ];
@@ -64,7 +65,8 @@ export async function GET(request: NextRequest) {
     l.bedrooms,
     l.bathrooms ?? '',
     l.areaSqft ?? '',
-    l.rentPerMonth,
+    l.rentPerMonth ?? '',
+    l.priceNegotiable ? 'Yes' : 'No',
     l.depositMonths ?? '',
     l.keyMoney ?? '',
     l.verified ? 'Yes' : 'No',

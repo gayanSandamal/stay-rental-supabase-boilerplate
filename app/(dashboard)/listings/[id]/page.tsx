@@ -42,6 +42,7 @@ import {
   LISTING_PLACEHOLDER_IMAGE,
   LISTING_PLACEHOLDER_SIZE,
 } from '@/lib/listings/placeholder';
+import { NEGOTIABLE_LABEL, parseRent, rentLabel } from '@/lib/listings/rent';
 import { jsonLdHtml, breadcrumbList, isListingAvailable } from '@/lib/seo/jsonld';
 import Link from 'next/link';
 
@@ -71,7 +72,7 @@ export async function generateMetadata({
   const listing = await getListingById(listingId);
   if (!listing || listing.status !== 'active') return HIDDEN;
 
-  const description = `${listing.bedrooms} bed rental in ${listing.city}${listing.district ? `, ${listing.district}` : ''} - LKR ${Number(listing.rentPerMonth).toLocaleString()}/month. ${listing.description?.slice(0, 140) ?? ''}`;
+  const description = `${listing.bedrooms} bed rental in ${listing.city}${listing.district ? `, ${listing.district}` : ''} - ${rentLabel(listing, '/month')}. ${listing.description?.slice(0, 140) ?? ''}`;
   const listingUrl = `${baseUrl}/listings/${listing.id}`;
   /**
    * A share card with no image previews badly everywhere, so a listing whose
@@ -194,6 +195,7 @@ export default async function ListingDetailPage({
   // (Same rule as lib/listings/publisher-info.ts's resolvePublishers — this
   // page has its own separate inline resolution rather than calling that
   // one, so the fix had to be applied here too.)
+  const rent = parseRent(listing.rentPerMonth);
   let publisherKycVerified = false;
   let publisherWhatsappVerified = false;
 
@@ -234,6 +236,12 @@ export default async function ListingDetailPage({
     }
   }
 
+  // Published without the owner's consent (0069): no badge of any kind.
+  if (listing.ownerUnconfirmed) {
+    publisherKycVerified = false;
+    publisherWhatsappVerified = false;
+  }
+
   const pageBaseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
   const listingUrl = `${pageBaseUrl}/listings/${listing.id}`;
 
@@ -268,9 +276,10 @@ export default async function ListingDetailPage({
     ...(listing.latitude && listing.longitude
       ? { geo: { '@type': 'GeoCoordinates', latitude: listing.latitude, longitude: listing.longitude } }
       : {}),
-    offers: {
+    // An Offer needs a price, so a listing with none carries no offer.
+    ...(rent === null ? {} : { offers: {
       '@type': 'Offer',
-      price: Number(listing.rentPerMonth),
+      price: rent,
       priceCurrency: 'LKR',
       // Rent is monthly. Without a unit the figure reads as a sale price, which
       // for a Colombo apartment is off by two orders of magnitude.
@@ -281,7 +290,7 @@ export default async function ListingDetailPage({
       availability: isListingAvailable(listing)
         ? 'https://schema.org/InStock'
         : 'https://schema.org/SoldOut',
-    },
+    } }),
     numberOfBedrooms: listing.bedrooms,
     numberOfBathroomsTotal: listing.bathrooms ?? undefined,
     floorSize: listing.areaSqft ? { '@type': 'QuantitativeValue', value: listing.areaSqft, unitCode: 'FTK' } : undefined,
@@ -619,9 +628,18 @@ export default async function ListingDetailPage({
             <CardContent>
               <div className="mb-6">
                 <div className="text-3xl font-bold text-gray-900 mb-2">
-                  LKR {Number(listing.rentPerMonth).toLocaleString()}
-                  <span className="text-lg font-normal text-gray-600">/month</span>
+                  {rent === null ? (
+                    rentLabel(listing)
+                  ) : (
+                    <>
+                      LKR {rent.toLocaleString('en-US')}
+                      <span className="text-lg font-normal text-gray-600">/month</span>
+                    </>
+                  )}
                 </div>
+                {rent !== null && listing.priceNegotiable && (
+                  <div className="text-sm font-medium text-teal-700 mb-2">{NEGOTIABLE_LABEL}</div>
+                )}
                 {!!listing.keyMoney && (
                   <div className="text-gray-600 mb-2">
                     Key money: LKR {Number(listing.keyMoney).toLocaleString()}
@@ -629,11 +647,9 @@ export default async function ListingDetailPage({
                 )}
                 {!listing.keyMoney && !!listing.depositMonths && (
                   <div className="text-gray-600 mb-2">
-                    Deposit: {listing.depositMonths} months (
-                    {(
-                      Number(listing.rentPerMonth) * listing.depositMonths
-                    ).toLocaleString()}{' '}
-                    LKR)
+                    Deposit: {listing.depositMonths} months
+                    {rent !== null &&
+                      ` (${(rent * listing.depositMonths).toLocaleString('en-US')} LKR)`}
                   </div>
                 )}
                 {listing.utilitiesIncluded && (
@@ -714,7 +730,7 @@ export default async function ListingDetailPage({
                               <div key={contact.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                                 <div className="flex items-center gap-2 mb-2">
                                   <span className="font-semibold text-sm text-gray-900">{contact.phoneNumber}</span>
-                                  {contact.verified && (
+                                  {contact.verified && !listing.ownerUnconfirmed && (
                                     <span className="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded">
                                       {VERIFIED_NUMBER_LABEL}
                                     </span>
@@ -818,7 +834,7 @@ export default async function ListingDetailPage({
           currentListingId={listing.id}
           city={listing.city}
           bedrooms={listing.bedrooms}
-          rentPerMonth={Number(listing.rentPerMonth)}
+          rentPerMonth={rent}
         />
       )}
       </main>

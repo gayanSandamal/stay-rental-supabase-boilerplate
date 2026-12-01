@@ -476,6 +476,17 @@ with a one-tap edit/remove link. Two flags, both OFF: `enableFacebookImport`
   import stays `awaiting_consent` forever, and that is the expected terminal
   state for most of them. The importer is no longer a way to seed the
   marketplace in bulk — it recruits landlords who actively said yes.
+- **One staff-only exception: `waiveImportConsent` (0069, 2026-12-01).** Behind
+  `allowImportWithoutConsent` (ON, product owner's decision) an operator may
+  publish without asking. It stamps `consent_waived_at`, never
+  `consent_granted_at`, and sets `listings.owner_unconfirmed`, which suppresses
+  every verified badge (listing, landlord, WhatsApp, number) and social sharing
+  until the owner edits the listing. The waiver's own UPDATE refuses anyone who
+  declined and anyone the template actually reached, because that template
+  promised silence means no. Don't relax either.
+- **`listings.rent_per_month` is NULLABLE (0069).** NULL is "no stated price".
+  `Number(null)` is 0, so always go through `lib/listings/rent.ts`; a raw format
+  prints "LKR 0". Price filters exclude such listings and sorts put them last.
 - **One yes covers the website AND social**, because `CONSENT_TEMPLATE_TEXT`
   names Facebook, Instagram and TikTok. That is what makes a single reply real
   consent, and why `socialConsentSource` is now `'whatsapp'` and `ownerAsked`

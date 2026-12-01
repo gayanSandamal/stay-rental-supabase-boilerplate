@@ -1,3 +1,4 @@
+import { rentLabel } from '@/lib/listings/rent';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -76,7 +77,7 @@ export default async function DeleteListingPage({
               </span>
             </p>
             <p className="mt-1 text-sm font-medium text-slate-900">
-              LKR {Number(listing.rentPerMonth).toLocaleString()}/month
+              {rentLabel(listing, '/month')}
             </p>
           </div>
         </CardContent>

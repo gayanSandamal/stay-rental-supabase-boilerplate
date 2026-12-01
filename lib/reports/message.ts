@@ -123,7 +123,7 @@ export function buildNudge(
   }
 
   const top = data.topListing;
-  if (top && marketAvgRent && marketAvgRent > 0) {
+  if (top && top.rentPerMonth !== null && marketAvgRent && marketAvgRent > 0) {
     const overPct = Math.round((top.rentPerMonth / marketAvgRent - 1) * 100);
     if (overPct >= 15) {
       return `Similar ${top.bedrooms}BR homes in ${top.city} average LKR ${marketAvgRent.toLocaleString('en-LK')} — yours is ${overPct}% above, which is the usual reason views stay low.`;

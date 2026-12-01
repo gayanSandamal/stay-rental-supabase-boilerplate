@@ -167,7 +167,9 @@ export const listings = pgTable('listings', {
   areaSqft: integer('area_sqft'),
   
   // Pricing
-  rentPerMonth: decimal('rent_per_month', { precision: 12, scale: 2 }).notNull(),
+  /** NULL = no stated price (0069). Never format directly; see lib/listings/rent.ts. */
+  rentPerMonth: decimal('rent_per_month', { precision: 12, scale: 2 }),
+  priceNegotiable: boolean('price_negotiable').notNull().default(false),
   depositMonths: integer('deposit_months').default(3),
   /** Lump sum in LKR, INSTEAD of a deposit — see lib/listings/upfront.ts (0068). */
   keyMoney: decimal('key_money', { precision: 12, scale: 2 }),
@@ -200,6 +202,11 @@ export const listings = pgTable('listings', {
   isTemporary: boolean('is_temporary').default(false), // Landlord-declared shorter-duration listing, still within normal lease terms
 
   // Verification
+  /**
+   * Staff published this import without the owner's consent (0069): no
+   * verified badge of any kind may render on it. Cleared when the owner edits it.
+   */
+  ownerUnconfirmed: boolean('owner_unconfirmed').notNull().default(false),
   verified: boolean('verified').notNull().default(false),
   verifiedAt: timestamp('verified_at'),
   verifiedBy: integer('verified_by').references(() => users.id),
@@ -921,6 +928,11 @@ export const postImports = pgTable('post_imports', {
    * publishImport() reads this to label socialConsentSource honestly.
    */
   consentSource: varchar('consent_source', { length: 20 }),
+  /** Staff published without asking (0069). NOT consent: see waiveImportConsent. */
+  consentWaivedAt: timestamp('consent_waived_at'),
+  consentWaivedBy: integer('consent_waived_by').references(() => users.id, {
+    onDelete: 'set null',
+  }),
   /**
    * sha256 of the preview token in the consent message's URL button, never the
    * token itself — same rule as landlord_access_tokens. It resolves to a

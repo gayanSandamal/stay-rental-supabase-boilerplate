@@ -44,7 +44,7 @@ export interface ReportListingRow {
   status: string;
   city: string;
   bedrooms: number;
-  rentPerMonth: number;
+  rentPerMonth: number | null;
   expiresAt: Date | null;
   views: number;
   previousViews: number;
@@ -115,7 +115,7 @@ export async function getLandlordReportData(
     status: r.status,
     city: r.city,
     bedrooms: r.bedrooms,
-    rentPerMonth: Number(r.rentPerMonth),
+    rentPerMonth: r.rentPerMonth === null ? null : Number(r.rentPerMonth),
     expiresAt: r.expiresAt,
     views: Number(r.views ?? 0),
     previousViews: Number(r.previousViews ?? 0),
@@ -173,7 +173,7 @@ export async function getMarketAvgRent(
   const [row] = await db
     .select({
       avgRent: sql<number | null>`avg(${listings.rentPerMonth})`,
-      comparables: sql<number>`count(*)`,
+      comparables: sql<number>`count(${listings.rentPerMonth})`,
     })
     .from(listings)
     .where(
