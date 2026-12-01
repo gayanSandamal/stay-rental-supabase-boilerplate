@@ -33,6 +33,8 @@ export interface ParsedIntake {
    * every parser construction site leaves it out.
    */
   keyMoney?: number | null;
+  /** Set by hand on the import review screen (0069), never extracted. */
+  priceNegotiable?: boolean;
   description: string | null;
   /** Required-for-publication fields the message didn't contain. */
   missingFields: string[];

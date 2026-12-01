@@ -40,6 +40,7 @@ describe('hard delete clears every blocking foreign key', () => {
     ['listings', 'rejectedBy'],
     ['listings', 'createdBy'],
     ['postImports', 'importedBy'],
+    ['postImports', 'consentWaivedBy'],
     ['savedSearches', 'userId'],
     ['socialAccounts', 'connectedBy'],
     ['userContactNumbers', 'verifiedBy'],

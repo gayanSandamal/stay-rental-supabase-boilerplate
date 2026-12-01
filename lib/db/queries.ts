@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { parseRent } from '@/lib/listings/rent';
 import { cookies } from 'next/headers';
 import { unstable_rethrow } from 'next/navigation';
 import {
@@ -440,10 +441,11 @@ export async function getActiveListings(filters?: {
         orderByClause = listings.createdAt;
         break;
       case 'price_asc':
-        orderByClause = listings.rentPerMonth;
+        // NULLS LAST both ways: no stated price is neither cheap nor dear.
+        orderByClause = sql`${listings.rentPerMonth} ASC NULLS LAST`;
         break;
       case 'price_desc':
-        orderByClause = desc(listings.rentPerMonth);
+        orderByClause = sql`${listings.rentPerMonth} DESC NULLS LAST`;
         break;
       case 'area_desc':
         orderByClause = desc(listings.areaSqft);
@@ -716,6 +718,8 @@ export async function getListingsForOps(filters?: {
       bathrooms: listings.bathrooms,
       areaSqft: listings.areaSqft,
       rentPerMonth: listings.rentPerMonth,
+      priceNegotiable: listings.priceNegotiable,
+      ownerUnconfirmed: listings.ownerUnconfirmed,
       depositMonths: listings.depositMonths,
       keyMoney: listings.keyMoney,
       utilitiesIncluded: listings.utilitiesIncluded,
@@ -829,11 +833,9 @@ export async function getSimilarListings(
   currentListingId: number,
   city: string,
   bedrooms: number,
-  rentPerMonth: number,
+  rentPerMonth: number | null,
   limit: number = 4
 ) {
-  const priceMin = rentPerMonth * 0.7;
-  const priceMax = rentPerMonth * 1.3;
 
   return await db
     .select({
@@ -843,6 +845,7 @@ export async function getSimilarListings(
       bedrooms: listings.bedrooms,
       bathrooms: listings.bathrooms,
       rentPerMonth: listings.rentPerMonth,
+      priceNegotiable: listings.priceNegotiable,
       photos: listings.photos,
       propertyType: listings.propertyType,
       verified: listings.verified,
@@ -855,10 +858,12 @@ export async function getSimilarListings(
         sql`${listings.id} != ${currentListingId}`,
         or(
           eq(listings.city, city),
-          and(
-            gte(listings.rentPerMonth, priceMin.toString()),
-            lte(listings.rentPerMonth, priceMax.toString())
-          ),
+          rentPerMonth === null
+            ? undefined
+            : and(
+                gte(listings.rentPerMonth, (rentPerMonth * 0.7).toString()),
+                lte(listings.rentPerMonth, (rentPerMonth * 1.3).toString())
+              ),
           eq(listings.bedrooms, bedrooms)
         )
       )
@@ -985,7 +990,7 @@ export type PortfolioListingInput = {
   id: number;
   city: string;
   bedrooms: number;
-  rentPerMonth: string | number;
+  rentPerMonth: string | number | null;
 };
 
 export type ListingRentComparison = RentComparison;
@@ -1192,13 +1197,14 @@ export async function getPortfolioInsights(
 
     const market = comparablesByPair.get(`${listing.city}|${listing.bedrooms}`) ?? [];
     const others = market.filter((row) => row.id !== listing.id);
-    const rents = others.map((row) => Number(row.rentPerMonth));
-    const yourRent = Number(listing.rentPerMonth);
+    // Listings with no stated price are not comparables, and have none to compare.
+    const rents = others.flatMap((row) => parseRent(row.rentPerMonth) ?? []);
+    const yourRent = parseRent(listing.rentPerMonth);
 
     // Both of these return null below their sample-size floor. That decision is
     // pure and lives in lib/analytics/comparables.ts, so the boundary is
     // testable without a database and there is ONE threshold, not three.
-    const rentComparison = computeRentComparison(yourRent, rents);
+    const rentComparison = yourRent === null ? null : computeRentComparison(yourRent, rents);
     const percentile = computePercentile(
       totalViews,
       market.map((row) => Number(row.views))

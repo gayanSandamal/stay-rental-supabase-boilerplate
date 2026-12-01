@@ -42,6 +42,8 @@ type PublishableListing = {
   landlordId: number;
   businessAccountId?: number | null;
   createdBy?: number | null;
+  /** Published without the owner's consent (0069): no badge may render. */
+  ownerUnconfirmed?: boolean | null;
 };
 
 export async function resolvePublishers<T extends PublishableListing>(
@@ -140,7 +142,9 @@ export async function resolvePublishers<T extends PublishableListing>(
         publisherType: 'business',
         teamMemberName: creator ? publisherDisplayName(creator) : null,
         businessAccountName: accountName,
-        kycVerified: accountsKycById.get(listing.businessAccountId!) ?? false,
+        kycVerified:
+          !listing.ownerUnconfirmed &&
+          (accountsKycById.get(listing.businessAccountId!) ?? false),
         whatsappVerified: false,
       });
       continue;
@@ -152,8 +156,8 @@ export async function resolvePublishers<T extends PublishableListing>(
       publisherType: 'individual',
       teamMemberName: null,
       businessAccountName: null,
-      kycVerified: landlord?.kycVerified ?? false,
-      whatsappVerified: landlord?.whatsappVerified ?? false,
+      kycVerified: !listing.ownerUnconfirmed && (landlord?.kycVerified ?? false),
+      whatsappVerified: !listing.ownerUnconfirmed && (landlord?.whatsappVerified ?? false),
     });
   }
 

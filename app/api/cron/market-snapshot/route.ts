@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     .select({
       city: listings.city,
       bedrooms: listings.bedrooms,
-      sampleSize: sql<number>`count(*)`,
+      sampleSize: sql<number>`count(${listings.rentPerMonth})`,
       avgRent: sql<number>`round(avg(${listings.rentPerMonth}))`,
       medianRent: sql<number>`round(percentile_cont(0.5) within group (order by ${listings.rentPerMonth}))`,
     })
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
       )
     )
     .groupBy(listings.city, listings.bedrooms)
-    .having(sql`count(*) >= ${MIN_COMPARABLES_FOR_RENT}`);
+    .having(sql`count(${listings.rentPerMonth}) >= ${MIN_COMPARABLES_FOR_RENT}`);
 
   if (rows.length === 0) {
     return NextResponse.json({ ok: true, markets: 0 });

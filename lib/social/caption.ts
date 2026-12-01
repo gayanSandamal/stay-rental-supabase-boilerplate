@@ -12,6 +12,7 @@
  * number, so it is scrubbed rather than trusted.
  */
 
+import { rentLabel } from '@/lib/listings/rent';
 import type { SocialPlatform } from './types';
 
 /** What the builders need. A structural subset of the listings row. */
@@ -25,7 +26,8 @@ export interface CaptionListing {
   bedrooms: number;
   bathrooms?: number | null;
   areaSqft?: number | null;
-  rentPerMonth: string | number;
+  rentPerMonth: string | number | null;
+  priceNegotiable?: boolean | null;
   depositMonths?: number | null;
   keyMoney?: string | number | null;
   powerBackup?: string | null;
@@ -152,7 +154,7 @@ function coreLines(listing: CaptionListing, opts: BuildOptions): string[] {
   const lines: string[] = [];
   lines.push(`🏠 ${propertyLine(listing)} for rent in ${locationLine(listing)}`);
   lines.push('');
-  lines.push(`💰 LKR ${formatLkr(listing.rentPerMonth)}/month`);
+  lines.push(`💰 ${rentLabel(listing, '/month')}`);
   if (listing.keyMoney) {
     lines.push(`🔐 Key money LKR ${formatLkr(listing.keyMoney)}`);
   } else if (listing.depositMonths) {
@@ -201,7 +203,7 @@ export function buildInstagramCaption(listing: CaptionListing, opts: BuildOption
 
 export function buildTikTokTitle(listing: CaptionListing): string {
   return clip(
-    `${propertyLine(listing)} in ${locationLine(listing)} — LKR ${formatLkr(listing.rentPerMonth)}/mo`,
+    `${propertyLine(listing)} in ${locationLine(listing)} — ${rentLabel(listing)}`,
     TIKTOK_TITLE_MAX
   );
 }

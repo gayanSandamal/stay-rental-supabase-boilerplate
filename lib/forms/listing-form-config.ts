@@ -152,6 +152,12 @@ export const listingFormConfig: FormConfig = {
       helpText: 'Enter the monthly rental amount in LKR',
     },
     {
+      name: 'priceNegotiable',
+      label: 'Price is negotiable',
+      type: 'checkbox',
+      defaultValue: false,
+    },
+    {
       name: 'depositType',
       label: 'Upfront payment',
       type: 'toggle',

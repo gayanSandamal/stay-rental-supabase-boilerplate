@@ -69,7 +69,9 @@ export function ListingsGrid({ initialListings }: ListingsGridProps) {
       }
 
       // Price filters
-      const rent = Number(listing.rentPerMonth);
+      const rent = listing.rentPerMonth === null ? NaN : Number(listing.rentPerMonth);
+      // No stated price cannot satisfy a price filter.
+      if ((filters.minPrice || filters.maxPrice) && Number.isNaN(rent)) return false;
       if (filters.minPrice && rent < Number(filters.minPrice)) {
         return false;
       }

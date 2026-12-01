@@ -252,6 +252,7 @@ export async function POST(request: NextRequest) {
         bathrooms: toNumberOrNull(bathrooms),
         areaSqft: toNumberOrNull(areaSqft),
         rentPerMonth: Number(rentPerMonth),
+        priceNegotiable: Boolean(body.priceNegotiable),
         depositMonths: upfront.depositMonths,
         keyMoney: upfront.keyMoney,
         utilitiesIncluded: Boolean(utilitiesIncluded),

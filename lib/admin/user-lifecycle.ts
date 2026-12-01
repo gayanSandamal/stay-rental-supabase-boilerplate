@@ -373,6 +373,10 @@ export async function hardDeleteUser(args: {
     .set({ importedBy: null })
     .where(eq(postImports.importedBy, target.id));
   await db
+    .update(postImports)
+    .set({ consentWaivedBy: null })
+    .where(eq(postImports.consentWaivedBy, target.id));
+  await db
     .update(users)
     .set({ bannedBy: null })
     .where(eq(users.bannedBy, target.id));

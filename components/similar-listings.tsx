@@ -6,7 +6,7 @@ interface SimilarListingsProps {
   currentListingId: number;
   city: string;
   bedrooms: number;
-  rentPerMonth: number;
+  rentPerMonth: number | null;
 }
 
 export async function SimilarListings({

@@ -1,3 +1,4 @@
+import { rentLabel } from '@/lib/listings/rent';
 import { getListingsForOps, getUser } from '@/lib/db/queries';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -143,7 +144,7 @@ export default async function ListingsPage(props: {
 
               <div className="flex items-center gap-4 text-sm text-gray-600 mb-2">
                 <span>{listing.bedrooms} bed</span>
-                <span>LKR {Number(listing.rentPerMonth).toLocaleString()}/mo</span>
+                <span>{rentLabel(listing)}</span>
               </div>
 
               {showViewCounts && (

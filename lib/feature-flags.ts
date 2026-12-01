@@ -116,6 +116,13 @@ export const featureFlagDefaults = {
   // satisfy it. See lib/imports/consent.ts.
   allowManualImportConsent: false,
 
+  // Let ops/admin publish an import WITHOUT asking its owner. The listing is
+  // marked ownerUnconfirmed, carries no verified badge and never goes to our
+  // social accounts. A kill switch: ON by the product owner's decision
+  // (2026-12-01). An owner who said no, or was asked and has not answered,
+  // can still never be published this way.
+  allowImportWithoutConsent: true,
+
   // Message the owner after an imported listing publishes. Separate from the
   // flag above so the marketplace can be seeded WITHOUT cold-messaging a few
   // hundred people — the import is reversible, a WhatsApp to a stranger is not.
@@ -418,6 +425,14 @@ export const featureFlagMeta: Record<FeatureFlag, FeatureFlagMeta> = {
     label: 'Manual consent for Facebook imports',
     description:
       'Let ops/admin publish an imported listing after attesting they got the owner’s consent themselves — by phone or WhatsApp chat — instead of waiting on the approved WhatsApp consent template. Useful while WHATSAPP_CONSENT_TEMPLATE is not yet registered. assertImportConsent is still the one gate either way; this only adds a second, audited way to satisfy it — it never bypasses the check.',
+    group: 'Platform',
+    appWide: true,
+    public: false,
+  },
+  allowImportWithoutConsent: {
+    label: 'Publish Facebook imports without consent',
+    description:
+      'Show a "publish without checking the owner’s consent" option on the import review screen. Those listings never carry a verified badge and are never posted to social. Owners who declined, or who were asked and have not answered, cannot be published this way.',
     group: 'Platform',
     appWide: true,
     public: false,

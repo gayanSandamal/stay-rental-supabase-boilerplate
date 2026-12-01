@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, inArray, ne } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import { postImports } from '@/lib/db/schema';
 import { logAudit } from '@/lib/db/audit-logger';
@@ -21,8 +21,13 @@ import {
   ingestRemoteImages,
 } from '@/lib/imports/extract';
 import { ImportPublishError, parsePayload, publishImport } from '@/lib/imports/publish';
-import { grantManualImportConsent, requestImportConsent } from '@/lib/imports/consent';
+import {
+  grantManualImportConsent,
+  requestImportConsent,
+  waiveImportConsent,
+} from '@/lib/imports/consent';
 import { parseKeyMoney } from '@/lib/listings/upfront';
+import { parseRent } from '@/lib/listings/rent';
 import {
   cleanExtraPhones,
   parseExtraPhones,
@@ -436,7 +441,7 @@ export async function publishImportAction(formData: FormData): Promise<void> {
   if (!saved.ownerPhone) {
     redirect(`${BASE_PATH}/${id}?error=incomplete`);
   }
-  if (!parsed.title || !parsed.city || parsed.bedrooms == null || parsed.rentPerMonth == null) {
+  if (!parsed.title || !parsed.city || parsed.bedrooms == null) {
     redirect(`${BASE_PATH}/${id}?error=incomplete`);
   }
   // The switch says key money but there is no amount. Going on would publish
@@ -551,7 +556,7 @@ export async function publishManualConsentAction(formData: FormData): Promise<vo
   if (!saved.ownerPhone) {
     redirect(`${BASE_PATH}/${id}?error=incomplete`);
   }
-  if (!parsed.title || !parsed.city || parsed.bedrooms == null || parsed.rentPerMonth == null) {
+  if (!parsed.title || !parsed.city || parsed.bedrooms == null) {
     redirect(`${BASE_PATH}/${id}?error=incomplete`);
   }
   // The switch says key money but there is no amount. Going on would publish
@@ -587,6 +592,84 @@ export async function publishManualConsentAction(formData: FormData): Promise<vo
     // click retries the publish without re-attesting.
     console.error('[imports] manual-consent publish failed', err);
     redirect(`${BASE_PATH}/${id}?error=publish_failed`);
+  }
+
+  revalidatePath(BASE_PATH);
+  revalidatePath(`${BASE_PATH}/${id}`);
+  redirect(`${BASE_PATH}/${id}?published=1`);
+}
+
+/**
+ * Publish WITHOUT asking the owner (0069). Staff-only, flag-gated, and ticked
+ * explicitly every time. waiveImportConsent refuses anyone who declined or whom
+ * our template reached; publishImport marks the listing ownerUnconfirmed, so it
+ * carries no verified badge and never goes to social.
+ */
+export async function publishWithoutConsentAction(formData: FormData): Promise<void> {
+  const user = await requireStaff();
+  const id = Number(formData.get('importId'));
+  if (!Number.isFinite(id) || id <= 0) redirect(BASE_PATH);
+
+  const flags = await loadFeatureFlags();
+  if (!flags.allowImportWithoutConsent) {
+    redirect(`${BASE_PATH}/${id}?error=no_consent_off`);
+  }
+  if (formData.get('publishWithoutConsent') !== 'on') {
+    redirect(`${BASE_PATH}/${id}?error=no_consent_unticked`);
+  }
+
+  const existing = await db.query.postImports.findFirst({ where: eq(postImports.id, id) });
+  if (!existing) redirect(BASE_PATH);
+  // Before the save below: a declined import was wiped because we promised to
+  // delete it, and a stale tab must not write the details back.
+  if (existing.status !== 'draft' && existing.status !== 'awaiting_consent') {
+    redirect(`${BASE_PATH}/${id}?error=waiver_refused`);
+  }
+
+  // SAVES FIRST, same reason publishImportAction gives.
+  const parsed = mergeParsedFromForm(parsePayload(existing.parsedPayload), formData);
+  const photoUrls = formData
+    .getAll('photoUrls')
+    .map((v) => String(v))
+    .filter(Boolean);
+  const [saved] = await db
+    .update(postImports)
+    .set({
+      rawText: keepRawText(formData, existing.rawText),
+      parsedPayload: JSON.stringify(parsed),
+      photoUrls: photoUrls.length ? JSON.stringify(photoUrls) : null,
+      ...phonesFromForm(formData, existing),
+      ownerName: String(formData.get('ownerName') ?? '').trim() || null,
+      shareOnSocial: formData.get('shareOnSocial') === 'on',
+      updatedAt: new Date(),
+    })
+    .where(
+      and(eq(postImports.id, id), inArray(postImports.status, ['draft', 'awaiting_consent']))
+    )
+    .returning();
+  if (!saved) redirect(`${BASE_PATH}/${id}?error=waiver_refused`);
+
+  if (!saved.ownerPhone || !parsed.title || !parsed.city || parsed.bedrooms == null) {
+    redirect(`${BASE_PATH}/${id}?error=incomplete`);
+  }
+  if (formData.get('depositType') === 'key_money' && parsed.keyMoney == null) {
+    redirect(`${BASE_PATH}/${id}?error=key_money_missing`);
+  }
+  if (unreadablePhones(parseExtraPhones(saved.extraPhones)).length) {
+    redirect(`${BASE_PATH}/${id}?error=bad_extra_phone`);
+  }
+
+  const record = await waiveImportConsent(id, user.id);
+  if (!record) redirect(`${BASE_PATH}/${id}?error=waiver_refused`);
+
+  try {
+    await publishImport(record, user.id);
+  } catch (err) {
+    if (err instanceof ImportPublishError && err.message.includes('already been published')) {
+      redirect(`${BASE_PATH}/${id}?published=1`);
+    }
+    console.error('[imports] no-consent publish failed', err);
+    redirect(`${BASE_PATH}/${id}?error=no_consent_publish_failed`);
   }
 
   revalidatePath(BASE_PATH);
@@ -635,6 +718,7 @@ function fillEmpty(existing: ParsedIntake, fresh: ParsedIntake): ParsedIntake {
     bedrooms: keep('bedrooms'),
     bathrooms: keep('bathrooms'),
     rentPerMonth: keep('rentPerMonth'),
+    priceNegotiable: existing.priceNegotiable,
     depositMonths: keep('depositMonths'),
     keyMoney: keep('keyMoney'),
   };
@@ -687,7 +771,13 @@ function mergeParsedFromForm(base: ParsedIntake, formData: FormData): ParsedInta
     district: text('district'),
     bedrooms: number('bedrooms'),
     bathrooms: number('bathrooms'),
-    rentPerMonth: number('rentPerMonth'),
+    // Blank or zero means the advert states no price (0069).
+    rentPerMonth: parseRent(number('rentPerMonth')),
+    // An unticked checkbox is absent, so the editor's own switch says whether
+    // this submission came from a form that carries it.
+    priceNegotiable: formData.has('depositType')
+      ? formData.get('priceNegotiable') === 'on'
+      : base.priceNegotiable,
     ...upfrontFromForm(),
   };
 }

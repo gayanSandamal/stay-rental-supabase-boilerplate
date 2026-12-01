@@ -1,3 +1,4 @@
+import { rentLabel } from '@/lib/listings/rent';
 import { redirect } from 'next/navigation';
 import {
   getUser,
@@ -176,8 +177,7 @@ export default async function AnalyticsPage() {
                     </span>
                   </div>
                   <p className="text-sm text-slate-500">
-                    {listing.bedrooms}BR in {listing.city} · LKR{' '}
-                    {Number(listing.rentPerMonth).toLocaleString()}/mo
+                    {listing.bedrooms}BR in {listing.city} · {rentLabel(listing)}
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -241,7 +241,8 @@ export default async function AnalyticsPage() {
                           {insight.marketTrend.weeksBack} weeks (LKR{' '}
                           {insight.marketTrend.thenAvgRent.toLocaleString()} → LKR{' '}
                           {insight.marketTrend.nowAvgRent.toLocaleString()})
-                          {Number(listing.rentPerMonth) < insight.marketTrend.nowAvgRent && (
+                          {listing.rentPerMonth !== null &&
+                            Number(listing.rentPerMonth) < insight.marketTrend.nowAvgRent && (
                             <span className="text-slate-600">
                               {' '}
                               · yours is below the new average

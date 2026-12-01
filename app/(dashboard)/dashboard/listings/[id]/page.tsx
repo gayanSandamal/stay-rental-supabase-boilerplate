@@ -1,3 +1,4 @@
+import { rentLabel } from '@/lib/listings/rent';
 import { publisherDisplayName } from '@/lib/publisher-name';
 import { importOriginFor } from '@/lib/imports/origin';
 import { ImportOriginBadge } from '@/components/back-office/import-origin-badge';
@@ -268,7 +269,7 @@ export default async function ListingEditPage({
                 <div>
                   <p className="text-sm font-medium text-gray-700 mb-1">Rent</p>
                   <p className="text-lg font-semibold text-gray-900">
-                    LKR {Number(listing.rentPerMonth).toLocaleString()}/month
+                    {rentLabel(listing, '/month')}
                   </p>
                 </div>
 

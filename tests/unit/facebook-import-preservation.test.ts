@@ -225,6 +225,7 @@ describe('Property 2: Authorization, Concealment, Caching, and Independent Notif
       'discardImportAction',
       'publishImportAction',
       'publishManualConsentAction',
+      'publishWithoutConsentAction',
       'reExtractAction',
       'updateDraftAction',
     ]);
