@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { pushEvent } from '@/lib/analytics/gtm';
 import { useRouter, usePathname } from 'next/navigation';
 import { CheckCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,16 @@ export function SignedUpBanner({ show }: SignedUpBannerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [dismissed, setDismissed] = useState(false);
+  // `signed_up=1` is set exactly once, by the sign-up redirect, and cleared on
+  // dismiss — so this banner mounting with show=true IS the sign-up conversion.
+  // The ref keeps a re-render or Strict Mode double-effect from counting twice.
+  const reported = useRef(false);
+  useEffect(() => {
+    if (show && !reported.current) {
+      reported.current = true;
+      pushEvent({ event: 'sign_up' });
+    }
+  }, [show]);
 
   const clearParam = () => {
     setDismissed(true);

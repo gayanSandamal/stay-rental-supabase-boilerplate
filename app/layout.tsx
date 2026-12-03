@@ -10,6 +10,7 @@ import { publisherDisplayName } from '@/lib/publisher-name';
 import { jsonLdHtml } from '@/lib/seo/jsonld';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { GoogleTagManager } from '@/components/google-tag-manager';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -166,6 +167,8 @@ export default async function RootLayout({
         */}
         <Analytics />
         <SpeedInsights />
+        {/* Renders nothing unless NEXT_PUBLIC_GTM_ID is set (Production only). */}
+        <GoogleTagManager />
       </body>
     </html>
   );
