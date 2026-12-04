@@ -43,7 +43,7 @@ const PROMISES = [
   {
     icon: MessageCircle,
     title: 'Direct to your phone',
-    text: 'Tenants reach you by phone or WhatsApp. No middlemen, no booking fees, no missed leads.',
+    text: 'Tenants reach you directly by phone or WhatsApp, with no booking fees.',
     gradient: 'from-amber-500 to-amber-700',
   },
 ];

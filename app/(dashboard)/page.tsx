@@ -83,7 +83,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Houses & Apartments for Rent in Sri Lanka | Easy Rent',
     description:
-      'Verified mid-to-long-term rentals across Sri Lanka. Deal directly with the owner — no fees, no commission.',
+      'Rentals across Sri Lanka with verified contact numbers. Contact owners and agents directly — free to browse and free to list.',
     images: ['/opengraph-image'],
   },
 };

@@ -50,7 +50,7 @@ export async function generateMetadata({
   // verified contact number and the pre-publish checks.
   const description = parts.length > 0
     ? `Find mid-to-long-term rentals ${parts.join(' ')} in Sri Lanka — 100% free of charge. Verified contact numbers, direct contact with the owner or their agent, and no fees.`
-    : 'Find mid-to-long-term rentals in Sri Lanka, 100% free of charge. Browse apartments, houses, and rooms with verified contact numbers, direct from the owner — free to browse and free to contact.';
+    : 'Find mid-to-long-term rentals in Sri Lanka, 100% free of charge. Browse apartments, houses, and rooms with verified contact numbers, from owners and agents — free to browse and free to contact.';
 
   /*
    * The canonical used to be built FROM the query string, which made every
@@ -130,7 +130,7 @@ export default function ListingsPage(props: {
                 Houses &amp; Apartments for Rent in Sri Lanka
               </h1>
               <p className="text-sm text-gray-600">
-                Verified contact numbers, direct from the owner.{' '}
+                Verified contact numbers, owners and agents.{' '}
                 <span className="hidden sm:inline">
                   Filter by power backup, water source, fibre and deposit months.
                 </span>

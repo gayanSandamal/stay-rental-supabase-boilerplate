@@ -809,6 +809,16 @@ export default async function ListingDetailPage({
                     unless enablePropertyGrouping is on AND this property has
                     more than one attached agent. */}
                 <SiblingAgents listingId={listing.id} />
+
+                {/* We never hold the money, so the one warning that prevents
+                    the most common rental scam belongs where the number is. */}
+                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                  <strong>Never pay an advance or deposit before you have viewed the property</strong>{' '}
+                  and checked who owns it. Easy Rent does not inspect properties or take payments.{' '}
+                  <Link href="/safety" className="font-semibold underline">
+                    Renting safely
+                  </Link>
+                </p>
                 </>
               )}
               {listing.status !== 'active' && (

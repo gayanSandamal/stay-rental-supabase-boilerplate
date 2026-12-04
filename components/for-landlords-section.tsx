@@ -35,7 +35,7 @@ export function ForLandlordsSection() {
             <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
               {pricingEnabled
                 ? 'Post unlimited properties free. Need more visibility? Boost from LKR 250.'
-                : 'Post unlimited properties, totally free of charge. No listing fee, no commission, no subscription — we never ask you for money.'}
+                : 'Post unlimited properties, totally free of charge. No listing fee, no commission, no subscription.'}
             </p>
           </div>
         </ScrollReveal>

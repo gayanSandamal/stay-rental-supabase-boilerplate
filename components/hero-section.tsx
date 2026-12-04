@@ -103,7 +103,7 @@ export function HeroSection({
       <FloatingCard
         icon={fullyFree ? Sparkles : Building2}
         label={fullyFree ? 'Renters & landlords' : foundingMode ? 'Founding Landlords' : 'Across Sri Lanka'}
-        value={fullyFree ? '100% free' : foundingMode ? 'Free to list' : 'Direct from owners'}
+        value={fullyFree ? '100% free' : foundingMode ? 'Free to list' : 'Direct contact'}
         className="top-[18%] right-[5%] animate-float-reverse"
         />
       <FloatingCard

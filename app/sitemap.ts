@@ -59,6 +59,7 @@ const STATIC_ROUTES: Array<{
   { path: '/rentals', changeFrequency: 'daily', priority: 0.8, collection: true },
   { path: '/list-your-property', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/how-to-use', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/safety', changeFrequency: 'yearly', priority: 0.3 },
   { path: '/privacy-policy', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/terms-of-service', changeFrequency: 'yearly', priority: 0.2 },
 ];

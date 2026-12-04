@@ -12,6 +12,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { GoogleTagManager } from '@/components/google-tag-manager';
 import { isStaffSession } from '@/lib/analytics/gtm';
+import { LEGAL } from '@/lib/legal';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -33,7 +34,7 @@ export const maxDuration = 60;
 
 export const metadata: Metadata = {
   title: {
-    default: 'Easy Rent - 100% Free Verified Rentals in Sri Lanka',
+    default: 'Easy Rent - Free House & Apartment Rentals in Sri Lanka',
     template: '%s | Easy Rent',
   },
   // "Verified landlords, property visits" was false in both halves — no
@@ -46,20 +47,20 @@ export const metadata: Metadata = {
   // is evaluated at build time and the flag snapshot is per-instance). It is
   // safe anyway: it claims free listings and free browsing, both of which stay
   // true on every tier — never "the whole platform is free".
-  description: 'Find mid-to-long-term rentals (1-12+ months) in Sri Lanka — 100% free of charge. Free to browse, free to contact owners, and free to list your property. Verified contact numbers and listings checked before they go live.',
+  description: 'Find houses, apartments and rooms for rent in Sri Lanka — short or long term. Free to browse, free to contact owners and agents, and free to list your property. Verified contact numbers and reviewed listings.',
   keywords: ['rental', 'Sri Lanka', 'house rent', 'apartment', 'Colombo', 'mid-term rental', 'long-term rental', 'verified rentals', 'free property listing Sri Lanka', 'list property free', 'free rental listings'],
   openGraph: {
     type: 'website',
     locale: 'en_LK',
     url: baseUrl,
     siteName: 'Easy Rent',
-    title: 'Easy Rent - 100% Free Verified Rentals in Sri Lanka',
-    description: 'Mid-to-long-term rentals in Sri Lanka, 100% free of charge. Free to browse, free to contact the owner, free to list your property — no fees, no commission.',
+    title: 'Easy Rent - Free House & Apartment Rentals in Sri Lanka',
+    description: 'Rentals in Sri Lanka. Free to browse, free to contact owners and agents, free to list your property.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Easy Rent - 100% Free Verified Rentals in Sri Lanka',
-    description: 'Mid-to-long-term rentals in Sri Lanka, 100% free of charge. Free to browse, free to contact, free to list.',
+    title: 'Easy Rent - Free House & Apartment Rentals in Sri Lanka',
+    description: 'Rentals in Sri Lanka. Free to browse, free to contact, free to list.',
   },
   metadataBase: new URL(baseUrl),
   /*
@@ -97,12 +98,12 @@ const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Easy Rent',
-  legalName: 'Easy Rent (Pvt) Ltd',
+  legalName: LEGAL.entityName,
   url: baseUrl,
-  description: 'Sri Lanka\'s trusted platform for verified mid-to-long-term rentals — 100% free of charge to browse, to contact owners, and to list a property.',
+  description: 'Sri Lanka\'s rental platform for short and long-term rentals, with verified contact numbers — free to browse, to contact owners and agents, and to list a property.',
   contactPoint: {
     '@type': 'ContactPoint',
-    email: 'hello@easyrent.lk',
+    email: LEGAL.contactEmail,
     contactType: 'customer service',
     areaServed: 'LK',
   },
@@ -114,7 +115,7 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: 'Easy Rent',
   url: baseUrl,
-  description: 'Find verified mid-to-long-term rentals in Sri Lanka, 100% free of charge.',
+  description: 'Find rentals in Sri Lanka with verified contact numbers. Free to browse and free to list.',
   publisher: {
     '@type': 'Organization',
     name: 'Easy Rent',

@@ -52,7 +52,7 @@ function Header() {
                 EASY RENT
               </span>
               <span className={`hidden sm:block mt-1 text-[9px] font-medium tracking-[0.22em] leading-none transition-colors duration-300 ${isHeroPage && !scrolled ? 'text-white/55' : 'text-slate-500'}`}>
-                VERIFIED RENTALS · SRI LANKA
+                HOMES FOR RENT · SRI LANKA
               </span>
             </div>
           </Link>
