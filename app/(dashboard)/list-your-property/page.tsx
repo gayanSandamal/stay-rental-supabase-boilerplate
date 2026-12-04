@@ -211,11 +211,11 @@ function buildFaqs(conciergeAvailable: boolean, viewCountsEnabled: boolean) {
     },
     {
       q: 'Who talks to the tenants?',
-      a: 'You do, directly. Your verified phone number and WhatsApp appear on the listing — we never sit between you and a tenant, and we never take a commission.',
+      a: 'You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant, and we take no commission when you let your property.',
     },
     {
       q: 'I already posted on ikman or Facebook. Why list here too?',
-      a: 'Because it costs you absolutely nothing to also be here, and it reaches renters who specifically want verified, scam-free listings. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.',
+      a: 'Because it costs you absolutely nothing to also be here, and it reaches renters who want reviewed listings with verified contact numbers. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.',
     },
     {
       q: 'How long until my listing goes live?',
@@ -320,7 +320,7 @@ export default async function ListYourPropertyPage() {
             )}
             <p className="text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed mb-4">
               {founding
-                ? 'Checked before it goes live, and tenants contact you directly. No commission, ever.'
+                ? 'Reviewed listings, and tenants contact you directly. No listing fee and no commission.'
                 : 'Reach tenants looking for mid-to-long-term rentals in Sri Lanka. Hassle-free management.'}
             </p>
             <p className="text-base text-teal-200/90 max-w-xl mx-auto font-medium mb-10">

@@ -160,7 +160,7 @@ function SceneContact({ active }: { active: boolean }) {
         className={`${base} ${active ? 'opacity-100 scale-100' : 'opacity-0 scale-90'} flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200`}
         style={{ transitionDelay: active ? '0.9s' : '0s' }}
       >
-        <span className="text-[10px] font-bold text-amber-700">No middlemen — talk directly</span>
+        <span className="text-[10px] font-bold text-amber-700">Talk to them directly</span>
       </div>
     </div>
   );
