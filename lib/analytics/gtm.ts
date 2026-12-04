@@ -49,7 +49,60 @@ export function isStaffSession(
  */
 export type AnalyticsEvent =
   | { event: 'contact_click'; channel: 'call' | 'whatsapp'; listing_id: number }
-  | { event: 'sign_up' };
+  | { event: 'sign_up' }
+  | { event: 'listing_view'; listing_id: number }
+  | { event: 'search'; search_term: string }
+  | { event: 'filter_apply'; filters: string; filter_count: number }
+  /**
+   * A route change. GA4's own history-based page views are switched OFF in
+   * the stream, because they also fire on `router.replace` — and the filters
+   * rewrite the query string on every tweak, so one renter adjusting a price
+   * slider read as a dozen page views. This fires on PATHNAME changes only.
+   */
+  | { event: 'spa_page_view'; page_location: string; page_path: string; page_title: string };
+
+/** Keys that are not "a filter the renter chose". `search` has its own event. */
+const NOT_A_FILTER = new Set(['search', 'page', 'sortBy', 'view']);
+
+/**
+ * The filter param names actually set, sorted, as one comma list — the value
+ * of `filters` on `filter_apply`. Values are deliberately dropped: "which
+ * filters do renters use" is the question, and a free-text city or a price is
+ * a high-cardinality dimension GA would bucket into (other) anyway.
+ */
+export function activeFilterNames(
+  params: URLSearchParams,
+  filterKeys: readonly string[]
+): string[] {
+  return filterKeys
+    .filter((k) => !NOT_A_FILTER.has(k))
+    .filter((k) => {
+      const v = params.get(k);
+      return v !== null && v !== '' && v !== 'false';
+    })
+    .sort();
+}
+
+/** key=value pairs of the active filters, so a changed VALUE is a new apply. */
+export function filterSignature(params: URLSearchParams, filterKeys: readonly string[]): string {
+  return activeFilterNames(params, filterKeys)
+    .map((k) => `${k}=${params.get(k)}`)
+    .join('&');
+}
+
+/**
+ * A search term safe to send to Google. GA's terms forbid personal data, and
+ * the search box is free text — someone WILL paste a phone number into it.
+ * Any run of 7+ digits (spaces, dashes and dots allowed between them) is
+ * replaced, and the term is trimmed to GA's 100-character parameter limit.
+ * Returns null for an empty term.
+ */
+export function sanitizeSearchTerm(raw: string | null | undefined): string | null {
+  const term = (raw ?? '').trim().replace(/\s+/g, ' ');
+  if (!term) return null;
+  const redacted = term.replace(/\+?\d(?:[\s.\-]?\d){6,}/g, '[number]');
+  return redacted.slice(0, 100).toLowerCase();
+}
 
 type DataLayerWindow = Window & { dataLayer?: unknown[] };
 
