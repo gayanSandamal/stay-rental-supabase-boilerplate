@@ -11,6 +11,7 @@ import { jsonLdHtml } from '@/lib/seo/jsonld';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { GoogleTagManager } from '@/components/google-tag-manager';
+import { isStaffSession } from '@/lib/analytics/gtm';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -198,10 +199,27 @@ export default async function RootLayout({
         <Analytics />
         <SpeedInsights />
         {/* Renders nothing unless NEXT_PUBLIC_GTM_ID is set (Production only). */}
-        <GoogleTagManager />
+        <Suspense fallback={null}>
+          <GoogleTagManagerSlot />
+        </Suspense>
       </body>
     </html>
   );
+}
+
+/**
+ * Loads GTM for everyone except our own staff. Ops and admins spend their day
+ * on the site — browsing public pages to check listings, then clicking into the
+ * back office — and every one of those views would land in the marketplace
+ * numbers. Excluding /back-office by path alone misses both. Impersonation is
+ * staff too, whatever role it is wearing. Below Suspense for the same PPR
+ * reason as the banner slot; getUser() is request-memoized, so this costs no
+ * extra query.
+ */
+async function GoogleTagManagerSlot() {
+  const user = await getUser();
+  if (isStaffSession(user)) return null;
+  return <GoogleTagManager />;
 }
 
 /**

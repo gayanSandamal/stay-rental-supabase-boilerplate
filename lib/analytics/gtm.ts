@@ -32,6 +32,17 @@ export function isUntrackedPath(pathname: string | null | undefined): boolean {
 }
 
 /**
+ * Ops/admin sessions, and any impersonation session, are internal traffic and
+ * get no tag at all.
+ */
+export function isStaffSession(
+  user: { role?: string | null; impersonatedBy?: unknown } | null | undefined
+): boolean {
+  if (!user) return false;
+  return user.role === 'ops' || user.role === 'admin' || Boolean(user.impersonatedBy);
+}
+
+/**
  * The events the site pushes. GTM triggers match on these names, so this
  * union is the contract with the container — renaming one silently stops a
  * GA4 event tag from firing.

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { gtmContainerId, isUntrackedPath, pushEvent } from '@/lib/analytics/gtm';
+import { gtmContainerId, isStaffSession, isUntrackedPath, pushEvent } from '@/lib/analytics/gtm';
 
 describe('gtmContainerId', () => {
   it('accepts a real container id, trimming whitespace from the env var', () => {
@@ -28,6 +28,20 @@ describe('isUntrackedPath', () => {
     expect(isUntrackedPath('/back-officer')).toBe(false);
     expect(isUntrackedPath('/listings')).toBe(false);
     expect(isUntrackedPath(null)).toBe(false);
+  });
+});
+
+describe('isStaffSession', () => {
+  it('tracks visitors, tenants and landlords', () => {
+    expect(isStaffSession(null)).toBe(false);
+    expect(isStaffSession({ role: 'tenant' })).toBe(false);
+    expect(isStaffSession({ role: 'landlord' })).toBe(false);
+  });
+
+  it('never tracks ops, admins, or anyone being impersonated', () => {
+    expect(isStaffSession({ role: 'ops' })).toBe(true);
+    expect(isStaffSession({ role: 'admin' })).toBe(true);
+    expect(isStaffSession({ role: 'tenant', impersonatedBy: { id: 1 } })).toBe(true);
   });
 });
 
