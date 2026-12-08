@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   // coordinated a viewing. This string is the Google snippet — the one piece of
   // copy that gets read by people who never reach the page.
   description:
-    'List your rental property on Easy Rent — totally, 100% free of charge. Unlimited listings for Sri Lanka, no listing fee and no commission. Verified contact numbers, direct tenant calls and WhatsApp, and view counts on every listing.',
+    'List your rental property in Sri Lanka on Easy Rent — free and unlimited, no listing fee. Tenants call or WhatsApp you directly.',
   alternates: {
     canonical: `${baseUrl}/list-your-property`,
   },

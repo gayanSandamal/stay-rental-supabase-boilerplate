@@ -54,7 +54,7 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 export const metadata: Metadata = {
   title: 'How to Use Easy Rent',
   description:
-    "Learn how to find rentals as a renter or list your property as a landlord on Easy Rent — 100% free of charge. Simple step-by-step guides for Sri Lanka's verified rental platform.",
+    'How to find a rental or list your property on Easy Rent, step by step — for renters and landlords in Sri Lanka. Free to browse, free to list.',
   alternates: {
     canonical: `${baseUrl}/how-to-use`,
   },

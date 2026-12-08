@@ -9,6 +9,7 @@ import { jsonLdHtml, breadcrumbList } from '@/lib/seo/jsonld';
 import { ListingsResultsSkeleton } from '../../listings/listings-results-skeleton';
 import { AreaResults } from './area-results';
 import { cityAliases } from '@/lib/seo/area-names';
+import { clampDescription, fitTitle } from '@/lib/seo/snippet';
 
 /*
  * `revalidate = 30`, never `force-dynamic`. The eligibility snapshot is already
@@ -44,11 +45,18 @@ export async function generateMetadata({
   if (!area) return { robots: { index: false, follow: false } };
 
   const where = area.kind === 'district' ? `${area.name} District` : area.name;
-  const title = `Houses & Apartments for Rent in ${where}, Sri Lanka`;
-  const description =
-    `${area.listingCount} verified mid-to-long-term rentals in ${where}. ` +
-    `Deal directly with the owner — free to browse and free to contact. ` +
-    `Compare rent, deposit months, power backup, water source and fibre availability.`;
+  // Longest form that still fits ~60 characters once " | Easy Rent" is added;
+  // "Sri Lanka" goes first because every town name here is already Sri Lankan.
+  const title = fitTitle([
+    `Houses & Apartments for Rent in ${where}, Sri Lanka`,
+    `Houses & Apartments for Rent in ${where}`,
+    `Houses for Rent in ${where}`,
+  ]);
+  const count = `${area.listingCount} ${area.listingCount === 1 ? 'rental' : 'rentals'}`;
+  const description = clampDescription(
+    `${count} in ${where} with verified contact numbers. ` +
+      `Compare rent, deposit, power backup and water, then call the owner directly — free.`
+  );
 
   return {
     title,
