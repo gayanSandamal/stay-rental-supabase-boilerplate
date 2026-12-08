@@ -11,7 +11,7 @@ export const revalidate = 30;
 export const metadata: Metadata = {
   title: 'Rentals by Area in Sri Lanka',
   description:
-    'Browse verified mid-to-long-term rentals by city and district across Sri Lanka — Colombo, Gampaha, Kandy, Galle, Jaffna and more. Free to browse, free to contact the owner.',
+    'Rentals by city and district across Sri Lanka — Colombo, Gampaha, Nugegoda, Dehiwala and more. Verified contact numbers; free to browse and contact the owner.',
   alternates: { canonical: `${SITE_URL}/rentals` },
   openGraph: {
     type: 'website',

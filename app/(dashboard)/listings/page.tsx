@@ -1,4 +1,5 @@
 import { SignedUpBanner } from '@/components/signed-up-banner';
+import { clampDescription } from '@/lib/seo/snippet';
 import { Suspense } from 'react';
 import { ListingsResults } from './listings-results';
 import { ListingsResultsSkeleton } from './listings-results-skeleton';
@@ -49,8 +50,8 @@ export async function generateMetadata({
   // landlord KYC and no property has ever been visited. What is true is the
   // verified contact number and the pre-publish checks.
   const description = parts.length > 0
-    ? `Find mid-to-long-term rentals ${parts.join(' ')} in Sri Lanka — 100% free of charge. Verified contact numbers, direct contact with the owner or their agent, and no fees.`
-    : 'Find mid-to-long-term rentals in Sri Lanka, 100% free of charge. Browse apartments, houses, and rooms with verified contact numbers, from owners and agents — free to browse and free to contact.';
+    ? clampDescription(`Rentals ${parts.join(' ')} in Sri Lanka with verified contact numbers. Contact the owner or their agent directly — free to browse and free to contact.`)
+    : 'Apartments, houses and rooms for rent in Sri Lanka with verified contact numbers. Contact owners and agents directly — free to browse and free to contact.';
 
   /*
    * The canonical used to be built FROM the query string, which made every

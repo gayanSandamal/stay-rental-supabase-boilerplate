@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { HeroSection } from '@/components/hero-section';
 import { TrustSignals } from '@/components/trust-signals';
+import { PopularAreas } from '@/components/popular-areas';
 import { KeyDifferentiators } from '@/components/key-differentiators';
 import { HowItWorks } from '@/components/how-it-works';
 import { PricingSection } from '@/components/pricing-section';
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
     absolute: 'Houses & Apartments for Rent in Sri Lanka | Easy Rent',
   },
   description:
-    'Browse verified mid-to-long-term rentals (1–12+ months) across Sri Lanka. Every contact number is verified and you deal directly with the owner — free to browse, free to contact, free to list. Filter by power backup, water source, fibre and deposit months.',
+    'Houses, apartments and rooms for rent across Sri Lanka with verified contact numbers. Deal directly with the owner — free to browse, free to contact, free to list.',
   alternates: {
     canonical: baseUrl,
   },
@@ -109,7 +110,9 @@ export default async function HomePage() {
             </div>
           </div>
         }>
-          <TrustSignals />
+          <TrustSignals>
+            <PopularAreas />
+          </TrustSignals>
         </Suspense>
 
         <KeyDifferentiators />

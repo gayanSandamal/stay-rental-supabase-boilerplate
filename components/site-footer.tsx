@@ -6,6 +6,8 @@ import { isFeatureEnabled } from '@/lib/feature-flags';
 import { EasyRentMark } from '@/components/brand/easy-rent-logo';
 import { getUser } from '@/lib/db/queries';
 import { LEGAL } from '@/lib/legal';
+import { cachedEligibleAreas } from '@/lib/seo/area-eligibility';
+import { areaPath } from '@/lib/seo/urls';
 
 // Sign-in / create-account links only make sense to visitors without a
 // session; for everyone else they are dead ends dressed up as navigation.
@@ -48,6 +50,30 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
   // session here costs nothing and saves threading a prop through all of them.
   const user = await getUser();
   const footerLinks = buildFooterLinks(!!user);
+  /*
+   * Area pages are the pages that rank for "houses for rent in <town>", and
+   * nothing outside /rentals linked to them. The footer is on the homepage and
+   * the landlord pages, so a column here gives every area internal links from
+   * the site's strongest URLs.
+   *
+   * Read from the in-memory snapshot, never awaited: the footer renders
+   * alongside its page's own queries, and a second checkout on the `max: 1`
+   * pool is the wedge described in lib/seo/area-eligibility.ts. A cold instance
+   * just renders without the column; /rentals, the sitemap and every listing
+   * page warm the snapshot.
+   */
+  const popularAreas = cachedEligibleAreas().slice(0, 8);
+  const linkGroups: Record<string, { href: string; label: string }[]> = {
+    ...footerLinks,
+    ...(popularAreas.length > 0
+      ? {
+          'Rentals by area': [
+            ...popularAreas.map((a) => ({ href: areaPath(a.name), label: a.name })),
+            { href: '/rentals', label: 'All areas' },
+          ],
+        }
+      : {}),
+  };
 
   return (
     <footer
@@ -117,7 +143,9 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
 
       {/* Links grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-10">
+        <div
+          className={`grid grid-cols-2 gap-10 ${popularAreas.length > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+        >
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
             <Link href="/" className="flex items-center gap-2.5 mb-4">
@@ -161,7 +189,7 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
           </div>
 
           {/* Links */}
-          {Object.entries(footerLinks).map(([group, links]) => (
+          {Object.entries(linkGroups).map(([group, links]) => (
             <div key={group}>
               <h4 className="text-xs font-bold tracking-widest text-slate-300 uppercase mb-4">{group}</h4>
               <ul className="space-y-2.5">

@@ -163,13 +163,7 @@ function ImageTrack({
 export function PropertyImagesGallery({ images, title = 'Property' }: PropertyImagesGalleryProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showLightbox, setShowLightbox] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const thumbStripRef = useRef<HTMLDivElement>(null);
-
-  // Ensure component only renders after mount to avoid hydration issues
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const count = images?.length ?? 0;
 
@@ -228,15 +222,15 @@ export function PropertyImagesGallery({ images, title = 'Property' }: PropertyIm
     );
   }
 
-  // Return a placeholder during SSR to avoid hydration mismatch
-  if (!mounted) {
-    return (
-      <div className="w-full h-96 bg-gray-200 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500">Loading images...</p>
-      </div>
-    );
-  }
-
+  /*
+   * The gallery renders on the server. It used to return a "Loading images..."
+   * placeholder until mount, which kept every listing photo out of the HTML:
+   * Google Images never saw them, and the largest image on the page — the LCP
+   * element — could not start downloading until JavaScript had run. Nothing
+   * below reads `window` during render (prefersReducedMotion and the scroll
+   * sync run in effects, the lightbox starts closed), so server and client
+   * markup agree and there is no hydration mismatch to guard against.
+   */
   return (
     <>
       <div className="space-y-4">

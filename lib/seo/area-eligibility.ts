@@ -133,6 +133,35 @@ export async function eligibleAreas(force = false): Promise<EligibleArea[]> {
   return inFlight;
 }
 
+/**
+ * The area pages a listing belongs to, broadest first — the trail a listing's
+ * breadcrumb and "more rentals in …" link point at.
+ *
+ * Only areas with a live page come back: linking a listing to a `/rentals/<x>`
+ * that 404s would spend the link on nothing, and the area gate exists precisely
+ * so thin areas have no page. A district and a city that share a slug
+ * ("Colombo", "Gampaha") collapse to the one page the gate kept.
+ *
+ * Awaiting this on a request path is fine where `eligibleAreas()` is: it is one
+ * cached read per instance per TTL. Call it SEQUENTIALLY after the page's own
+ * queries — never from generateMetadata, which runs concurrently with the body
+ * (see cachedLiveAreaNames above).
+ */
+export async function areaTrailForListing(listing: {
+  city?: string | null;
+  district?: string | null;
+}): Promise<EligibleArea[]> {
+  const areas = await eligibleAreas();
+  const trail: EligibleArea[] = [];
+  for (const name of [listing.district, listing.city]) {
+    if (!name) continue;
+    const slug = areaSlug(name);
+    const area = areas.find((a) => a.slug === slug);
+    if (area && !trail.some((t) => t.slug === area.slug)) trail.push(area);
+  }
+  return trail;
+}
+
 /** The one area matching a `/rentals/<slug>` segment, or null when not eligible. */
 export async function findEligibleArea(slug: string): Promise<EligibleArea | null> {
   const areas = await eligibleAreas();
@@ -153,6 +182,15 @@ export async function findEligibleArea(slug: string): Promise<EligibleArea | nul
 export async function eligibleAreasOrNull(): Promise<EligibleArea[] | null> {
   const areas = await eligibleAreas();
   return loadedAt > 0 ? areas : null;
+}
+
+/**
+ * The eligible areas ALREADY in memory, without touching the database — for
+ * renderers that run concurrently with a page's own queries (the footer). Same
+ * reasoning as cachedLiveAreaNames below; a cold instance returns [].
+ */
+export function cachedEligibleAreas(): readonly EligibleArea[] {
+  return snapshot;
 }
 
 /**
@@ -184,3 +222,4 @@ export async function eligibleAreasOrNull(): Promise<EligibleArea[] | null> {
 export function cachedLiveAreaNames(): ReadonlySet<string> {
   return new Set(snapshot.map((a) => a.name.toLowerCase()));
 }
+

@@ -67,3 +67,25 @@ export function getSignInWhatsAppLink(): string | null {
   if (!number) return null;
   return `https://wa.me/${number}?text=${encodeURIComponent(SIGN_IN_MESSAGE)}`;
 }
+
+/**
+ * Easy Rent's own public profiles (Facebook Page, Instagram, TikTok…), for the
+ * Organization schema's `sameAs`. That list is how search and AI engines join
+ * the site to its social accounts as one entity; it shipped as `[]`.
+ *
+ * Comma-separated in NEXT_PUBLIC_SOCIAL_PROFILE_URLS. Only absolute https URLs
+ * survive — a typo must drop out, not become a claimed identity. Unset = [].
+ */
+export function getSocialProfileUrls(): string[] {
+  const raw = process.env.NEXT_PUBLIC_SOCIAL_PROFILE_URLS ?? '';
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => {
+      try {
+        return new URL(s).protocol === 'https:';
+      } catch {
+        return false;
+      }
+    });
+}

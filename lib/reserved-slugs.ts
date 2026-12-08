@@ -66,6 +66,8 @@ export const RESERVED_SLUGS = new Set([
   'icon',
   'icon.png',
   'icon.svg',
+  // app/llms.txt — the site summary for AI answer engines.
+  'llms.txt',
 
   // Reserved for planned routes, so nobody claims them first. Area landing
   // pages will live under /rentals/<city>.

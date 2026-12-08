@@ -31,7 +31,7 @@ import {
   ListingViewCounts,
   ListingViewCountsSkeleton,
 } from '@/components/listing-view-counts';
-import { Suspense } from 'react';
+import { Fragment, Suspense } from 'react';
 import { db } from '@/lib/db/drizzle';
 import { businessAccountMembers, businessAccounts, users, landlords } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -44,6 +44,9 @@ import {
 } from '@/lib/listings/placeholder';
 import { NEGOTIABLE_LABEL, parseRent, rentLabel } from '@/lib/listings/rent';
 import { jsonLdHtml, breadcrumbList, isListingAvailable } from '@/lib/seo/jsonld';
+import { areaTrailForListing } from '@/lib/seo/area-eligibility';
+import { areaPath } from '@/lib/seo/urls';
+import { clampDescription, plainSnippetText } from '@/lib/seo/snippet';
 import Link from 'next/link';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
@@ -72,7 +75,16 @@ export async function generateMetadata({
   const listing = await getListingById(listingId);
   if (!listing || listing.status !== 'active') return HIDDEN;
 
-  const description = `${listing.bedrooms} bed rental in ${listing.city}${listing.district ? `, ${listing.district}` : ''} - ${rentLabel(listing, '/month')}. ${listing.description?.slice(0, 140) ?? ''}`;
+  // Facts first (they are what a renter scans for), then the landlord's own
+  // words with markdown and emoji stripped, clamped to snippet length. The
+  // district is dropped when it only repeats the city ("Colombo, Colombo").
+  const place =
+    listing.district && listing.district !== listing.city
+      ? `${listing.city}, ${listing.district}`
+      : listing.city;
+  const description = clampDescription(
+    `${listing.bedrooms}-bedroom rental in ${place} – ${rentLabel(listing, '/month')}. ${plainSnippetText(listing.description)}`
+  );
   const listingUrl = `${baseUrl}/listings/${listing.id}`;
   /**
    * A share card with no image previews badly everywhere, so a listing whose
@@ -302,9 +314,23 @@ export default async function ListingDetailPage({
    * it — which threw away the whole point of it. Same trail, same order, so the
    * two can never disagree.
    */
-  const breadcrumbJsonLd = breadcrumbList([
+  /*
+   * The trail runs through the listing's area pages (Home › Rentals › Colombo ›
+   * Nugegoda › listing) rather than straight to /listings. Area pages are the
+   * pages that rank for "houses for rent in <town>", and until this change no
+   * listing linked to one — every listing is now an internal link to its town.
+   * Only areas that currently have a page appear (areaTrailForListing).
+   */
+  const areaTrail =
+    listing.status === 'active' ? await areaTrailForListing(listing) : [];
+  const trail = [
     { name: 'Home', path: '/' },
-    { name: 'Rentals', path: '/listings' },
+    { name: 'Rentals', path: '/rentals' },
+    ...areaTrail.map((a) => ({ name: a.name, path: areaPath(a.name) })),
+  ];
+  const nearestArea = areaTrail[areaTrail.length - 1] ?? null;
+  const breadcrumbJsonLd = breadcrumbList([
+    ...trail,
     { name: listing.title, path: `/listings/${listing.id}` },
   ]);
 
@@ -322,15 +348,17 @@ export default async function ListingDetailPage({
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-5">
-        <ol className="flex items-center gap-1 text-sm text-slate-500">
-          <li>
-            <Link href="/" className="hover:text-teal-700 transition-colors">Home</Link>
-          </li>
-          <li><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></li>
-          <li>
-            <Link href="/listings" className="hover:text-teal-700 transition-colors">Listings</Link>
-          </li>
-          <li><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></li>
+        <ol className="flex flex-wrap items-center gap-1 text-sm text-slate-500">
+          {trail.map((crumb) => (
+            <Fragment key={crumb.path}>
+              <li>
+                <Link href={crumb.path} className="hover:text-teal-700 transition-colors">
+                  {crumb.name}
+                </Link>
+              </li>
+              <li><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></li>
+            </Fragment>
+          ))}
           <li className="text-slate-800 font-medium truncate max-w-[240px]">
             {listing.title}
           </li>
@@ -382,6 +410,15 @@ export default async function ListingDetailPage({
               {/* district repeats the city for district capitals ("Gampaha, Gampaha") */}
               {listing.district && listing.district !== listing.city && `, ${listing.district}`}
             </div>
+            {nearestArea && (
+              <Link
+                href={areaPath(nearestArea.name)}
+                className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-800 mb-4"
+              >
+                More houses &amp; apartments for rent in {nearestArea.name}
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            )}
           </div>
 
           {/* Property Images */}

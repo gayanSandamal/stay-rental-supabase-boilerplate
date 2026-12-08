@@ -1,3 +1,4 @@
+import type React from 'react';
 import { ShieldCheck, CheckCircle2, Phone, Building2 } from 'lucide-react';
 import { getPublicListingCounts, getUser } from '@/lib/db/queries';
 import { isUserPremium, newListingHideHours } from '@/lib/subscription';
@@ -86,7 +87,11 @@ const PRICED_STAT = {
   sub: 'No listing fees, no commission',
 };
 
-export async function TrustSignals() {
+/**
+ * `children` render after this component's own queries have resolved — the
+ * homepage uses that to sequence PopularAreas behind them (see that file).
+ */
+export async function TrustSignals({ children }: { children?: React.ReactNode } = {}) {
   const user = await getUser();
   const isPremium = isUserPremium(user);
   const fullyFree = isPlatformFullyFree();
@@ -99,6 +104,7 @@ export async function TrustSignals() {
   });
 
   return (
+    <>
     <section className="bg-white py-14 border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Was "Trusted by renters across Sri Lanka" — a claim about an
@@ -146,5 +152,7 @@ export async function TrustSignals() {
         </div>
       </div>
     </section>
+    {children}
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import './globals.css';
+import { getSocialProfileUrls } from '@/lib/site-config';
 import type { Metadata, Viewport } from 'next';
 import { Manrope } from 'next/font/google';
 import { getUser } from '@/lib/db/queries';
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
   // is evaluated at build time and the flag snapshot is per-instance). It is
   // safe anyway: it claims free listings and free browsing, both of which stay
   // true on every tier — never "the whole platform is free".
-  description: 'Find houses, apartments and rooms for rent in Sri Lanka — short or long term. Free to browse, free to contact owners and agents, and free to list your property. Verified contact numbers and reviewed listings.',
+  description: 'Find houses, apartments and rooms for rent in Sri Lanka — short or long term. Free to browse, contact owners and agents, and list. Verified contact numbers.',
   keywords: ['rental', 'Sri Lanka', 'house rent', 'apartment', 'Colombo', 'mid-term rental', 'long-term rental', 'verified rentals', 'free property listing Sri Lanka', 'list property free', 'free rental listings'],
   openGraph: {
     type: 'website',
@@ -107,7 +108,9 @@ const organizationJsonLd = {
     contactType: 'customer service',
     areaServed: 'LK',
   },
-  sameAs: [],
+  // app/icon.png is the 512×512 mark; Google wants a square logo ≥112px.
+  logo: `${baseUrl}/icon.png`,
+  sameAs: getSocialProfileUrls(),
 };
 
 const websiteJsonLd = {
