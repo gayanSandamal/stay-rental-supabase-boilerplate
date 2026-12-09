@@ -104,3 +104,23 @@ describe('a listing with no stated rent', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('the review screen never offers a social share it will drop', () => {
+  // 2026-12-08: four imports were published over a waiver with "post this to
+  // Facebook, Instagram and TikTok" still ticked; publishImport rightly
+  // dropped it and nothing reached social, but the screen had said otherwise.
+  const src = code('app/(dashboard)/back-office/imports/[id]/review-form.tsx');
+
+  it('disables and unticks the share box while the waiver is ticked', () => {
+    expect(src).toContain('const socialBlocked = withoutConsent;');
+    expect(src).toContain('const sharing = shareChoice && !socialBlocked;');
+    expect(src).toMatch(/<fieldset disabled=\{locked \|\| socialBlocked\}/);
+    expect(src).toMatch(/name="shareOnSocial"\s+checked=\{sharing\}/);
+    expect(src).not.toContain('defaultChecked={shareOnSocial}');
+  });
+
+  it('matches the publish rule it mirrors', () => {
+    const pub = code('lib/imports/publish.ts');
+    expect(pub).toContain('const shareOnSocial = record.shareOnSocial && !ownerUnconfirmed;');
+  });
+});
