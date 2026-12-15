@@ -94,6 +94,25 @@ export const featureFlagDefaults = {
   // OFF keeps searchNotAvailableMessage — the reply that exists today.
   enableWhatsAppRenterAccounts: false,
 
+  // 0066 — phone auth. Three separate switches on purpose:
+  //   enableSmsAuth / enableWhatsAppOtpAuth gate the CHANNEL — turning one off
+  //   once accounts exist locks those people out of signing back in, so they
+  //   are meant to only ever move off→on.
+  //   enablePhoneSignUp gates CREATION only — turn this off to stop new phone
+  //   accounts (e.g. during an SMS-budget incident) while existing phone
+  //   accounts keep signing in on whichever channel is still on.
+  enableSmsAuth: false,
+  // Held off until Meta business verification completes: an unverified
+  // business is capped at 250 business-initiated conversations/24h, and every
+  // Authentication-template send counts against that.
+  enableWhatsAppOtpAuth: false,
+  enablePhoneSignUp: false,
+  // Landlords cannot self-service publish without a phone number we can reach
+  // — WhatsApp or SMS-verified. Off by default so it ships after linking
+  // exists; there is deliberately no grandfathering clause because production
+  // has no existing email-only landlords (2026-09-17) to break.
+  requirePhoneToPublish: false,
+
   // 0067 — Easy Rent as a remote MCP server (/mcp) that a Claude custom
   // connector signs in to with OAuth. OFF means /mcp answers 503 and
   // /oauth/authorize refuses new grants; existing grants are kept, not revoked,
@@ -394,6 +413,38 @@ export const featureFlagMeta: Record<FeatureFlag, FeatureFlagMeta> = {
     label: 'Self-service phone verification',
     description:
       'Lets landlords verify a contact number added on the website by sending a prefilled code from that number over WhatsApp — the same possession proof the intake pipeline already relies on. Requires the WhatsApp intake pipeline ON and NEXT_PUBLIC_WHATSAPP_SUPPORT set; the button hides itself otherwise. Turning this off stops new codes being issued but still honours codes already sitting in landlords’ chats.',
+    group: 'Platform',
+    appWide: true,
+    public: true,
+  },
+  enableSmsAuth: {
+    label: 'SMS sign-up & sign-in',
+    description:
+      'Lets anyone register or log in with a mobile number and an SMS code, no password. The number is proven to hold a SIM, not an identity — accounts created this way never get the "WhatsApp verified" badge. Public so the sign-in page can show or hide the "Continue with mobile" tile.',
+    group: 'Platform',
+    appWide: true,
+    public: true,
+  },
+  enableWhatsAppOtpAuth: {
+    label: 'WhatsApp code sign-up & sign-in',
+    description:
+      'Lets anyone register or log in with a WhatsApp number and a one-time code delivered by an approved Authentication template (Meta forbids links in these). Recommended over every other method because Meta itself proves possession. Stays off until the Authentication template is approved and, ideally, business verification lifts the 250-conversation/24h cap.',
+    group: 'Platform',
+    appWide: true,
+    public: true,
+  },
+  enablePhoneSignUp: {
+    label: 'Phone sign-up (new accounts)',
+    description:
+      'Allows brand-new accounts to be created via SMS or WhatsApp code. Turn this OFF on its own — leaving enableSmsAuth/enableWhatsAppOtpAuth ON — to stop new phone accounts (e.g. during an SMS-budget incident) without locking out anyone who already has one; sign-in stays working either way.',
+    group: 'Platform',
+    appWide: true,
+    public: true,
+  },
+  requirePhoneToPublish: {
+    label: 'Require a verified phone to publish',
+    description:
+      'Blocks self-service listing creation for accounts with no WhatsApp- or SMS-verified number, and prompts them to verify one first. Ops and admin are exempt. No grandfathering clause — production has no existing email-only landlord to break (2026-09-17).',
     group: 'Platform',
     appWide: true,
     public: true,

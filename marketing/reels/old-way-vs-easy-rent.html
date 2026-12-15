@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<title>Easy Rent reel: the old way vs Easy Rent</title>
+<!--
+  A 30-second 9:16 reel (1080x1920, 30 fps), silent: sound is added afterwards (voiceover.py + mix.py + mux.swift).
+  Every motion is a Web Animation on one timeline, so render.mjs can seek to any frame (window.seek(ms)).
+  Open this file in a browser to watch it play in real time.
+  Text stays inside the Reels safe area: 90 px from the sides, clear of the top 230 px and bottom 380 px.
+  Claims follow marketing/facebook/README.md: free to list and search, verified numbers, direct contact. Never
+  "no commission", "no brokers" or "100% free".
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+Sinhala:wght@600;700;800&display=block" rel="stylesheet">
+<style>
+  :root { --teal:#0F5C5A; --strong:#0A4240; --tint:#E2EFED; --gold:#F2B530; --paper:#F6F3EC; --ink:#1F2933; --muted:#66707A;
+          --red:#C0392B; --wa:#25D366; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+  body { font-family: 'Manrope', 'Noto Sans Sinhala', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; position: relative; }
+  .si { font-family: 'Noto Sans Sinhala', 'Manrope', sans-serif; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .head { position: absolute; left: 90px; right: 90px; top: 250px; }
+  .head h1 { font-size: 84px; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; }
+  .head p { margin-top: 16px; font-size: 40px; font-weight: 700; color: var(--muted); }
+  .dark .head p { color: rgba(255,255,255,.8); }
+
+  /* the old way: a cluttered group feed */
+  .feed { position: absolute; left: 110px; right: 110px; top: 760px; display: flex; flex-direction: column; gap: 26px; transform-origin: 50% 0; }
+  .post { background: #fff; border-radius: 24px; padding: 26px 30px; box-shadow: 0 14px 30px rgba(31,41,51,.10); opacity: 0; }
+  .post .who { display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 800; color: #3B4450; }
+  .post .who i { width: 54px; height: 54px; border-radius: 50%; background: #D5D9DE; display: block; }
+  .post .who small { display: block; font-size: 20px; color: #9AA1A9; font-weight: 600; }
+  .post .txt { margin-top: 16px; font-size: 32px; font-weight: 700; line-height: 1.45; }
+  .post .img { margin-top: 16px; height: 150px; border-radius: 16px; background: repeating-linear-gradient(135deg, #E6E8EB 0 18px, #DDE0E4 18px 36px);
+               display: grid; place-items: center; color: #9AA1A9; font-size: 26px; font-weight: 700; }
+  .x { position: absolute; width: 124px; height: 124px; border-radius: 50%; background: var(--red); display: grid; place-items: center;
+       right: 96px; top: 700px; opacity: 0; box-shadow: 0 14px 30px rgba(192,57,43,.35); z-index: 5; }
+  .chat { position: absolute; left: 110px; right: 110px; top: 800px; display: flex; flex-direction: column; gap: 22px; opacity: 0; }
+  .b { max-width: 720px; padding: 24px 30px; border-radius: 28px; font-size: 32px; font-weight: 700; line-height: 1.4; box-shadow: 0 10px 22px rgba(0,0,0,.08); }
+  .b.me { align-self: flex-end; background: #D9FDD3; border-top-right-radius: 6px; }
+  .b.sys { align-self: center; background: #FBE3DF; color: #9E2A1C; display: flex; gap: 14px; align-items: center; }
+
+  /* the turn */
+  .mark use { fill: none; stroke: #fff; stroke-width: 6; stroke-linejoin: round; stroke-dasharray: 260; }
+
+  /* the app */
+  .phone { position: absolute; left: 215px; top: 620px; width: 650px; height: 1040px; border-radius: 78px; background: #121816; padding: 20px;
+           box-shadow: 0 40px 80px rgba(0,0,0,.30); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 60px; background: var(--paper); overflow: hidden; }
+  .pane { position: absolute; inset: 0; padding: 60px 40px; }
+  .label { font-size: 28px; font-weight: 800; margin: 26px 0 14px; display: flex; align-items: baseline; gap: 12px; }
+  .label small { font-size: 22px; color: var(--muted); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; }
+  .c { padding: 14px 24px; border-radius: 999px; background: #ECE8DF; font-size: 26px; font-weight: 800; }
+  .go { position: absolute; left: 40px; right: 40px; bottom: 60px; height: 110px; border-radius: 28px; background: var(--teal); color: #fff;
+        display: grid; place-items: center; font-size: 34px; font-weight: 800; }
+  .res { display: flex; gap: 18px; align-items: center; background: #fff; border-radius: 24px; padding: 16px; margin-bottom: 16px;
+         box-shadow: 0 8px 18px rgba(31,41,51,.08); opacity: 0; }
+  .res b { display: block; font-size: 26px; font-weight: 800; }
+  .res span { font-size: 22px; color: var(--muted); font-weight: 700; }
+  .res em { font-style: normal; display: block; font-size: 28px; font-weight: 800; color: var(--teal); margin-top: 4px; }
+  .thumb { width: 150px; height: 112px; border-radius: 16px; overflow: hidden; flex: none; }
+  .photo { position: relative; width: 100%; height: 100%; background: linear-gradient(180deg,#BFDCE0,#EAF4F1); }
+  .photo::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: linear-gradient(180deg,#8DB98A,#6E9E6B); }
+  .photo svg { position: absolute; left: 50%; bottom: 12%; width: 56%; transform: translateX(-50%); z-index: 1; }
+  .stamp { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; font-size: 25px; font-weight: 800; opacity: 0; }
+  .btn { flex: 1; height: 100px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 32px; font-weight: 800; }
+  .wabub { position: absolute; left: 34px; right: 34px; padding: 22px 26px; border-radius: 26px; font-size: 27px; font-weight: 700; line-height: 1.4;
+           box-shadow: 0 12px 24px rgba(0,0,0,.14); opacity: 0; z-index: 5; }
+  .cta-btn { display: inline-flex; align-items: center; height: 120px; padding: 0 60px; border-radius: 999px; background: var(--gold); color: var(--ink);
+             font-size: 48px; font-weight: 800; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <path id="house" d="M43.09,26.76 Q50.00,21.00 56.91,26.76 L73.09,40.24 Q80.00,46.00 80.00,55.00 L80.00,73.00 Q80.00,82.00 71.00,82.00 L29.00,82.00 Q20.00,82.00 20.00,73.00 L20.00,55.00 Q20.00,46.00 26.91,40.24 L43.09,26.76 Z"/>
+    <g id="pic"><use href="#house" fill="#FBF8F2" stroke="#0F5C5A" stroke-width="4"/><rect x="44" y="58" width="12" height="24" rx="2" fill="#0F5C5A"/>
+      <rect x="28" y="54" width="10" height="10" rx="1.5" fill="#9CC5C9"/><rect x="62" y="54" width="10" height="10" rx="1.5" fill="#9CC5C9"/></g>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></symbol>
+  </defs>
+</svg>
+
+<!-- S1 + S2: the old way (0–9 s) -->
+<div class="scene" id="s1"><div class="head"><h1 class="si" id="s1h">ගෙයක් හොයලා<br>හොයලා මහන්සිද?</h1><p id="s1p">Tired of hunting for a house?</p></div></div>
+<div class="scene" id="pain1"><div class="head"><h1 class="si">මිල? “ඉන්බොක්ස්<br>කරන්න” ලු</h1><p>Price? “Inbox me.”</p></div></div>
+<div class="scene" id="pain2"><div class="head"><h1 class="si" style="font-size:74px">කරන්ට් බැකප්?<br>කවුරුත් කියන්නේ නෑ</h1><p>Power backup? Nobody says.</p></div></div>
+<div class="scene" id="pain3"><div class="head"><h1 class="si">ඇඩ්වාන්ස් ගෙව්වා,<br>අංකය ඕෆ්</h1><p>Paid an advance. Number switched off.</p></div></div>
+
+<div class="scene" id="feedwrap">
+  <div class="feed" id="feed">
+    <div class="post" id="p1"><div class="who"><i></i><span>Rooms &amp; Houses for Rent<small>Group · 2h</small></span></div>
+      <div class="txt">House for rent 🏠 Price inbox 📩</div><div class="img">photo</div></div>
+    <div class="post" id="p2"><div class="who"><i></i><span>Rooms &amp; Houses for Rent<small>Group · 5h</small></span></div>
+      <div class="txt si">ඇනෙක්ස් එකක් තියෙනවා. විස්තර ඉන්බොක්ස් 🙏</div></div>
+    <div class="post" id="p3"><div class="who"><i></i><span>Rooms &amp; Houses for Rent<small>Group · 1d</small></span></div>
+      <div class="txt">2BR house. Call 07X XXX XXXX</div></div>
+  </div>
+  <div class="chat" id="chat">
+    <div class="b me si" id="cb1">ඇඩ්වාන්ස් රු. 50,000 දැම්මා ✓</div>
+    <div class="b me si" id="cb2">හලෝ? ගෙදර බලන්න එන්න පුළුවන්ද?</div>
+    <div class="b sys" id="cb3">📵 <span>This number is unreachable</span></div>
+  </div>
+  <div class="x" id="x"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+</div>
+
+<!-- S3: the turn (9–11 s) -->
+<div class="scene dark" id="s3" style="background:var(--teal)">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;color:#fff;padding-bottom:140px">
+    <svg class="mark" width="300" height="300" viewBox="0 0 100 100"><use href="#house" id="draw"/></svg>
+    <div id="s3w" style="font-size:84px;font-weight:700;letter-spacing:.2em;margin-left:.2em">EASY RENT</div>
+    <div id="s3t" class="si" style="font-size:72px;font-weight:800;text-align:center;line-height:1.3;color:var(--gold)">දැන් ලේසියි.<br>
+      <span style="font-family:Manrope;font-size:38px;font-weight:700;color:rgba(255,255,255,.82)">Now it's easy.</span></div>
+  </div>
+</div>
+
+<!-- S4: the app (11–25 s) -->
+<div class="scene" id="s4">
+  <div class="head" id="h1"><h1 class="si">ඕනේ දේ තෝරලා<br>හොයන්න</h1><p>Search by power backup, water and fiber.</p></div>
+  <div class="head" id="h2" style="opacity:0"><h1 class="si">හැම අංකයක්ම<br>තහවුරු කරලා</h1><p>Every number verified on WhatsApp.</p></div>
+  <div class="head" id="h3" style="opacity:0"><h1 class="si">කෙලින්ම<br>කතා කරන්න</h1><p>Call or WhatsApp. No account needed.</p></div>
+
+  <div class="phone" id="phone"><div class="screen">
+    <!-- beat 1: filters, then results -->
+    <div class="pane" id="filters">
+      <div style="font-size:34px;font-weight:800;letter-spacing:.14em;color:var(--teal)">EASY RENT</div>
+      <div class="label si">විදුලි බැකප් <small>Power backup</small></div>
+      <div class="chips"><span class="c">Generator</span><span class="c" id="f1">☀ Solar</span><span class="c">UPS</span></div>
+      <div class="label si">වතුර <small>Water</small></div>
+      <div class="chips"><span class="c">Mains</span><span class="c">Tank</span><span class="c" id="f2">💧 Mains + Tank</span></div>
+      <div class="label si">ෆයිබර් <small>Fiber</small></div>
+      <div class="chips"><span class="c" id="f3">📶 Fiber available</span></div>
+      <div class="go si" id="go">ගෙවල් පෙන්නන්න →</div>
+    </div>
+    <div class="pane" id="results" style="background:var(--paper);opacity:0">
+      <div style="font-size:30px;font-weight:800;margin-bottom:22px">☀ Solar · 💧 Mains + Tank · 📶 Fiber</div>
+      <div class="res" id="r1"><div class="thumb"><div class="photo"><svg viewBox="0 0 100 100"><use href="#pic"/></svg></div></div>
+        <div><b>2BR Apartment · Nugegoda</b><span>2 months deposit</span><em>Rs. 55,000 / month</em></div></div>
+      <div class="res" id="r2"><div class="thumb"><div class="photo" style="background:linear-gradient(180deg,#F3D9B5,#FBEFDD)"><svg viewBox="0 0 100 100"><use href="#pic"/></svg></div></div>
+        <div><b>3BR House · Maharagama</b><span>Short or long-term</span><em>Rs. 85,000 / month</em></div></div>
+      <div class="res" id="r3"><div class="thumb"><div class="photo" style="background:linear-gradient(180deg,#C9D8EE,#EEF2F9)"><svg viewBox="0 0 100 100"><use href="#pic"/></svg></div></div>
+        <div><b>Annex · Kottawa</b><span>Utilities included</span><em>Rs. 30,000 / month</em></div></div>
+    </div>
+    <!-- beat 2 + 3: the listing -->
+    <div class="pane" id="detail" style="padding:0;background:#fff;opacity:0">
+      <div style="height:360px"><div class="photo"><svg viewBox="0 0 100 100" style="width:42%"><use href="#pic"/></svg></div></div>
+      <div style="padding:30px 40px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;min-height:58px">
+          <span class="stamp" id="st1" style="background:var(--teal);color:#fff"><svg width="24" height="24"><use href="#tick"/></svg>WhatsApp verified</span>
+          <span class="stamp" id="st2" style="background:#FFF3D6;color:#7A5400"><svg width="24" height="24"><use href="#tick"/></svg>Reviewed by Easy Rent</span>
+        </div>
+        <div style="font-size:40px;font-weight:800;letter-spacing:-.01em">2BR Apartment · Nugegoda</div>
+        <div><span style="font-size:52px;font-weight:800;color:var(--teal)">Rs. 55,000</span><span style="font-size:26px;font-weight:700;color:var(--muted)"> / month</span></div>
+        <div class="chips"><span class="c" style="background:var(--tint);color:var(--strong)">☀ Solar backup</span>
+          <span class="c" style="background:var(--tint);color:var(--strong)">💧 Mains + Tank</span><span class="c" style="background:var(--tint);color:var(--strong)">📶 Fiber</span></div>
+        <div style="display:flex;gap:16px;margin-top:14px">
+          <span class="btn" style="background:var(--teal);color:#fff">📞 Call</span>
+          <span class="btn" id="wabtn" style="background:var(--wa);color:#063D1E"><svg width="36" height="36"><use href="#wa"/></svg>WhatsApp</span>
+        </div>
+      </div>
+      <div class="wabub si" id="m1" style="top:40px;left:100px;background:#D9FDD3;border-top-right-radius:6px">ආයුබෝවන්! ගෙදර තාම තියෙනවද? 🙂</div>
+      <div class="wabub si" id="m2" style="top:170px;right:100px;background:#fff;border-top-left-radius:6px">ඔව්! සෙනසුරාදා ඇවිත් බලන්න 👍</div>
+    </div>
+  </div></div>
+</div>
+
+<!-- S5: call to action (25–30 s) -->
+<div class="scene dark" id="s5" style="background:var(--teal)">
+  <div style="position:absolute;left:90px;right:90px;top:330px;bottom:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:38px;color:#fff;text-align:center">
+    <svg width="200" height="200" viewBox="0 0 100 100" id="mark2"><use href="#house" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>
+    <div style="font-size:88px;font-weight:700;letter-spacing:.2em;margin-left:.2em" id="s5w">EASY RENT</div>
+    <div class="si" id="s5a" style="font-size:62px;font-weight:800;line-height:1.35">දැන්වීම් දාන්න නොමිලේ<br>හොයන්නත් නොමිලේ</div>
+    <div id="s5b" style="font-size:38px;font-weight:700;opacity:.85;line-height:1.5">Free to list · Free to search<br><span class="si">අයිතිකාරයෝ: 077 071 1939 ට WhatsApp කරන්න</span></div>
+    <div class="cta-btn" id="s5c">easyrent.lk</div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ease = 'cubic-bezier(.2,.8,.2,1)';
+  const spring = 'cubic-bezier(.34,1.56,.64,1)';
+  const anims = [];
+  const seen = new WeakSet();
+  /** One animation on the shared timeline (seconds). Animations on one element must be added in time order. */
+  function A(el, frames, start, dur, easing = ease) {
+    const node = typeof el === 'string' ? $(el) : el;
+    const fill = seen.has(node) ? 'forwards' : 'both';
+    seen.add(node);
+    const a = node.animate(frames, { delay: start * 1000, duration: dur * 1000, easing, fill });
+    a.pause(); anims.push(a); return a;
+  }
+  const fadeIn = (el, t, d = .35) => A(el, [{ opacity: 0 }, { opacity: 1 }], t, d);
+  const fadeOut = (el, t, d = .3) => A(el, [{ opacity: 1 }, { opacity: 0 }], t, d);
+  const rise = (el, t, d = .55, y = 60) => A(el, [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], t, d);
+  const scene = (id, tIn, tOut) => A(id, [
+    { opacity: tIn === 0 ? 1 : 0, offset: 0 }, { opacity: 1, offset: .3 / (tOut - tIn + .3) }, { opacity: 1, offset: (tOut - tIn) / (tOut - tIn + .3) }, { opacity: 0, offset: 1 },
+  ], tIn, tOut - tIn + .3, 'linear');
+  const q = (sel) => document.querySelector(sel);
+  const tap = (id, t, on) => A(id, [{ transform: 'scale(1)' }, { transform: 'scale(.9)', ...on }, { transform: 'scale(1)', ...on }], t, .3);
+
+  // S1: hook (0–3) — the group feed fills up
+  scene('s1', 0, 3); A('s1h', [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }], 0, 3, 'ease-out'); rise('s1p', .25, .5, 30);
+  scene('feedwrap', 0, 9.1);
+  ['p1', 'p2', 'p3'].forEach((id, i) => rise(id, .3 + i * .35, .5, 80));
+
+  // S2: three pains (3–9)
+  scene('pain1', 3, 5); rise(q('#pain1 h1'), 3.05); rise(q('#pain1 p'), 3.3, .45, 30);
+  A('p1', [{ transform: 'none', boxShadow: '0 14px 30px rgba(31,41,51,.10)' }, { transform: 'scale(1.04)', boxShadow: '0 0 0 6px #C0392B' }], 3.4, .35);
+  scene('pain2', 5, 7); rise(q('#pain2 h1'), 5.05); rise(q('#pain2 p'), 5.3, .45, 30);
+  A('feed', [{ transform: 'none' }, { transform: 'translateY(-140px)' }], 5.2, .6);
+  A('p1', [{ transform: 'scale(1.04)', boxShadow: '0 0 0 6px #C0392B' }, { transform: 'none', boxShadow: '0 14px 30px rgba(31,41,51,.10)' }], 5.2, .3);
+  A('p2', [{ boxShadow: '0 14px 30px rgba(31,41,51,.10)' }, { boxShadow: '0 0 0 6px #C0392B' }], 5.5, .3);
+  scene('pain3', 7, 9); rise(q('#pain3 h1'), 7.05); rise(q('#pain3 p'), 7.3, .45, 30);
+  A('feed', [{ transform: 'translateY(-140px)', opacity: 1 }, { transform: 'translateY(-140px) scale(.9)', opacity: 0 }], 7.0, .35);
+  fadeIn('chat', 7.1, .2); rise('cb1', 7.2, .35, 40); rise('cb2', 7.7, .35, 40); rise('cb3', 8.2, .35, 40);
+  [3.5, 5.5, 7.5].forEach((t) => { A('x', [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], t, .35, spring); fadeOut('x', t + 1.3, .25); });
+
+  // S3: the turn (9–11) — the house mark draws itself
+  A('s3', [{ clipPath: 'circle(0% at 50% 100%)', opacity: 1 }, { clipPath: 'circle(150% at 50% 100%)', opacity: 1 }], 9, .7, 'cubic-bezier(.65,0,.35,1)');
+  fadeOut('s3', 11, .3);
+  A('draw', [{ strokeDashoffset: 260 }, { strokeDashoffset: 0 }], 9.3, .9, 'ease-in-out');
+  rise('s3w', 9.6, .5, 40); rise('s3t', 9.95, .5, 40);
+
+  // S4: the app (11–25)
+  scene('s4', 11, 25);
+  A('phone', [{ transform: 'translateY(900px)' }, { transform: 'none' }], 11, .8, spring);
+  rise('h1', 11.2);
+  const on = { background: '#0F5C5A', color: '#fff' };
+  tap('f1', 12.2, on); tap('f2', 12.8, on); tap('f3', 13.4, on);
+  A('go', [{ transform: 'scale(1)' }, { transform: 'scale(.95)' }, { transform: 'scale(1)' }], 14.0, .3);
+  A('results', [{ opacity: 0, transform: 'translateX(100%)' }, { opacity: 1, transform: 'none' }], 14.3, .45);
+  ['r1', 'r2', 'r3'].forEach((id, i) => rise(id, 14.55 + i * .2, .4, 40));
+  fadeOut('h1', 15.9, .3);
+
+  rise('h2', 16.1);
+  A('r1', [{ transform: 'scale(1)' }, { transform: 'scale(.96)' }, { transform: 'scale(1)' }], 15.6, .3);
+  A('detail', [{ opacity: 0, transform: 'translateY(80px)' }, { opacity: 1, transform: 'none' }], 15.95, .4);
+  A('st1', [{ opacity: 0, transform: 'scale(2.2) rotate(-8deg)' }, { opacity: 1, transform: 'scale(1) rotate(0)' }], 16.8, .4, spring);
+  A('st2', [{ opacity: 0, transform: 'scale(2.2) rotate(6deg)' }, { opacity: 1, transform: 'scale(1) rotate(0)' }], 17.6, .4, spring);
+  fadeOut('h2', 20.4, .3);
+
+  rise('h3', 20.6);
+  A('wabtn', [{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], 21.4, .6);
+  A('m1', [{ opacity: 0, transform: 'translateY(60px) scale(.9)' }, { opacity: 1, transform: 'none' }], 22.0, .45, spring);
+  A('m2', [{ opacity: 0, transform: 'translateY(60px) scale(.9)' }, { opacity: 1, transform: 'none' }], 23.2, .45, spring);
+
+  // S5: call to action (25–30)
+  A('s5', [{ clipPath: 'circle(0% at 50% 50%)', opacity: 1 }, { clipPath: 'circle(150% at 50% 50%)', opacity: 1 }], 25, .7, 'cubic-bezier(.65,0,.35,1)');
+  A('mark2', [{ transform: 'translateY(-40px) scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], 25.3, .8, spring);
+  rise('s5w', 25.6, .5, 40); rise('s5a', 25.95, .5, 40); rise('s5b', 26.3, .5, 30);
+  A('s5c', [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], 26.7, .5, spring);
+  A('s5c', [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], 28.2, .8, 'ease-in-out');
+
+  window.DURATION = 30;
+  window.seek = (ms) => { anims.forEach((a) => { a.currentTime = ms; }); };
+  window.ready = document.fonts.ready.then(() => true);
+  if (!new URLSearchParams(location.search).has('render')) {
+    const t0 = performance.now();
+    const loop = () => { window.seek((performance.now() - t0) % (window.DURATION * 1000)); requestAnimationFrame(loop); };
+    window.ready.then(loop);
+  } else {
+    window.seek(0);
+  }
+</script>
+</body>
+</html>

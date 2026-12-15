@@ -105,8 +105,8 @@ export async function TrustSignals() {
             existing user base the platform does not have yet. */}
         <p className="text-center text-xs font-semibold tracking-widest text-slate-500 uppercase mb-10">
           {fullyFree
-            ? 'Rentals direct from the owner — 100% free of charge'
-            : 'Rentals direct from the owner'}
+            ? 'Contact owners and agents directly — 100% free of charge'
+            : 'Contact owners and agents directly'}
         </p>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">

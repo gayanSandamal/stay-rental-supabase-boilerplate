@@ -48,7 +48,13 @@
       "Bash(git -C /Users/gayansandamal/Documents/Sandamal/stay-rental-supabase status --short)",
       "Bash(grep -vE '^\\\\s*#|^\\\\s*$' .env.example)",
       "Bash(rm /Users/gayansandamal/Documents/Sandamal/stay-rental-supabase/.git/index.lock && git add docs/screenshots/ docs/LAUNCH_TEST_PLAN.md docs/USER_ADMIN_FLOWS.md docs/USER_ADMIN_FLOWS.pdf && git status --short)",
-      "Bash(rm -f *)"
+      "Bash(rm -f *)",
+      "Bash(mkdir -p \"/Users/gayansandamal/Documents/Sandamal/stay-rental-supabase/_bmad-output/planning-artifacts/broker-pivot\")",
+      "Bash(graphify query *)",
+      "Bash(cd /Users/gayansandamal/Documents/Sandamal/choner_brand_aligned_app && ls && ls supabase/migrations | tail -80 && ls supabase/functions && ls components/home components/challenges components/community features/challenges features/community)",
+      "Bash(cd /Users/gayansandamal/Documents/Sandamal/choner_brand_aligned_app && ls; ls supabase supabase/functions supabase/tests 2>/dev/null; ls docs lib providers .github/workflows 2>/dev/null; ls supabase/migrations | wc -l)",
+      "Bash(cd /Users/gayansandamal/Documents/Sandamal/choner_brand_aligned_app && ls app app/find app/\\\\\\(tabs\\\\\\) 2>/dev/null; find app -iname \"*find*\"; ls features/challenges components/challenges components/ui supabase/functions)",
+      "Bash(grep -v \"tc.status\\\\|tc2.status\\\\|task_checkins\\\\|status = 'completed' *$\")"
     ]
   }
 }

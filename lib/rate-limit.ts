@@ -36,6 +36,12 @@ const ROUTE_LIMITS: Record<string, RateLimitConfig> = {
   // the previous code — so a spammer could otherwise keep rotating the code out
   // from under a landlord who is mid-send.
   'POST:/api/contact-numbers/[id]/verify': { maxRequests: 5, windowMs: 60_000 },
+  // Per-IP first layer only — the real ceiling on a given NUMBER lives in
+  // lib/auth/otp.ts's checkSendThrottle, which is DB-backed and survives a
+  // deploy. This just stops one IP from hammering the endpoint across many
+  // numbers.
+  'POST:/api/auth/otp/send': { maxRequests: 10, windowMs: 60_000 },
+  'POST:/api/auth/otp/verify': { maxRequests: 20, windowMs: 60_000 },
   'POST:/api/business-accounts': { maxRequests: 5, windowMs: 60_000 },
   // Server actions, not API routes — no real pathname, so signIn/signUp pass a
   // synthetic one. Tighter than the default: sign-in is the highest-value

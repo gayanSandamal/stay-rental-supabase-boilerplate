@@ -40,7 +40,7 @@ export const FREE_BADGE_PAID = 'Free to List';
 
 /** One-line promise for heroes and section subtitles. */
 export const FREE_PROMISE =
-  'No listing fees, no commission, no subscription — not now, not later.';
+  'No listing fees, no commission, no subscription.';
 
 export const FREE_PROMISE_PAID =
   'Listing is free and unlimited. Pay only if you want extra visibility.';

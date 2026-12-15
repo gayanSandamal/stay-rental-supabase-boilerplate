@@ -122,6 +122,20 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
             <div className="text-red-500 text-sm">{state.error}</div>
           )}
 
+          {mode === 'signup' && (
+            <p className="text-xs text-gray-500 leading-relaxed">
+              By creating an account you agree to our{' '}
+              <Link href="/terms-of-service" target="_blank" className="text-teal-700 underline">
+                Terms of Service
+              </Link>{' '}
+              and confirm you have read our{' '}
+              <Link href="/privacy-policy" target="_blank" className="text-teal-700 underline">
+                Privacy Policy
+              </Link>
+              . You must be 18 or over.
+            </p>
+          )}
+
           <div>
             <Button
               type="submit"

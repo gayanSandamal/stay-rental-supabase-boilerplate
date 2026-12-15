@@ -57,7 +57,7 @@ export default async function Image() {
             letterSpacing: 7,
           }}
         >
-          VERIFIED RENTALS · SRI LANKA
+          HOMES FOR RENT · SRI LANKA
         </div>
 
         <div

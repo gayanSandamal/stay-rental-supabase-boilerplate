@@ -122,6 +122,22 @@ export function normalizePhone(raw: string | null | undefined): string | null {
   return null;
 }
 
+/**
+ * Is this a Sri Lankan MOBILE number (not a landline)? Every other caller of
+ * normalizePhone above accepts landlines on purpose — a landlord's office
+ * number is a perfectly good contact to publish on a listing. SMS auth is
+ * different: sending a one-time code to a landline is money spent on a
+ * message nobody can receive, so lib/auth/otp.ts's SMS send path gates on
+ * this specifically rather than on normalizePhone's broader acceptance.
+ *
+ * Sri Lankan mobile prefixes are 07X (070/071/072/074/075/076/077/078),
+ * giving +947XXXXXXXX — 9 digits after the country code, first digit 7.
+ */
+export function isSriLankanMobile(e164: string | null): boolean {
+  if (!e164) return false;
+  return /^\+947\d{8}$/.test(e164);
+}
+
 /** The wa.me deep link that prefills the challenge. Null when unconfigured. */
 export function buildVerifyLink(code: string): string | null {
   const support = getWhatsAppSupportNumber();

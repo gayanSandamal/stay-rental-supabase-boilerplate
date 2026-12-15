@@ -33,6 +33,28 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    // A landlord Easy Rent can't reach isn't a lead, it's a dead end — direct
+    // contact by phone/WhatsApp is the whole product (see CLAUDE.md). Ops and
+    // admin are exempt: they publish on other landlords' behalf (imports, the
+    // WhatsApp concierge fallback) and are never the ones we'd be unable to
+    // reach. No grandfathering clause: production had no existing email-only
+    // landlord to break when this gate shipped (2026-09-17).
+    if (
+      isFeatureEnabled('requirePhoneToPublish') &&
+      user.role !== 'admin' &&
+      user.role !== 'ops' &&
+      !user.waPhoneVerifiedAt &&
+      !user.mobilePhoneVerifiedAt
+    ) {
+      return NextResponse.json(
+        {
+          error: 'Verify a WhatsApp or mobile number before publishing a listing.',
+          code: 'PHONE_REQUIRED',
+        },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
     const {
       landlordId,

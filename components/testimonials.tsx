@@ -94,21 +94,9 @@ export function Testimonials() {
           ))}
         </ScrollReveal>
 
-        <ScrollReveal>
-          <div className="mt-14 flex flex-wrap justify-center items-center gap-8 py-8 px-8 rounded-2xl bg-white border border-slate-200 shadow-sm">
-            {[
-              ['4.9 / 5', 'Average Rating'],
-              ['500+', 'Happy Renters'],
-              ['24h', 'Avg. Response Time'],
-              ['0', 'Scam Reports'],
-            ].map(([val, lbl]) => (
-              <div key={lbl} className="text-center">
-                <div className="text-2xl font-extrabold text-slate-900">{val}</div>
-                <div className="text-xs text-slate-600 mt-0.5">{lbl}</div>
-              </div>
-            ))}
-          </div>
-        </ScrollReveal>
+        {/* A stats bar sat here: "4.9 / 5", "500+ Happy Renters", "24h", "0 Scam
+            Reports". Every figure was invented. Do not add a statistic back
+            unless it is computed from real data at render time. */}
       </div>
     </section>
   );

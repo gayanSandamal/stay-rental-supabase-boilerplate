@@ -119,6 +119,27 @@ describe('normalizePhone', () => {
   });
 });
 
+describe('isSriLankanMobile', () => {
+  it('accepts every 07x mobile prefix', () => {
+    for (const prefix of ['070', '071', '072', '074', '075', '076', '077', '078']) {
+      expect(isSriLankanMobile(`+94${prefix.slice(1)}1234567`)).toBe(true);
+    }
+  });
+
+  it('refuses a landline — normalizePhone accepts these for contact numbers, SMS auth must not', () => {
+    // Colombo landline shape: 011 + 7 digits -> +94112345678.
+    expect(isSriLankanMobile('+94112345678')).toBe(false);
+  });
+
+  it('refuses a foreign number even in valid E.164 shape', () => {
+    expect(isSriLankanMobile('+14155552671')).toBe(false);
+  });
+
+  it('refuses null', () => {
+    expect(isSriLankanMobile(null)).toBe(false);
+  });
+});
+
 describe('code format', () => {
   it('avoids characters that are misread when retyped', () => {
     const sample = Array.from({ length: 300 }, () => generateCode()).join('');

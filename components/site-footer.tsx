@@ -5,6 +5,7 @@ import { formatWhatsAppDisplay, getWhatsAppSupportNumber } from '@/lib/site-conf
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { EasyRentMark } from '@/components/brand/easy-rent-logo';
 import { getUser } from '@/lib/db/queries';
+import { LEGAL } from '@/lib/legal';
 
 // Sign-in / create-account links only make sense to visitors without a
 // session; for everyone else they are dead ends dressed up as navigation.
@@ -183,13 +184,16 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <span>© {new Date().getFullYear()} Easy Rent (Pvt) Ltd. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {LEGAL.entityName}. All rights reserved.</span>
           <div className="flex gap-5">
             <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">
               Privacy Policy
             </Link>
             <Link href="/terms-of-service" className="hover:text-slate-300 transition-colors">
               Terms of Service
+            </Link>
+            <Link href="/safety" className="hover:text-slate-300 transition-colors">
+              Renting Safely
             </Link>
           </div>
         </div>

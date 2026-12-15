@@ -5,7 +5,9 @@ import { isFeatureEnabled } from '@/lib/feature-flags';
 const FEATURES = [
   {
     icon: ShieldCheck,
-    title: 'Checked Before It Goes Live',
+    // "Checked Before It Goes Live" was not true while autoPublishWhatsAppIntakes
+    // is on — WhatsApp listings can publish before anyone looks at them.
+    title: 'Reviewed Listings',
     // Was: "Every landlord provides ownership documents and a government-issued
     // ID. Our ops team cross-checks before publishing." None of that exists —
     // there is no document, ID or deed upload anywhere in the app, and
@@ -14,8 +16,8 @@ const FEATURES = [
     // and image moderation, unverified numbers stripped from descriptions, and
     // an ops review before publishing.
     description:
-      'Contact numbers are verified by WhatsApp, and every listing passes automated checks and an ops review before it publishes.',
-    tag: 'Scam Resistant',
+      'Contact numbers are verified by WhatsApp, and we review listings and remove those that break our rules. Always view a property before paying anything.',
+    tag: 'Reviewed',
     gradient: 'from-emerald-600 to-teal-700',
     tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
