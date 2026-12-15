@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { loadFeatureFlags } from '@/lib/feature-flags-store';
 import { RequestForm } from './request-form';
+import { PageNav } from '@/components/navigation/page-nav';
+import { HOME } from '@/lib/navigation/sections';
 
 export const revalidate = 30;
 
@@ -16,6 +18,8 @@ export default async function RequestPage() {
   if (!isFeatureEnabled('enableLeadRouting')) notFound();
 
   return (
+    <>
+    <PageNav trail={[HOME]} current="Post a request" />
     <div className="max-w-xl mx-auto py-12 px-4">
       <h1 className="text-2xl font-bold text-gray-900 mb-2">
         Tell brokers what you're looking for
@@ -26,5 +30,6 @@ export default async function RequestPage() {
       </p>
       <RequestForm />
     </div>
+    </>
   );
 }

@@ -31,7 +31,7 @@ import {
   ListingViewCounts,
   ListingViewCountsSkeleton,
 } from '@/components/listing-view-counts';
-import { Fragment, Suspense } from 'react';
+import { Suspense } from 'react';
 import { db } from '@/lib/db/drizzle';
 import { businessAccountMembers, businessAccounts, users, landlords } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -48,6 +48,8 @@ import { areaTrailForListing } from '@/lib/seo/area-eligibility';
 import { areaPath } from '@/lib/seo/urls';
 import { clampDescription, plainSnippetText } from '@/lib/seo/snippet';
 import Link from 'next/link';
+import { PageNav } from '@/components/navigation/page-nav';
+import { listingTrail } from '@/lib/navigation/sections';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -323,14 +325,14 @@ export default async function ListingDetailPage({
    */
   const areaTrail =
     listing.status === 'active' ? await areaTrailForListing(listing) : [];
-  const trail = [
-    { name: 'Home', path: '/' },
-    { name: 'Rentals', path: '/rentals' },
-    ...areaTrail.map((a) => ({ name: a.name, path: areaPath(a.name) })),
-  ];
   const nearestArea = areaTrail[areaTrail.length - 1] ?? null;
+  // One trail feeds both the visible breadcrumb and the JSON-LD, so the two
+  // can never disagree. Only the NEAREST area: city pages sit under Areas.
+  const trail = listingTrail(
+    nearestArea ? { name: nearestArea.name, href: areaPath(nearestArea.name) } : null
+  );
   const breadcrumbJsonLd = breadcrumbList([
-    ...trail,
+    ...trail.map((c) => ({ name: c.name, path: c.href })),
     { name: listing.title, path: `/listings/${listing.id}` },
   ]);
 
@@ -345,25 +347,8 @@ export default async function ListingDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-5">
-        <ol className="flex flex-wrap items-center gap-1 text-sm text-slate-500">
-          {trail.map((crumb) => (
-            <Fragment key={crumb.path}>
-              <li>
-                <Link href={crumb.path} className="hover:text-teal-700 transition-colors">
-                  {crumb.name}
-                </Link>
-              </li>
-              <li><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></li>
-            </Fragment>
-          ))}
-          <li className="text-slate-800 font-medium truncate max-w-[240px]">
-            {listing.title}
-          </li>
-        </ol>
-      </nav>
+      <PageNav trail={trail} current={listing.title} />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8 md:pt-5">
 
       {listing.status !== 'active' && (
         <div className={`mb-4 p-4 rounded-lg ${

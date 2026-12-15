@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { eligibleAreas, findEligibleArea } from '@/lib/seo/area-eligibility';
 import { areaPath, areaUrl } from '@/lib/seo/urls';
@@ -11,6 +10,8 @@ import { AreaResults } from './area-results';
 import { cityAliases } from '@/lib/seo/area-names';
 import { clampDescription, fitTitle } from '@/lib/seo/snippet';
 import { bedroomLabel, describeArea, formatLkr, getAreaStats } from '@/lib/seo/area-stats';
+import { PageNav } from '@/components/navigation/page-nav';
+import { AREAS, HOME } from '@/lib/navigation/sections';
 
 /*
  * `revalidate = 30`, never `force-dynamic`. The eligibility snapshot is already
@@ -108,22 +109,14 @@ export default async function AreaPage({
           __html: jsonLdHtml(
             breadcrumbList([
               { name: 'Home', path: '/' },
-              { name: 'Rentals', path: '/rentals' },
+              { name: AREAS.name, path: AREAS.href },
               { name: where, path: areaPath(area.name) },
             ])
           ),
         }}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <nav aria-label="Breadcrumb" className="mb-5">
-          <ol className="flex items-center gap-1 text-sm text-slate-500">
-            <li><Link href="/" className="hover:text-teal-700 transition-colors">Home</Link></li>
-            <li><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></li>
-            <li><Link href="/rentals" className="hover:text-teal-700 transition-colors">Rentals</Link></li>
-            <li><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></li>
-            <li className="text-slate-800 font-medium">{where}</li>
-          </ol>
-        </nav>
+      <PageNav trail={[HOME, AREAS]} current={where} meta={`${area.listingCount} ${area.listingCount === 1 ? 'rental' : 'rentals'}`} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-8 md:pt-3">
 
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">

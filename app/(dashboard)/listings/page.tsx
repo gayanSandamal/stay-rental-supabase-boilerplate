@@ -8,6 +8,8 @@ import { ListingsSearchFilter } from '@/components/listings-search-filter';
 import type { Metadata } from 'next';
 import { listingsIndexability } from '@/lib/seo/indexability';
 import { cachedLiveAreaNames } from '@/lib/seo/area-eligibility';
+import { PageNav } from '@/components/navigation/page-nav';
+import { HOME } from '@/lib/navigation/sections';
 
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
   apartment: 'Apartments',
@@ -113,7 +115,8 @@ export default function ListingsPage(props: {
    */
   return (
     <main className="min-h-screen bg-[#F7F4ED]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+      <PageNav trail={[HOME]} current="Browse Listings" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:pt-3">
         <Suspense fallback={null}>
           <SignedUpBannerSlot searchParams={props.searchParams} />
         </Suspense>

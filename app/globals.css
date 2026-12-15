@@ -586,3 +586,16 @@
   background-image: radial-gradient(circle, rgba(15, 92, 90, 0.06) 1px, transparent 1px);
   background-size: 28px 28px;
 }
+
+/*
+ * Wayfinding (2026-12-15). The sticky header (64px) and mobile back bar (48px)
+ * must never hide the element keyboard focus scrolls to (WCAG 2.4.11).
+ * A route change moves focus to the page's <h1>; it is a target, not a control,
+ * so it gets no ring.
+ */
+html {
+  scroll-padding-top: 7rem;
+}
+h1[tabindex='-1']:focus {
+  outline: none;
+}

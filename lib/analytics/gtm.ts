@@ -59,7 +59,17 @@ export type AnalyticsEvent =
    * rewrite the query string on every tweak, so one renter adjusting a price
    * slider read as a dozen page views. This fires on PATHNAME changes only.
    */
-  | { event: 'spa_page_view'; page_location: string; page_path: string; page_title: string };
+  | { event: 'spa_page_view'; page_location: string; page_path: string; page_title: string }
+  /**
+   * Wayfinding (2026-12-15). `mode` says whether the back arrow went BACK to
+   * the previous Easy Rent page or UP to the parent because there was none —
+   * "up, then another listing_view" is the signal that the arrow is rescuing
+   * visitors who arrived from a shared link.
+   */
+  | { event: 'breadcrumb_click'; depth: number; target: string }
+  | { event: 'back_bar_click'; mode: 'back' | 'up' }
+  | { event: 'header_nav_click'; item: string }
+  | { event: 'header_search'; from_page: string };
 
 /** Keys that are not "a filter the renter chose". `search` has its own event. */
 const NOT_A_FILTER = new Set(['search', 'page', 'sortBy', 'view']);
