@@ -10,6 +10,7 @@ import { ListingsResultsSkeleton } from '../../listings/listings-results-skeleto
 import { AreaResults } from './area-results';
 import { cityAliases } from '@/lib/seo/area-names';
 import { clampDescription, fitTitle } from '@/lib/seo/snippet';
+import { bedroomLabel, describeArea, formatLkr, getAreaStats } from '@/lib/seo/area-stats';
 
 /*
  * `revalidate = 30`, never `force-dynamic`. The eligibility snapshot is already
@@ -53,9 +54,11 @@ export async function generateMetadata({
     `Houses for Rent in ${where}`,
   ]);
   const count = `${area.listingCount} ${area.listingCount === 1 ? 'rental' : 'rentals'}`;
+  // Leads with this area's own facts, so no two area pages share a snippet.
+  const facts = describeArea(where, await getAreaStats(area));
   const description = clampDescription(
-    `${count} in ${where} with verified contact numbers. ` +
-      `Compare rent, deposit, power backup and water, then call the owner directly — free.`
+    (facts || `${count} in ${where}.`) +
+      ` Every number verified on WhatsApp, every listing reviewed. Free to search and contact.`
   );
 
   return {
@@ -94,6 +97,8 @@ export default async function AreaPage({
   const siblings = (await eligibleAreas()).filter((a) => a.slug !== area.slug).slice(0, 12);
   const where = area.kind === 'district' ? `${area.name} District` : area.name;
   const aliases = cityAliases(area.name);
+  const stats = await getAreaStats(area);
+  const facts = describeArea(where, stats);
 
   return (
     <main className="min-h-screen bg-[#F7F4ED]">
@@ -136,14 +141,57 @@ export default async function AreaPage({
               {aliases.join(' · ')}
             </p>
           )}
+          {/*
+            Copy rules (.agents/product-marketing.md): never "no commission",
+            "deal directly with the owner" or "1–12+ months" — brokers are a
+            planned income source and short stays are in scope.
+          */}
           <p className="text-slate-600 max-w-3xl">
-            Mid-to-long-term rentals (1–12+ months) in {where}, checked before they
-            go live. Every contact number is verified, and Easy Rent never takes a
-            commission — free to browse and free to contact. Filter by rent,
-            deposit months, notice period, power backup, water source and fibre
-            availability.
+            {facts && <>{facts} </>}
+            Short or long-term rentals from owners and agents, each one reviewed
+            before it goes live, with every contact number verified on WhatsApp.
+            Free to search and free to contact.
           </p>
         </header>
+
+        {stats && (stats.rentByBedrooms.length > 0 || stats.shortTermCount > 0) && (
+          <section
+            aria-labelledby="area-facts"
+            className="mb-8 rounded-xl border border-slate-200 bg-white p-5"
+          >
+            <h2 id="area-facts" className="text-base font-semibold text-slate-900 mb-3">
+              Renting in {where} at a glance
+            </h2>
+            {stats.rentByBedrooms.length > 0 && (
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {stats.rentByBedrooms.map((b) => (
+                  <div key={b.bedrooms}>
+                    <dt className="text-xs uppercase tracking-wide text-slate-500">
+                      {bedroomLabel(b.bedrooms)}
+                    </dt>
+                    <dd className="text-lg font-semibold text-slate-900">
+                      {formatLkr(b.medianRent)}
+                      <span className="text-sm font-normal text-slate-500">/mo</span>
+                    </dd>
+                    <dd className="text-xs text-slate-500">
+                      typical, from {b.sampleSize} listings
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {stats.shortTermCount > 0 && (
+              <p className="mt-3 text-sm text-slate-600">
+                {stats.shortTermCount} {stats.shortTermCount === 1 ? 'is' : 'are'} offered
+                as short-term rentals.
+              </p>
+            )}
+            <p className="mt-3 text-xs text-slate-500">
+              Typical rent is the median asking rent of the live listings here,
+              shown only where at least three listings share the bedroom count.
+            </p>
+          </section>
+        )}
 
         <Suspense fallback={<ListingsResultsSkeleton />}>
           <AreaResults area={area} />
