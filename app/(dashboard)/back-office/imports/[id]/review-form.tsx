@@ -105,6 +105,18 @@ export function ReviewForm({
   const isPasted = sourcePlatform === 'pasted';
   const [photoUrls, setPhotoUrls] = useState<string[]>(photos);
   const [withoutConsent, setWithoutConsent] = useState(false);
+  /*
+   * The operator's social choice, kept apart from what the form shows. A
+   * waived listing is never posted (publishImport drops shareOnSocial when the
+   * owner is unconfirmed), so while "Publish without consent" is ticked the
+   * box renders unticked and disabled — a disabled input is not submitted, so
+   * nothing claims a share that will not happen. Unticking the waiver brings
+   * the operator's own choice back. On 2026-12-08 four imports were published
+   * with this box still ticked over a waiver and nothing reached social.
+   */
+  const [shareChoice, setShareChoice] = useState(shareOnSocial);
+  const socialBlocked = withoutConsent;
+  const sharing = shareChoice && !socialBlocked;
   const [manualConsentAttested, setManualConsentAttested] = useState(false);
   const [phone, setPhone] = useState(ownerPhone ?? '');
   const [phoneIsWhatsApp, setPhoneIsWhatsApp] = useState(ownerPhoneIsWhatsApp);
@@ -644,7 +656,7 @@ export function ReviewForm({
           ))}
         </fieldset>
 
-        <fieldset disabled={locked} className="space-y-2">
+        <fieldset disabled={locked || socialBlocked} className="space-y-2">
           <legend className="mb-2 text-sm font-semibold text-slate-900">
             Our social channels
           </legend>
@@ -652,7 +664,8 @@ export function ReviewForm({
             <input
               type="checkbox"
               name="shareOnSocial"
-              defaultChecked={shareOnSocial}
+              checked={sharing}
+              onChange={(e) => setShareChoice(e.target.checked)}
               className="mt-0.5"
             />
             <span>
@@ -674,7 +687,9 @@ export function ReviewForm({
                 asked for; it declines to use permission the owner gave.
               */}
               <span className="block text-xs text-slate-500">
-                {allowManualConsent
+                {socialBlocked
+                  ? 'Not available when publishing without consent — a listing whose owner never agreed is never posted to our social channels. Get their consent first to share it.'
+                  : allowManualConsent
                   ? 'Queued when the listing goes live. If the owner answers our WhatsApp template, their yes already covers this. If you get consent yourself instead — a call, a chat — only check this box when the owner actually agreed to social sharing too; the template names Facebook, Instagram and TikTok explicitly, and a phone call might not have. Phone numbers are never included in a post.'
                   : 'Queued when the listing goes live. The permission request already asks for this, so the owner’s yes covers it. Phone numbers are never included in a post.'}
               </span>
@@ -713,7 +728,7 @@ export function ReviewForm({
               <span>
                 I confirm I have spoken to <strong>{ownerName || 'the owner'}</strong>{' '}
                 directly and they agreed to list this property on Easy Rent
-                {shareOnSocial ? ', and to share it on our social channels' : ''}.
+                {sharing ? ', and to share it on our social channels' : ''}.
               </span>
             </label>
           </fieldset>
