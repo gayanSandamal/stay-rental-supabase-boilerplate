@@ -11,7 +11,9 @@ import type { Crumb } from '@/lib/navigation/sections';
  *   <h1> stays the only top-level heading. It stops sticking on short screens
  *   (landscape, 200% zoom) so the sticky stack never eats the viewport.
  * - Every width gets the breadcrumb; phones only from two levels deep, where
- *   the back bar alone no longer tells the whole story.
+ *   the back bar alone no longer tells the whole story. On phones the trail
+ *   ends at the parent: the back bar already shows the page's own title, and
+ *   repeating it above the <h1> printed the same words three times running.
  *
  * `trail` is the ancestors, nearest last; the last one is the arrow's parent.
  * Spec: ux-stay-rental-supabase-2026-12-15 (EXPERIENCE.md › Component Patterns).
@@ -41,10 +43,12 @@ export function PageNav({
       </div>
       <nav
         aria-label="Breadcrumb"
-        className={`${showCrumbsOnPhone ? '' : 'hidden md:block'} mx-auto max-w-7xl px-4 pt-1 sm:px-6 md:pt-6 lg:px-8 ${className}`}
+        className={`${showCrumbsOnPhone ? '' : 'hidden md:block'} mx-auto w-full max-w-7xl px-4 pt-1 sm:px-6 md:pt-6 lg:px-8 ${className}`}
       >
         <ol className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-slate-600">
-          {trail.map((crumb, i) => (
+          {trail.map((crumb, i) => {
+            const last = i === trail.length - 1;
+            return (
             <Fragment key={crumb.href}>
               <li className="shrink-0">
                 <Link
@@ -56,12 +60,19 @@ export function PageNav({
                   {crumb.name}
                 </Link>
               </li>
-              <li aria-hidden="true" className="shrink-0 text-slate-400">
+              <li
+                aria-hidden="true"
+                className={`shrink-0 text-slate-400 ${last ? 'hidden md:block' : ''}`}
+              >
                 ›
               </li>
             </Fragment>
-          ))}
-          <li aria-current="page" className="min-w-0 truncate font-medium text-slate-900">
+            );
+          })}
+          <li
+            aria-current="page"
+            className="hidden min-w-0 truncate font-medium text-slate-900 md:block"
+          >
             {current}
           </li>
         </ol>

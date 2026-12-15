@@ -383,7 +383,13 @@ export default async function ListingDetailPage({
           )}
         </div>
       )}
-      <div className="grid lg:grid-cols-3 gap-8">
+      {/*
+        grid-cols-1 is minmax(0, 1fr), not `auto`. With no template the single
+        phone column is sized `auto`, which can never be narrower than its
+        content's min-content — and the swipeable thumbnail strip's is ~430px,
+        so on a 375px phone the whole page grew sideways (reported 2026-12-15).
+      */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
