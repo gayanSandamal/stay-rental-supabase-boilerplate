@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LEGAL } from '@/lib/legal';
+import { PageNav } from '@/components/navigation/page-nav';
+import { HOME } from '@/lib/navigation/sections';
 
 /** Shared chrome for the Terms, Privacy Policy and other legal pages. */
 export function LegalPage({
@@ -16,13 +18,8 @@ export function LegalPage({
 }) {
   return (
     <main className="min-h-screen bg-white">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <Link
-          href="/"
-          className="text-sm text-teal-600 hover:text-teal-700 mb-8 inline-block"
-        >
-          ← Back to Home
-        </Link>
+      <PageNav trail={[HOME]} current={title} />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
 
         <h1 className="text-3xl font-bold text-slate-900 mb-2">{title}</h1>
         <p className="text-slate-500 text-sm mb-8">

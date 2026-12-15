@@ -5,6 +5,8 @@ import { eligibleAreas } from '@/lib/seo/area-eligibility';
 import { areaPath, SITE_URL } from '@/lib/seo/urls';
 import { jsonLdHtml, breadcrumbList } from '@/lib/seo/jsonld';
 import { cityAliases } from '@/lib/seo/area-names';
+import { PageNav } from '@/components/navigation/page-nav';
+import { AREAS, HOME } from '@/lib/navigation/sections';
 
 export const revalidate = 30;
 
@@ -34,12 +36,13 @@ export default function RentalsIndexPage() {
           __html: jsonLdHtml(
             breadcrumbList([
               { name: 'Home', path: '/' },
-              { name: 'Rentals', path: '/rentals' },
+              { name: AREAS.name, path: AREAS.href },
             ])
           ),
         }}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <PageNav trail={[HOME]} current={AREAS.name} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 md:pt-3">
         {/* Static shell — no await above this point, so it prerenders. */}
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">

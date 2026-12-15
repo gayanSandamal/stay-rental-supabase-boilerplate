@@ -8,6 +8,8 @@ import type { Metadata } from 'next';
 import { isReservedSlug } from '@/lib/reserved-slugs';
 import { publisherDisplayName } from '@/lib/publisher-name';
 import { jsonLdHtml, realEstateAgent, breadcrumbList } from '@/lib/seo/jsonld';
+import { PageNav } from '@/components/navigation/page-nav';
+import { HOME } from '@/lib/navigation/sections';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -119,7 +121,8 @@ export default async function LandlordProfilePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <PageNav trail={[HOME]} current={name} />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 md:pt-6">
         {/* Header */}
         <div className="mb-10">
           <div className="flex items-center gap-3 mb-2">
