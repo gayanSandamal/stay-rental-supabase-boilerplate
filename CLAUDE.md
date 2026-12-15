@@ -737,6 +737,44 @@ write-up: `docs/mcp-connector.md`.
 - `/mcp` and `/.well-known/` are excluded from the middleware matcher; `mcp` and
   `oauth` are reserved slugs.
 
+## Website language: English / Sinhala (2026-12-15)
+
+The public site can be read in Sinhala. Flag `enableSinhalaLanguage` (ON, it is
+the kill switch). **No migration.** Code: `lib/i18n/**`, `components/i18n/**`.
+
+- **The server never reads the language — on purpose.** The choice is the
+  `er_lang` cookie, read only in the browser. Every page keeps prerendering the
+  same English PPR shell; translated text lives in tiny client leaves (`<T k=…/>`,
+  `<RichT>`, `<Localized>` from `lib/i18n/client.tsx`) that swap after
+  hydration via `useSyncExternalStore`. Reading the cookie in a server
+  component would make that page dynamic and empty its shell (see Performance
+  below). `tests/unit/i18n.test.ts` fails if `LOCALE_COOKIE` shows up in the
+  root layout, homepage or footer.
+- **Cookie, not a `/si/` URL prefix.** Prefixes would move every route under
+  `app/[locale]`, and re-teach the 404 middleware and the root `[slug]`
+  catch-all. So Google indexes English only; Sinhala SEO with `hreflang` is a
+  separate, URL-based project.
+- **The first-visit picker is a bottom sheet, never a blocking modal.** A
+  full-screen language wall is the "intrusive interstitial" Google demotes on
+  mobile. It asks in both scripts, pre-selects from `navigator.languages` but
+  never auto-switches, chooses on one tap, and remembers a dismissal as
+  English, so it is asked once. It never renders under automation
+  (`navigator.webdriver`, headless/bot UAs), so e2e runs and Lighthouse see
+  the page they always saw.
+- **Adding copy:** add the key to `lib/i18n/messages/en.ts`; the `Catalogue` type
+  forces `si.ts` to define it too. Keep `<tag>` spans and `{placeholders}`
+  identical (tested). Search placeholders stay in Latin script, because listing
+  search matches English place names. `free.*` must equal `lib/free-copy.ts`
+  (tested). The "free of charge, never affordable" rule applies in Sinhala too
+  (නොමිලේ, never ලාභ).
+- **Not `users.preferred_language`.** That column steers WhatsApp replies
+  (`enableLocalizedReplies`, an unreviewed draft). A website toggle must not
+  change what a landlord's WhatsApp replies arrive in.
+- **Coverage so far:** header, mobile menu, user menu, homepage hero, footer.
+  Everything else is still English and falls back cleanly. Back Office stays
+  English (staff tool). The Sinhala copy is a draft that needs a native
+  speaker's review.
+
 ## Performance: where the time actually goes (2026-09-02)
 
 Navigation was slow for three reasons that multiplied, and none of them was slow

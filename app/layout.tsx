@@ -1,7 +1,7 @@
 import './globals.css';
 import { getSocialProfileUrls } from '@/lib/site-config';
 import type { Metadata, Viewport } from 'next';
-import { Manrope } from 'next/font/google';
+import { Manrope, Noto_Sans_Sinhala } from 'next/font/google';
 import { getUser } from '@/lib/db/queries';
 import { loadFeatureFlags } from '@/lib/feature-flags-store';
 import { SWRConfig } from 'swr';
@@ -14,6 +14,8 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { GoogleTagManager } from '@/components/google-tag-manager';
 import { isStaffSession } from '@/lib/analytics/gtm';
 import { LEGAL } from '@/lib/legal';
+import { LOCALE_HEAD_SCRIPT } from '@/lib/i18n/config';
+import { LanguagePicker } from '@/components/i18n/language-picker';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -95,6 +97,25 @@ export const viewport: Viewport = {
 
 const manrope = Manrope({ subsets: ['latin'] });
 
+/*
+ * Sinhala glyphs. Manrope has none, so without this Sinhala text falls back to
+ * whatever the device has (often a dated or missing font on Android Go phones).
+ * `preload: false` + the font's own unicode-range mean the file is only
+ * downloaded when Sinhala characters actually render: English visitors pay
+ * nothing. It sits in the body stack via --font-sinhala (app/globals.css).
+ */
+const notoSinhala = Noto_Sans_Sinhala({
+  subsets: ['sinhala'],
+  weight: ['400', '600', '700'],
+  display: 'swap',
+  preload: false,
+  // No metric-adjusted Arial fallback face: it would have no unicode-range and
+  // so would start catching LATIN glyphs in the body stack, changing how every
+  // English page renders.
+  adjustFontFallback: false,
+  variable: '--font-sinhala',
+});
+
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -161,8 +182,16 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`bg-[#F7F4ED] dark:bg-[#0d1917] text-[#1F2933] dark:text-[#f0ede5] ${manrope.className}`}
+      className={`bg-[#F7F4ED] dark:bg-[#0d1917] text-[#1F2933] dark:text-[#f0ede5] ${manrope.className} ${notoSinhala.variable}`}
+      // LOCALE_HEAD_SCRIPT may set lang="si" before hydration; that difference
+      // is intended, and the shell itself is always the English one.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Sets <html lang> from the language cookie before first paint, so a
+            screen reader and text shaping see Sinhala from the start. */}
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_HEAD_SCRIPT }} />
+      </head>
       <body className="min-h-[100dvh] bg-[#F7F4ED]">
         {/*
           jsonLdHtml, not JSON.stringify: a bare stringify leaves `<` intact
@@ -194,6 +223,11 @@ export default async function RootLayout({
             <ImpersonationBannerSlot />
           </Suspense>
           {children}
+          {/* First-visit language question. Client-only: the server never
+              knows the answer, so the prerendered shell is unchanged. */}
+          <Suspense fallback={null}>
+            <LanguagePicker />
+          </Suspense>
         </SWRConfig>
         {/*
           Speed Insights reports FIELD Core Web Vitals — the only CWV signal
