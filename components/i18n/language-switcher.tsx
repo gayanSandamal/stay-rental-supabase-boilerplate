@@ -4,7 +4,15 @@ import { Languages } from 'lucide-react';
 import { pushEvent } from '@/lib/analytics/gtm';
 import { LOCALES, LOCALE_META, type Locale } from '@/lib/i18n/config';
 import { setLocale, useLanguageEnabled, useLocale } from '@/lib/i18n/client';
-import { translate } from '@/lib/i18n/translate';
+
+/**
+ * Each label is written in the language it switches TO: it is read by the
+ * person looking for that language, who may not read the current one.
+ */
+const SWITCH_LABEL: Record<Locale, string> = {
+  en: 'Switch to English',
+  si: 'සිංහලට මාරු වන්න',
+};
 
 function switchTo(next: Locale) {
   pushEvent({ event: 'language_select', language: next, source: 'switcher' });
@@ -43,8 +51,8 @@ export function LanguageSwitcher({
         type="button"
         onClick={() => switchTo(other)}
         lang={LOCALE_META[other].htmlLang}
-        aria-label={translate(other, 'language.switchTo')}
-        title={translate(other, 'language.switchTo')}
+        aria-label={SWITCH_LABEL[other]}
+        title={SWITCH_LABEL[other]}
         className={`inline-flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
           tone === 'dark' ? 'text-white hover:bg-white/10' : 'text-slate-700 hover:bg-slate-100'
         } ${className}`}
@@ -58,7 +66,7 @@ export function LanguageSwitcher({
   return (
     <div
       role="group"
-      aria-label={`${translate(locale, 'language.label')}${locale === 'en' ? ' · භාෂාව' : ' · Language'}`}
+      aria-label="Language · භාෂාව"
       className={`inline-flex items-center gap-1 rounded-full p-1 ${
         tone === 'dark' ? 'bg-white/10' : 'bg-slate-100'
       } ${className}`}

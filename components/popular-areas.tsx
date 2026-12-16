@@ -4,6 +4,7 @@ import { eligibleAreas } from '@/lib/seo/area-eligibility';
 import { areaPath } from '@/lib/seo/urls';
 import { cityAliases } from '@/lib/seo/area-names';
 
+import { Tr } from '@/lib/i18n/client';
 /**
  * "Rentals by area" on the homepage.
  *
@@ -30,9 +31,9 @@ export async function PopularAreas() {
     <section className="bg-[#F7F4ED] py-14 border-b border-gray-100" aria-labelledby="popular-areas-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 id="popular-areas-heading" className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
-          Houses &amp; apartments for rent by area
+          <Tr>Houses &amp; apartments for rent by area</Tr>
         </h2>
-        <p className="text-slate-600 mb-8">Browse live rentals in the towns renters search most.</p>
+        <p className="text-slate-600 mb-8"><Tr>Browse live rentals in the towns renters search most.</Tr></p>
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {areas.map((area) => {
             const aliases = cityAliases(area.name);
@@ -44,14 +45,18 @@ export async function PopularAreas() {
                 >
                   <MapPin className="h-4 w-4 mt-1 shrink-0 text-teal-700" />
                   <span>
-                    <span className="block font-medium text-slate-900">Rentals in {area.name}</span>
+                    <span className="block font-medium text-slate-900">
+                      <Tr vars={{ area: area.name }}>{'Rentals in {area}'}</Tr>
+                    </span>
                     {aliases.length > 0 && (
                       <span className="block text-xs text-slate-400" lang="und">
                         {aliases.join(' · ')}
                       </span>
                     )}
                     <span className="block text-sm text-slate-500">
-                      {area.listingCount} {area.listingCount === 1 ? 'rental' : 'rentals'}
+                      <Tr vars={{ n: area.listingCount }}>
+                        {area.listingCount === 1 ? '{n} rental' : '{n} rentals'}
+                      </Tr>
                     </span>
                   </span>
                 </Link>
@@ -60,7 +65,7 @@ export async function PopularAreas() {
           })}
         </ul>
         <Link href="/rentals" className="inline-block mt-6 text-sm font-semibold text-teal-700 hover:text-teal-800">
-          See all areas →
+          <Tr>See all areas →</Tr>
         </Link>
       </div>
     </section>

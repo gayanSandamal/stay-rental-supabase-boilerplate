@@ -11,19 +11,21 @@
  * where they were (reported 2026-12-15). Sections are a prefix match.
  */
 
+import { msg } from '@/lib/i18n/msg';
+
 export type Crumb = { name: string; href: string };
 
-export const HOME: Crumb = { name: 'Home', href: '/' };
-export const BROWSE: Crumb = { name: 'Browse Listings', href: '/listings' };
-export const AREAS: Crumb = { name: 'Areas', href: '/rentals' };
+export const HOME: Crumb = { name: msg('Home'), href: '/' };
+export const BROWSE: Crumb = { name: msg('Browse Listings'), href: '/listings' };
+export const AREAS: Crumb = { name: msg('Areas'), href: '/rentals' };
 
 /** The public header, in order. `Areas` was added 2026-12-15. */
 export const HEADER_ITEMS = [
-  { href: '/', label: 'Home' },
-  { href: '/listings', label: 'Browse Listings' },
-  { href: '/rentals', label: 'Areas' },
-  { href: '/list-your-property', label: 'List Property' },
-  { href: '/how-to-use', label: 'How to Use' },
+  { href: '/', label: msg('Home') },
+  { href: '/listings', label: msg('Browse Listings') },
+  { href: '/rentals', label: msg('Areas') },
+  { href: '/list-your-property', label: msg('List Property') },
+  { href: '/how-to-use', label: msg('How to Use') },
 ] as const;
 
 export type HeaderHref = (typeof HEADER_ITEMS)[number]['href'];

@@ -9,9 +9,8 @@ import { NotificationCenter } from '@/components/notification-center';
 import { EmailUnverifiedBanner } from '@/components/email-unverified-banner';
 import { EasyRentMark } from '@/components/brand/easy-rent-logo';
 import { pushEvent } from '@/lib/analytics/gtm';
-import { HEADER_ITEMS, headerAriaCurrent, headerSection, type HeaderHref } from '@/lib/navigation/sections';
-import { useT } from '@/lib/i18n/client';
-import type { MessageKey } from '@/lib/i18n/translate';
+import { HEADER_ITEMS, headerAriaCurrent, headerSection } from '@/lib/navigation/sections';
+import { useTr } from '@/lib/i18n/client';
 import { LanguageSwitcher } from '@/components/i18n/language-switcher';
 
 const ICONS = {
@@ -22,18 +21,6 @@ const ICONS = {
   '/how-to-use': BookOpen,
 } as const;
 
-/**
- * Display text for each header item. `label` in HEADER_ITEMS stays English —
- * it is the analytics value (`data-nav-item`) and must not change with the
- * visitor's language, or one nav item would report under two names.
- */
-const LABEL_KEYS: Record<HeaderHref, MessageKey> = {
-  '/': 'nav.home',
-  '/listings': 'nav.browse',
-  '/rentals': 'nav.areas',
-  '/list-your-property': 'nav.list',
-  '/how-to-use': 'nav.howToUse',
-};
 
 /**
  * Header search. Submits straight to /listings?search= — a renter never passes
@@ -50,7 +37,7 @@ function HeaderSearch({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const t = useT();
+  const tr = useTr();
   const [q, setQ] = useState('');
 
   function onSubmit(e: FormEvent) {
@@ -66,7 +53,7 @@ function HeaderSearch({
     <form role="search" onSubmit={onSubmit} className={className}>
       <label className="flex items-center gap-2 rounded-full bg-slate-100 px-4 h-10 focus-within:ring-2 focus-within:ring-teal-700">
         <Search className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
-        <span className="sr-only">{t('header.searchLabel')}</span>
+        <span className="sr-only">{tr('Search rentals')}</span>
         <input
           type="search"
           name="search"
@@ -74,7 +61,7 @@ function HeaderSearch({
           onChange={(e) => setQ(e.target.value)}
           autoFocus={autoFocus}
           enterKeyHint="search"
-          placeholder={t('header.searchPlaceholder')}
+          placeholder={tr('Nugegoda, Kandy, Colombo 5…')}
           className="w-full min-w-0 bg-transparent text-sm text-slate-900 placeholder:text-slate-600 outline-none"
         />
       </label>
@@ -84,7 +71,7 @@ function HeaderSearch({
 
 function Header() {
   const pathname = usePathname();
-  const t = useT();
+  const tr = useTr();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -174,7 +161,7 @@ function Header() {
                 EASY RENT
               </span>
               <span className={`hidden sm:block mt-1 text-[9px] font-medium tracking-[0.22em] leading-none transition-colors duration-300 ${onHero ? 'text-white/55' : 'text-slate-500'}`}>
-                {t('header.tagline')}
+                {tr('HOMES FOR RENT · SRI LANKA')}
               </span>
             </div>
           </Link>
@@ -198,7 +185,7 @@ function Header() {
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >
-                  {t(LABEL_KEYS[href])}
+                  {tr(label)}
                 </Link>
               );
             })}
@@ -221,7 +208,7 @@ function Header() {
               }}
               aria-expanded={searchOpen}
               aria-controls="site-search"
-              aria-label={searchOpen ? t('header.closeSearch') : t('header.searchLabel')}
+              aria-label={searchOpen ? tr('Close search') : tr('Search rentals')}
             >
               {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
             </button>
@@ -242,7 +229,7 @@ function Header() {
               }}
               aria-expanded={mobileOpen}
               aria-controls="site-menu"
-              aria-label={mobileOpen ? t('header.closeMenu') : t('header.openMenu')}
+              aria-label={mobileOpen ? tr('Close menu') : tr('Open menu')}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -279,7 +266,7 @@ function Header() {
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
-                {t(LABEL_KEYS[href])}
+                {tr(label)}
               </Link>
             );
           })}

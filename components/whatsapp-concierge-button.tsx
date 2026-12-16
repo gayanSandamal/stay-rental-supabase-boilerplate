@@ -1,6 +1,8 @@
 import { MessageCircle } from 'lucide-react';
 import { getConciergeWhatsAppLink } from '@/lib/site-config';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 /**
  * "WhatsApp us your photos — we list it for you" deep-link button.
  * Renders nothing when NEXT_PUBLIC_WHATSAPP_SUPPORT is unconfigured.
@@ -20,7 +22,7 @@ const VARIANTS = {
 
 export function WhatsAppConciergeButton({
   source,
-  label = 'WhatsApp us — we list it for you',
+  label = msg('WhatsApp us — we list it for you'),
   variant = 'light',
   className = '',
 }: {
@@ -41,7 +43,7 @@ export function WhatsAppConciergeButton({
       className={`${VARIANTS[variant]} ${className}`}
     >
       <MessageCircle className={variant === 'compact' ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-      {label}
+      <Tr>{label}</Tr>
     </a>
   );
 }

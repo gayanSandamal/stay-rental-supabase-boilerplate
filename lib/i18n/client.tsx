@@ -26,7 +26,7 @@ import {
   parseLocaleCookie,
   type Locale,
 } from './config';
-import { parseRich, translate, type MessageKey } from './translate';
+import { parseRich, translate, type Vars } from './translate';
 
 /* ── Store ─────────────────────────────────────────────────────────────── */
 
@@ -106,46 +106,51 @@ export function useLocale(): Locale {
   return enabled && chosenLocale ? chosenLocale : DEFAULT_LOCALE;
 }
 
-export function useT() {
+/** `tr('English text', vars?)` in the current language — for attributes and computed strings. */
+export function useTr() {
   const locale = useLocale();
-  return useCallback(
-    (key: MessageKey, vars?: Record<string, string | number>) => translate(locale, key, vars),
-    [locale]
-  );
+  return useCallback((en: string, vars?: Vars) => translate(locale, en, vars), [locale]);
 }
 
 /* ── Components ────────────────────────────────────────────────────────── */
 
 /**
- * One translated string, usable from a SERVER component: the server page stays
- * static and only this leaf is client-rendered. `lang` is set on Sinhala text
- * so screen readers switch voice; English text inherits the page's lang.
+ * Translated text, usable from a SERVER component: the page stays static and
+ * only this leaf is client-rendered.
+ *
+ *   <Tr>Browse Listings</Tr>
+ *   <Tr vars={{ n: count }}>{'{n} rentals'}</Tr>
+ *   <Tr classes={{ free: 'text-amber-300' }}>{'Contact owners <free>free of charge</free>.'}</Tr>
+ *
+ * `classes` styles `<tag>…</tag>` spans, which move with each language's word
+ * order. Classes rather than render functions, because props crossing from a
+ * server component into this client one must be serialisable.
+ *
+ * Sinhala output carries `lang="si"` so screen readers switch voice.
  */
-export function T({ k, vars }: { k: MessageKey; vars?: Record<string, string | number> }) {
+export function Tr({
+  children,
+  vars,
+  classes,
+}: {
+  children: string;
+  vars?: Vars;
+  classes?: Record<string, string>;
+}) {
   const locale = useLocale();
-  const text = translate(locale, k, vars);
-  return locale === DEFAULT_LOCALE ? <>{text}</> : <span lang={LOCALE_META[locale].htmlLang}>{text}</span>;
-}
-
-/**
- * A translated string whose `<tag>…</tag>` spans get a class from `classes` —
- * the span moves with the language's word order instead of being glued to
- * English sentence fragments. Classes, not render functions, so a SERVER
- * component (the footer) can use it too: props crossing into a client
- * component must be serialisable.
- */
-export function RichT({ k, classes }: { k: MessageKey; classes: Record<string, string> }) {
-  const locale = useLocale();
-  const nodes = parseRich(translate(locale, k)).map((seg, i) =>
-    seg.tag ? (
-      <span key={i} className={classes[seg.tag]}>
-        {seg.text}
-      </span>
-    ) : (
-      <Fragment key={i}>{seg.text}</Fragment>
-    )
-  );
-  return locale === DEFAULT_LOCALE ? <>{nodes}</> : <span lang={LOCALE_META[locale].htmlLang}>{nodes}</span>;
+  const text = translate(locale, children, vars);
+  const body = classes
+    ? parseRich(text).map((seg, i) =>
+        seg.tag ? (
+          <span key={i} className={classes[seg.tag]}>
+            {seg.text}
+          </span>
+        ) : (
+          <Fragment key={i}>{seg.text}</Fragment>
+        )
+      )
+    : text;
+  return locale === DEFAULT_LOCALE ? <>{body}</> : <span lang={LOCALE_META[locale].htmlLang}>{body}</span>;
 }
 
 /**
@@ -156,4 +161,44 @@ export function Localized({ en, si }: { en: string; si?: string | null }) {
   const locale = useLocale();
   if (locale === 'si' && si) return <span lang="si">{si}</span>;
   return <>{en}</>;
+}
+
+// Browsers' si-LK data is inconsistent (some print the traditional
+// "උඳුවප්" for December), so the month names everyone reads are spelled out.
+const SI_MONTHS = [
+  'ජනවාරි', 'පෙබරවාරි', 'මාර්තු', 'අප්‍රේල්', 'මැයි', 'ජූනි',
+  'ජූලි', 'අගෝස්තු', 'සැප්තැම්බර්', 'ඔක්තෝබර්', 'නොවැම්බර්', 'දෙසැම්බර්',
+];
+
+function sinhalaDate(date: Date, options: Intl.DateTimeFormatOptions): string {
+  const parts: string[] = [];
+  if (options.year) parts.push(String(date.getFullYear()));
+  if (options.month) parts.push(SI_MONTHS[date.getMonth()]);
+  if (options.day) parts.push(String(date.getDate()));
+  return parts.join(' ');
+}
+
+/**
+ * A date in the reader's language: "Dec 15, 2026" or "2026 දෙසැම්බර් 15".
+ * The server and first client render use English, like every other leaf, so
+ * hydration matches; Sinhala swaps in after.
+ */
+export function LocalDate({
+  value,
+  options = { year: 'numeric', month: 'short', day: 'numeric' },
+}: {
+  value: string | number | Date;
+  options?: Intl.DateTimeFormatOptions;
+}) {
+  const locale = useLocale();
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  const text = locale === 'si' ? sinhalaDate(date, options) : date.toLocaleDateString('en-US', options);
+  return locale === 'si' ? (
+    <span lang="si" suppressHydrationWarning>
+      {text}
+    </span>
+  ) : (
+    <span suppressHydrationWarning>{text}</span>
+  );
 }

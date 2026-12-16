@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react';
 
+import { Tr } from '@/lib/i18n/client';
 /**
  * The "100% FREE OF CHARGE" pill.
  *
@@ -29,7 +30,7 @@ export function FreeBadge({
       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold tracking-wider uppercase ${tone} ${className}`}
     >
       <Sparkles className="h-3 w-3 shrink-0" />
-      {label}
+      <Tr>{label}</Tr>
     </span>
   );
 }

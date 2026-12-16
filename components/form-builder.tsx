@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Tr, useTr } from '@/lib/i18n/client';
 
 export interface FormLayout {
   type: 'single' | 'grid' | 'custom';
@@ -43,6 +44,7 @@ interface FormBuilderProps {
 }
 
 export function FormBuilder({ config }: FormBuilderProps) {
+  const tr = useTr();
   // Initialize formData with defaultValues from config and field defaults
   const initializeFormData = () => {
     const initial: Record<string, any> = { ...config.defaultValues };
@@ -155,10 +157,10 @@ export function FormBuilder({ config }: FormBuilderProps) {
       // Handle arrays (e.g., contactNumbers)
       if (Array.isArray(value)) {
         if (value.length === 0) {
-          return `${field.label} is required - please select at least one`;
+          return tr('{field} is required — please select at least one', { field: tr(field.label) });
         }
       } else if (value === '' || value === null || value === undefined) {
-        return `${field.label} is required`;
+        return tr('{field} is required', { field: tr(field.label) });
       }
     }
 
@@ -171,15 +173,15 @@ export function FormBuilder({ config }: FormBuilderProps) {
     // Field-specific validation
     if (field.validation) {
       if (field.validation.minLength && String(value).length < field.validation.minLength) {
-        return `${field.label} must be at least ${field.validation.minLength} characters`;
+        return tr('{field} must be at least {n} characters', { field: tr(field.label), n: field.validation.minLength });
       }
       if (field.validation.maxLength && String(value).length > field.validation.maxLength) {
-        return `${field.label} must be at most ${field.validation.maxLength} characters`;
+        return tr('{field} must be at most {n} characters', { field: tr(field.label), n: field.validation.maxLength });
       }
       if (field.validation.pattern) {
         const regex = new RegExp(field.validation.pattern);
         if (!regex.test(String(value))) {
-          return `${field.label} format is invalid`;
+          return tr('{field} format is invalid', { field: tr(field.label) });
         }
       }
       if (field.validation.custom) {
@@ -227,7 +229,7 @@ export function FormBuilder({ config }: FormBuilderProps) {
         setSubmitSuccess(true);
       }
     } catch (error: any) {
-      setSubmitError(error.message || 'An error occurred while submitting the form');
+      setSubmitError(error.message || tr('An error occurred while submitting the form'));
     } finally {
       setIsSubmitting(false);
     }
@@ -330,9 +332,9 @@ export function FormBuilder({ config }: FormBuilderProps) {
     <form onSubmit={handleSubmit} className={cn('space-y-6', config.className)}>
       {config.title && (
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">{config.title}</h2>
+          <h2 className="text-2xl font-bold text-gray-900"><Tr>{config.title}</Tr></h2>
           {config.description && (
-            <p className="text-gray-600 mt-1">{config.description}</p>
+            <p className="text-gray-600 mt-1"><Tr>{config.description}</Tr></p>
           )}
         </div>
       )}
@@ -341,13 +343,13 @@ export function FormBuilder({ config }: FormBuilderProps) {
 
       {submitError && (
         <div className="p-4 bg-red-50 border border-red-200 rounded-md">
-          <p className="text-sm text-red-800">{submitError}</p>
+          <p className="text-sm text-red-800"><Tr>{submitError}</Tr></p>
         </div>
       )}
 
       {submitSuccess && (
         <div className="p-4 bg-green-50 border border-green-200 rounded-md">
-          <p className="text-sm text-green-800">Form submitted successfully!</p>
+          <p className="text-sm text-green-800"><Tr>Form submitted successfully!</Tr></p>
         </div>
       )}
 
@@ -363,10 +365,10 @@ export function FormBuilder({ config }: FormBuilderProps) {
           {isSubmitting ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              {config.submitButton?.loadingLabel || 'Submitting...'}
+              {tr(config.submitButton?.loadingLabel || 'Submitting…')}
             </>
           ) : (
-            config.submitButton?.label || 'Submit'
+            tr(config.submitButton?.label || 'Submit')
           )}
         </Button>
 
@@ -378,7 +380,7 @@ export function FormBuilder({ config }: FormBuilderProps) {
             disabled={isSubmitting}
             className={config.cancelButton?.className}
           >
-            {config.cancelButton?.label || 'Cancel'}
+            {tr(config.cancelButton?.label || 'Cancel')}
           </Button>
         )}
       </div>

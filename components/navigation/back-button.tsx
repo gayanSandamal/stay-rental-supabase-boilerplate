@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import { pushEvent } from '@/lib/analytics/gtm';
 import type { Crumb } from '@/lib/navigation/sections';
 
+import { useTr } from '@/lib/i18n/client';
 /**
  * True only when the entry before this one in THIS tab is an Easy Rent page.
  *
@@ -37,6 +38,7 @@ function hasPreviousSiteEntry(): boolean {
 export function BackButton({ parent }: { parent: Crumb }) {
   const router = useRouter();
   const pathname = usePathname();
+  const tr = useTr();
   const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function BackButton({ parent }: { parent: Crumb }) {
     <Link
       href={parent.href}
       onClick={onClick}
-      aria-label={canGoBack ? 'Back' : `Back to ${parent.name}`}
+      aria-label={canGoBack ? tr('Back') : tr('Back to {page}', { page: tr(parent.name) })}
       className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
     >
       <ArrowLeft className="h-5 w-5" aria-hidden="true" />

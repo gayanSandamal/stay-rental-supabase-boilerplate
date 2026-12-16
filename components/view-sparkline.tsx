@@ -1,4 +1,5 @@
 import type { DailyViewBucket } from '@/lib/db/queries';
+import { Tr } from '@/lib/i18n/client';
 
 /**
  * A 30-day view sparkline, rendered as inline SVG on the server.
@@ -80,7 +81,9 @@ export function ViewSparkline({
 
   if (total === 0) {
     return (
-      <p className="text-xs text-gray-500">No views in the last {days} days</p>
+      <p className="text-xs text-gray-500">
+        <Tr vars={{ days }}>{'No views in the last {days} days'}</Tr>
+      </p>
     );
   }
 
@@ -122,9 +125,11 @@ export function ViewSparkline({
       {/* The numbers live in text, not only in the bars: the chart is the
           texture, the sentence is the fact. */}
       <p className="text-xs text-gray-600">
-        <span className="font-medium text-gray-900">{last7}</span> {last7 === 1 ? 'view' : 'views'}{' '}
-        in the last 7 days
-        <span className="text-gray-400"> · {total} in {days}</span>
+        <Tr classes={{ b: 'font-medium text-gray-900', muted: 'text-gray-400' }} vars={{ n: last7, total, days }}>
+          {last7 === 1
+            ? '<b>{n}</b> view in the last 7 days<muted> · {total} in {days}</muted>'
+            : '<b>{n}</b> views in the last 7 days<muted> · {total} in {days}</muted>'}
+        </Tr>
       </p>
     </div>
   );

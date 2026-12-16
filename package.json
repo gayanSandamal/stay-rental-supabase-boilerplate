@@ -37,7 +37,8 @@
     "images:rewatermark": "npx tsx scripts/rewatermark-listing-photos.ts",
     "images:externalize-inline": "npx tsx scripts/externalize-inline-photos.ts",
     "listings:normalize-locations": "npx tsx scripts/normalize-listing-locations.ts",
-    "locations:seed": "npx tsx scripts/seed-locations.ts"
+    "locations:seed": "npx tsx scripts/seed-locations.ts",
+    "i18n:missing": "npx tsx scripts/i18n-missing.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.9.0",

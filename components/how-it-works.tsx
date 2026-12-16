@@ -3,15 +3,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Search, Phone, MessageCircle, Home, ArrowRight, Wifi, Zap, ShieldCheck } from 'lucide-react';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 /* ─── Step data ─────────────────────────────────────────────────────────── */
 
 const STEPS = [
   {
     icon: Search,
     num: '01',
-    title: 'Browse Verified Listings',
+    title: msg('Browse Verified Listings'),
     description:
-      'Filter by power backup (for outages), water source, and fiber internet (for remote work) — Sri Lanka-specific features that matter when choosing a home.',
+      msg('Filter by power backup (for outages), water source, and fiber internet (for remote work) — Sri Lanka-specific features that matter when choosing a home.'),
     gradient: 'from-teal-700 to-teal-900',
     ringColor: 'ring-teal-400/40',
     accentBg: 'bg-teal-500',
@@ -19,12 +21,12 @@ const STEPS = [
   {
     icon: Phone,
     num: '02',
-    title: 'Contact the Owner',
+    title: msg('Contact the Owner'),
     // Contact numbers are fully public — no sign-in, no reveal endpoint. The
     // old copy ("Sign in to see verified contact numbers") described a gate
     // that does not exist and asked for a signup the product does not need.
     description:
-      'Call the owner directly or message them on WhatsApp. No sign-in and no charge — not to you, and not to them.',
+      msg('Call the owner directly or message them on WhatsApp. No sign-in and no charge — not to you, and not to them.'),
     gradient: 'from-amber-500 to-amber-700',
     ringColor: 'ring-amber-400/40',
     accentBg: 'bg-amber-500',
@@ -32,9 +34,9 @@ const STEPS = [
   {
     icon: Home,
     num: '03',
-    title: 'Move Into Your Home',
+    title: msg('Move Into Your Home'),
     description:
-      'Finalise the rental agreement and move in. We\'re here every step of the way — from first search to first night.',
+      msg('Finalise the rental agreement and move in. We\'re here every step of the way — from first search to first night.'),
     gradient: 'from-teal-500 to-teal-700',
     ringColor: 'ring-teal-400/40',
     accentBg: 'bg-teal-500',
@@ -119,7 +121,7 @@ function SceneContact({ active }: { active: boolean }) {
             <div className="text-[10px] font-bold text-slate-800">Amal Jayasinghe</div>
             <div className="flex items-center gap-1">
               <ShieldCheck className="h-2 w-2 text-emerald-500" />
-              <span className="text-[7px] font-medium text-emerald-600">Verified Owner</span>
+              <span className="text-[7px] font-medium text-emerald-600"><Tr>Verified Owner</Tr></span>
             </div>
           </div>
         </div>
@@ -132,7 +134,7 @@ function SceneContact({ active }: { active: boolean }) {
           <Phone className="h-3 w-3 text-teal-700 shrink-0" />
           <span className="text-[10px] font-semibold text-slate-800">+94 77 123 4567</span>
           <span className="ml-auto px-1.5 py-0.5 text-[7px] font-bold bg-emerald-100 text-emerald-700 rounded">
-            Verified
+            <Tr>Verified</Tr>
           </span>
         </div>
 
@@ -143,7 +145,7 @@ function SceneContact({ active }: { active: boolean }) {
             style={{ transitionDelay: active ? '0.55s' : '0s' }}
           >
             <Phone className="h-2.5 w-2.5" />
-            Call
+            <Tr>Call</Tr>
           </div>
           <div
             className={`${base} ${active ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'} flex-1 flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[9px] font-bold text-white bg-emerald-600 shadow-sm`}
@@ -160,7 +162,7 @@ function SceneContact({ active }: { active: boolean }) {
         className={`${base} ${active ? 'opacity-100 scale-100' : 'opacity-0 scale-90'} flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200`}
         style={{ transitionDelay: active ? '0.9s' : '0s' }}
       >
-        <span className="text-[10px] font-bold text-amber-700">Talk to them directly</span>
+        <span className="text-[10px] font-bold text-amber-700"><Tr>Talk to them directly</Tr></span>
       </div>
     </div>
   );
@@ -236,7 +238,7 @@ function SceneMoveIn({ active }: { active: boolean }) {
           className={`${base} text-sm font-bold text-slate-800 ${active ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4'}`}
           style={{ transitionDelay: '1.15s' }}
         >
-          Welcome Home!
+          <Tr>Welcome Home!</Tr>
         </span>
       </div>
     </div>
@@ -274,9 +276,9 @@ function TimelineStep({
           <span className="text-5xl sm:text-6xl font-black text-slate-500 select-none leading-none">
             {step.num}
           </span>
-          <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-2">{step.title}</h3>
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-2"><Tr>{step.title}</Tr></h3>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-sm inline-block">
-            {step.description}
+            <Tr>{step.description}</Tr>
           </p>
         </div>
       </div>
@@ -311,7 +313,7 @@ function TimelineStep({
             <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${step.gradient} flex items-center justify-center shadow-md`}>
               <Icon className="h-5 w-5 text-white" />
             </div>
-            <span className="text-xs font-bold text-slate-500">Step {index + 1}</span>
+            <span className="text-xs font-bold text-slate-500"><Tr vars={{ n: index + 1 }}>{'Step {n}'}</Tr></span>
           </div>
           {scene}
         </div>
@@ -376,11 +378,10 @@ export function HowItWorks() {
           }`}
         >
           <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-teal-800 bg-teal-50 border border-teal-200 rounded-full uppercase mb-4">
-            Simple Process
+            <Tr>Simple Process</Tr>
           </span>
           <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-            From Search to{' '}
-            <span className="gradient-text">Move-In</span>
+            <Tr classes={{ g: 'gradient-text' }}>{'From Search to <g>Move-In</g>'}</Tr>
           </h2>
           <p className="mt-4 text-lg text-slate-600 max-w-xl mx-auto">
             {/* Deliberately scoped to the three steps rather than the whole
@@ -388,8 +389,8 @@ export function HowItWorks() {
                 `enablePricingSection`, and searching, contacting an owner and
                 moving in stay free of charge on every tier — nothing here is
                 ever behind a paywall. */}
-            Three straightforward steps, no hidden fees. Searching, contacting the
-            owner and moving in are 100% free of charge.
+            <Tr>Three straightforward steps, no hidden fees. Searching, contacting the
+            owner and moving in are 100% free of charge.</Tr>
           </p>
         </div>
 
@@ -440,7 +441,7 @@ export function HowItWorks() {
             href="/listings"
             className="btn-primary-gradient inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-white font-semibold text-base shadow-xl shadow-teal-800/25"
           >
-            Start Browsing Now
+            <Tr>Start Browsing Now</Tr>
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>

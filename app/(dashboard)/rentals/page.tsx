@@ -8,6 +8,8 @@ import { cityAliases } from '@/lib/seo/area-names';
 import { PageNav } from '@/components/navigation/page-nav';
 import { AREAS, HOME } from '@/lib/navigation/sections';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 export const revalidate = 30;
 
 export const metadata: Metadata = {
@@ -46,13 +48,13 @@ export default function RentalsIndexPage() {
         {/* Static shell — no await above this point, so it prerenders. */}
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Rentals by Area in Sri Lanka
+            <Tr>Rentals by Area in Sri Lanka</Tr>
           </h1>
           <p className="text-slate-600 max-w-3xl">
-            Every area below has live listings right now. Rents, deposit months
+            <Tr>Every area below has live listings right now. Rents, deposit months
             and notice periods vary a lot between districts, so start where you
             actually want to live — then filter on the things that decide a Sri
-            Lankan rental: power backup, water source and fibre.
+            Lankan rental: power backup, water source and fibre.</Tr>
           </p>
         </header>
 
@@ -92,15 +94,15 @@ async function AreaList() {
   if (areas.length === 0) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white/80 p-10 text-center">
-        <p className="text-slate-700 font-medium mb-1">No areas have live listings yet.</p>
+        <p className="text-slate-700 font-medium mb-1"><Tr>No areas have live listings yet.</Tr></p>
         <p className="text-slate-500 text-sm mb-5">
-          Area pages appear automatically as owners list their properties.
+          <Tr>Area pages appear automatically as owners list their properties.</Tr>
         </p>
         <Link
           href="/list-your-property"
           className="inline-block rounded-xl bg-teal-700 px-5 py-2.5 text-white text-sm font-semibold hover:bg-teal-800 transition-colors"
         >
-          List your property free
+          <Tr>List your property free</Tr>
         </Link>
       </div>
     );
@@ -111,8 +113,8 @@ async function AreaList() {
 
   return (
     <>
-      {districts.length > 0 && <AreaGroup title="By district" areas={districts} />}
-      {cities.length > 0 && <AreaGroup title="By city or town" areas={cities} />}
+      {districts.length > 0 && <AreaGroup title={msg('By district')} areas={districts} />}
+      {cities.length > 0 && <AreaGroup title={msg('By city or town')} areas={cities} />}
     </>
   );
 }
@@ -126,7 +128,7 @@ function AreaGroup({
 }) {
   return (
     <section className="mb-10">
-      <h2 className="text-lg font-semibold text-slate-900 mb-3">{title}</h2>
+      <h2 className="text-lg font-semibold text-slate-900 mb-3"><Tr>{title}</Tr></h2>
       <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {areas.map((area) => {
           const aliases = cityAliases(area.name);
@@ -143,7 +145,9 @@ function AreaGroup({
                   </span>
                 )}
                 <span className="block text-sm text-slate-500 mt-0.5">
-                  {area.listingCount} {area.listingCount === 1 ? 'rental' : 'rentals'}
+                  <Tr vars={{ n: area.listingCount }}>
+                    {area.listingCount === 1 ? '{n} rental' : '{n} rentals'}
+                  </Tr>
                 </span>
               </Link>
             </li>

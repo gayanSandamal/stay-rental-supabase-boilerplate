@@ -4,95 +4,104 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import { useMemo } from 'react';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+import { utilityLabel } from '@/lib/listings/display';
+import { TEMPORARY_RENTAL_LABEL } from '@/lib/forms/listing-form-config';
+
 export function ActiveFiltersChips() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const tr = useTr();
 
   // Get all active filters with their display values
   const activeFilters = useMemo(() => {
     const filters: Array<{ key: string; label: string; value: string }> = [];
     
     // Helper to get filter label
+    const cap = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
+    const num = (v: string) => Number(v).toLocaleString('en-US');
     const getFilterLabel = (key: string, value: string): string => {
       switch (key) {
         case 'search':
-          return `Search: ${value}`;
+          return tr('Search: {value}', { value });
         case 'city':
-          return `City: ${value}`;
+          return tr('City: {value}', { value });
         case 'district':
-          return `District: ${value}`;
+          return tr('District: {value}', { value });
         case 'propertyType':
-          return value.charAt(0).toUpperCase() + value.slice(1);
+          return tr(cap(value));
         case 'bedrooms':
-          return `${value} Bedroom${value !== '1' ? 's' : ''}`;
+          return value === '1' ? tr('1 bedroom') : tr('{n} bedrooms', { n: value });
         case 'bathrooms':
-          return `${value} Bathroom${value !== '1' ? 's' : ''}`;
+          return value === '1' ? tr('1 bathroom') : tr('{n} bathrooms', { n: value });
         case 'minPrice':
-          return `Min: LKR ${Number(value).toLocaleString()}`;
+          return tr('Min: LKR {amount}', { amount: num(value) });
         case 'maxPrice':
-          return `Max: LKR ${Number(value).toLocaleString()}`;
+          return tr('Max: LKR {amount}', { amount: num(value) });
         case 'minArea':
-          return `Min Area: ${value} sq ft`;
+          return tr('Min area: {n} sq ft', { n: value });
         case 'maxArea':
-          return `Max Area: ${value} sq ft`;
+          return tr('Max area: {n} sq ft', { n: value });
         case 'depositMonths':
-          return `Max Deposit: ${value} months`;
+          return tr('Max deposit: {n} months', { n: value });
         case 'maxServiceCharge':
-          return `Max Service: LKR ${Number(value).toLocaleString()}`;
+          return tr('Max service charge: LKR {amount}', { amount: num(value) });
         case 'powerBackup':
-          return `Power: ${value.charAt(0).toUpperCase() + value.slice(1)}`;
+          return tr('Power: {value}', { value: tr(utilityLabel(value) ?? cap(value)) });
         case 'waterSource':
-          return `Water: ${value.charAt(0).toUpperCase() + value.slice(1)}`;
+          return tr('Water: {value}', { value: tr(utilityLabel(value) ?? cap(value)) });
         case 'minWaterTankSize':
-          return `Min Tank: ${value}L`;
+          return tr('Min tank: {n} L', { n: value });
         case 'fiberISP':
-          return `ISP: ${value}`;
+          return tr('ISP: {value}', { value });
         case 'minACUnits':
-          return `Min AC: ${value}+`;
+          return tr('Min AC: {n}+', { n: value });
         case 'minFans':
-          return `Min Fans: ${value}+`;
+          return tr('Min fans: {n}+', { n: value });
         case 'ventilation':
-          return `Ventilation: ${value.charAt(0).toUpperCase() + value.slice(1)}`;
+          return tr('Ventilation: {value}', { value: tr(cap(value)) });
         case 'minParkingSpaces':
-          return `Parking: ${value}+ spaces`;
+          return tr('Parking: {n}+ spaces', { n: value });
         case 'maxNoticePeriod':
-          return `Max Notice: ${value} days`;
+          return tr('Max notice: {n} days', { n: value });
         case 'isTemporary':
-          return 'Temporary Rental Only';
+          return tr(TEMPORARY_RENTAL_LABEL);
         case 'locationRadius':
-          return `Within ${value} km`;
+          return tr('Within {n} km', { n: value });
         case 'hasFiber':
-          return 'Fiber Internet';
+          return tr('Fiber Internet');
         case 'utilitiesIncluded':
-          return 'Utilities Included';
+          return tr('Utilities Included');
         case 'isGated':
-          return 'Gated Community';
+          return tr('Gated Community');
         case 'hasGuard':
-          return 'Security Guard';
+          return tr('Security Guard');
         case 'hasCCTV':
           return 'CCTV';
         case 'hasBurglarBars':
-          return 'Burglar Bars';
+          return tr('Burglar Bars');
         case 'parking':
-          return 'Parking';
+          return tr('Parking');
         case 'petsAllowed':
-          return 'Pets Allowed';
+          return tr('Pets Allowed');
         case 'verifiedOnly':
-          return 'Verified Only';
+          return tr('Verified Only');
         case 'visitedOnly':
-          return 'Visited Only';
-        case 'sortBy':
+          return tr('Visited Only');
+        case 'sortBy': {
           const sortLabels: Record<string, string> = {
-            newest: 'Newest First',
-            oldest: 'Oldest First',
-            price_asc: 'Price: Low to High',
-            price_desc: 'Price: High to Low',
-            area_desc: 'Area: Largest',
-            area_asc: 'Area: Smallest',
-            bedrooms_desc: 'Bedrooms: Most',
-            bedrooms_asc: 'Bedrooms: Least',
+            newest: msg('Newest First'),
+            oldest: msg('Oldest First'),
+            price_asc: msg('Price: Low to High'),
+            price_desc: msg('Price: High to Low'),
+            area_desc: msg('Area: Largest'),
+            area_asc: msg('Area: Smallest'),
+            bedrooms_desc: msg('Bedrooms: Most'),
+            bedrooms_asc: msg('Bedrooms: Least'),
           };
-          return `Sort: ${sortLabels[value] || value}`;
+          return tr('Sort: {value}', { value: sortLabels[value] ? tr(sortLabels[value]) : value });
+        }
         default:
           return `${key}: ${value}`;
       }
@@ -111,7 +120,7 @@ export function ActiveFiltersChips() {
     });
 
     return filters;
-  }, [searchParams]);
+  }, [searchParams, tr]);
 
   const removeFilter = (key: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -129,12 +138,12 @@ export function ActiveFiltersChips() {
 
   return (
     <div className="flex sm:flex-wrap items-center gap-2 mb-3 sm:mb-6 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
-      <span className="hidden sm:inline text-sm text-gray-600 mr-1">Filters:</span>
+      <span className="hidden sm:inline text-sm text-gray-600 mr-1"><Tr>Filters:</Tr></span>
       {activeFilters.map((filter) => (
         <button
           key={filter.key}
           onClick={() => removeFilter(filter.key)}
-          aria-label={`Remove filter: ${filter.label}`}
+          aria-label={tr('Remove filter: {label}', { label: filter.label })}
           className="inline-flex flex-shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-2 sm:py-1.5 bg-teal-100 text-teal-900 rounded-full text-sm font-medium hover:bg-teal-200 transition-colors"
         >
           <span>{filter.label}</span>
@@ -146,7 +155,7 @@ export function ActiveFiltersChips() {
           onClick={clearAllFilters}
           className="inline-flex flex-shrink-0 whitespace-nowrap items-center gap-1 px-3 py-1.5 text-gray-600 hover:text-gray-900 text-sm font-medium underline"
         >
-          Clear all
+          <Tr>Clear all</Tr>
         </button>
       )}
     </div>

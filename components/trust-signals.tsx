@@ -4,6 +4,8 @@ import { getPublicListingCounts, getUser } from '@/lib/db/queries';
 import { isUserPremium, newListingHideHours } from '@/lib/subscription';
 import { AnimatedCounter } from './animated-counter';
 import { isPlatformFullyFree } from '@/lib/free-copy';
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 
 /**
  * Every card here must be either a LIVE COUNT or a standing fact about how the
@@ -39,8 +41,8 @@ const STATS: Stat[] = [
   {
     icon: Building2,
     key: 'total',
-    label: 'Active Listings',
-    sub: 'Available right now',
+    label: msg('Active Listings'),
+    sub: msg('Available right now'),
     color: 'text-amber-600',
     bg: 'bg-amber-50',
     border: 'border-amber-100',
@@ -48,17 +50,17 @@ const STATS: Stat[] = [
   {
     icon: CheckCircle2,
     key: 'verified',
-    label: 'Checked Listings',
-    sub: 'Reviewed before going live',
+    label: msg('Checked Listings'),
+    sub: msg('Reviewed before going live'),
     color: 'text-teal-700',
     bg: 'bg-teal-50',
     border: 'border-teal-100',
   },
   {
     icon: Phone,
-    text: 'Direct',
-    label: 'Owner Contact',
-    sub: 'Phone & WhatsApp, verified',
+    text: msg('Direct'),
+    label: msg('Owner Contact'),
+    sub: msg('Phone & WhatsApp, verified'),
     color: 'text-teal-600',
     bg: 'bg-teal-50',
     border: 'border-teal-100',
@@ -68,8 +70,8 @@ const STATS: Stat[] = [
     // A standing fact about pricing, not a measurement. Overwritten below when
     // paid visibility is switched on — see PRICED_STAT.
     text: '100%',
-    label: 'Free of Charge',
-    sub: 'To list and to rent — no fees, no commission',
+    label: msg('Free of Charge'),
+    sub: msg('To list and to rent — no fees, no commission'),
     color: 'text-emerald-600',
     bg: 'bg-emerald-50',
     border: 'border-emerald-100',
@@ -82,9 +84,9 @@ const STATS: Stat[] = [
  * speaking for the whole platform.
  */
 const PRICED_STAT = {
-  text: 'Free',
-  label: 'To List',
-  sub: 'No listing fees, no commission',
+  text: msg('Free'),
+  label: msg('To List'),
+  sub: msg('No listing fees, no commission'),
 };
 
 /**
@@ -110,9 +112,11 @@ export async function TrustSignals({ children }: { children?: React.ReactNode } 
         {/* Was "Trusted by renters across Sri Lanka" — a claim about an
             existing user base the platform does not have yet. */}
         <p className="text-center text-xs font-semibold tracking-widest text-slate-500 uppercase mb-10">
-          {fullyFree
-            ? 'Contact owners and agents directly — 100% free of charge'
-            : 'Contact owners and agents directly'}
+          <Tr>
+            {fullyFree
+              ? 'Contact owners and agents directly — 100% free of charge'
+              : 'Contact owners and agents directly'}
+          </Tr>
         </p>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
@@ -136,7 +140,7 @@ export async function TrustSignals({ children }: { children?: React.ReactNode } 
                     // A standing fact, not a measurement — never animate it
                     // like a counter, which is what made a hardcoded "100%"
                     // read as though something had been counted.
-                    text
+                    <Tr>{text}</Tr>
                   ) : (
                     <AnimatedCounter
                       value={counts[stat.key!]}
@@ -144,8 +148,8 @@ export async function TrustSignals({ children }: { children?: React.ReactNode } 
                     />
                   )}
                 </div>
-                <div className="text-sm font-semibold text-slate-800">{label}</div>
-                <div className="text-xs text-slate-600 mt-0.5">{sub}</div>
+                <div className="text-sm font-semibold text-slate-800"><Tr>{label}</Tr></div>
+                <div className="text-xs text-slate-600 mt-0.5"><Tr>{sub}</Tr></div>
               </div>
             );
           })}

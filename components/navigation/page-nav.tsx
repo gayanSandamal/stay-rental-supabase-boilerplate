@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
+import { Tr } from '@/lib/i18n/client';
 import { BackButton } from '@/components/navigation/back-button';
 import type { Crumb } from '@/lib/navigation/sections';
 
@@ -25,8 +26,8 @@ export function PageNav({
   className = '',
 }: {
   trail: Crumb[];
-  current: string;
-  meta?: string;
+  current: ReactNode;
+  meta?: ReactNode;
   className?: string;
 }) {
   const parent = trail[trail.length - 1];
@@ -37,9 +38,9 @@ export function PageNav({
       <div className="md:hidden [@media(min-height:500px)]:sticky top-16 z-40 flex h-12 items-center gap-1 border-b border-slate-200 bg-white/90 px-2 backdrop-blur-xl">
         <BackButton parent={parent} />
         <p className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-tight text-slate-900">
-          {current}
+          {typeof current === 'string' ? <Tr>{current}</Tr> : current}
         </p>
-        {meta && <span className="shrink-0 pr-2 text-sm text-slate-600">{meta}</span>}
+        {meta && <span className="shrink-0 pr-2 text-sm text-slate-600">{typeof meta === 'string' ? <Tr>{meta}</Tr> : meta}</span>}
       </div>
       <nav
         aria-label="Breadcrumb"
@@ -57,7 +58,7 @@ export function PageNav({
                   data-nav-depth={i}
                   className="inline-flex min-h-11 items-center hover:text-teal-700 md:min-h-0"
                 >
-                  {crumb.name}
+                  <Tr>{crumb.name}</Tr>
                 </Link>
               </li>
               <li
@@ -73,7 +74,7 @@ export function PageNav({
             aria-current="page"
             className="hidden min-w-0 truncate font-medium text-slate-900 md:block"
           >
-            {current}
+            {typeof current === 'string' ? <Tr>{current}</Tr> : current}
           </li>
         </ol>
       </nav>
