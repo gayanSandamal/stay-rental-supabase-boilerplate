@@ -107,6 +107,15 @@ export const users = pgTable('users', {
   bannedReason: text('banned_reason'),
   /** No cascade: deleting the issuing admin must not erase who issued it. */
   bannedBy: integer('banned_by'),
+  // 0066 — SMS login identity. Proven only that this SIM answered a code, never
+  // an identity check: never gate the "verified" badge on this, only on
+  // waPhoneVerifiedAt. Unique among live accounts (partial index in 0066),
+  // same shape as waPhone.
+  mobilePhone: varchar('mobile_phone', { length: 20 }),
+  mobilePhoneVerifiedAt: timestamp('mobile_phone_verified_at'),
+  // How this account was first created — analytics/support only, never an
+  // authorization input. whatsapp | mobile | email | wa_intake | post_import.
+  signupMethod: varchar('signup_method', { length: 20 }),
 });
 
 // Landlords table (extends users with verification info)
@@ -607,6 +616,49 @@ export const phoneVerifications = pgTable('phone_verifications', {
 });
 
 /**
+ * One-time codes for phone auth — sign-up/sign-in, linking a WhatsApp or
+ * mobile number to an existing account, the bot proving a number that already
+ * belongs to an SMS account, and passwordless delete-account confirmation.
+ *
+ * Separate from phone_verifications (0006/0058), which is keyed one row per
+ * contact_number_id and cannot represent a challenge issued BEFORE any account
+ * or contact number exists — the sign-up case.
+ *
+ * THE CODE IS THE PROOF here (unlike phone_verifications, where the inbound
+ * WhatsApp sender id is), so it is stored as an HMAC (OTP_HMAC_SECRET) rather
+ * than a bare sha256 — six digits is a rainbow table anyone can build in
+ * seconds, and a database leak would otherwise hand over every live code.
+ */
+export const authChallenges = pgTable('auth_challenges', {
+  id: serial('id').primaryKey(),
+  /**
+   * 'auth' deliberately does not distinguish sign-up from sign-in: the code
+   * decides which it was, so the send reply can never leak whether a number
+   * already has an account.
+   */
+  purpose: text('purpose').notNull(),
+  channel: text('channel').notNull(), // whatsapp | sms
+  /** E.164. The number the code was SENT to — the number being proven. */
+  targetPhone: varchar('target_phone', { length: 20 }).notNull(),
+  /** Set for link_whatsapp, link_mobile, bot_link, delete_account; NULL for 'auth' sign-up. */
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  codeHash: text('code_hash').notNull().unique(),
+  attempts: integer('attempts').notNull().default(0),
+  /**
+   * WhatsApp message id. A Cloud API send returns 200 long before delivery is
+   * known — failures arrive later on the webhook — and this ties one back to
+   * its challenge so the UI can offer SMS instead.
+   */
+  wamid: text('wamid'),
+  deliveryStatus: text('delivery_status'),
+  deliveryError: text('delivery_error'),
+  expiresAt: timestamp('expires_at').notNull(),
+  consumedAt: timestamp('consumed_at'),
+  ipAddress: text('ip_address'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+/**
  * Per-sender conversation state for multi-step commands (today: the delete
  * confirmation). Separate from whatsapp_intakes, which models one property
  * submission. `handledMessageIds` stops Meta redelivery re-running a command.
@@ -776,6 +828,13 @@ export const auditActionEnum = pgEnum('audit_action', [
   'post_import_created',
   'post_import_published',
   'post_import_discarded',
+  // 0066 — phone auth (WhatsApp code / SMS code sign-up, sign-in, linking)
+  'otp_sent',
+  'otp_verified',
+  'otp_failed',
+  'phone_linked',
+  'whatsapp_linked',
+  'account_merge_requested',
   // 0067 — MCP connector (Claude custom connector) OAuth grants
   'mcp_connector_authorized',
   'mcp_connector_revoked',
@@ -1339,6 +1398,8 @@ export type PostImport = typeof postImports.$inferSelect;
 export type NewPostImport = typeof postImports.$inferInsert;
 export type PhoneVerification = typeof phoneVerifications.$inferSelect;
 export type NewPhoneVerification = typeof phoneVerifications.$inferInsert;
+export type AuthChallenge = typeof authChallenges.$inferSelect;
+export type NewAuthChallenge = typeof authChallenges.$inferInsert;
 export type McpOauthClient = typeof mcpOauthClients.$inferSelect;
 export type McpOauthGrant = typeof mcpOauthGrants.$inferSelect;
 export type McpOauthCode = typeof mcpOauthCodes.$inferSelect;

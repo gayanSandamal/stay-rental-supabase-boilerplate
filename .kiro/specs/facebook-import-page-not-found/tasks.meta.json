@@ -1,0 +1,22 @@
+{
+  "pbtResults": {
+    "1. Write and run the bug-condition exploration test and environment probes before changing application code": {
+      "status": "passed",
+      "failingExample": "Smallest counterexample: {\"input\":{\"role\":\"ops\",\"enableFacebookImport\":false,\"notifyImportedOwners\":false,\"route\":\"list\",\"migration0057Applied\":false,\"schemaDriftPassed\":false},\"actual\":{\"importsLinkVisible\":true,\"requestedWorkflowRendered\":false,\"genericPageNotFound\":true,\"trafficPromoted\":false},\"expected\":{\"importsLinkVisible\":false,\"requestedWorkflowRendered\":false,\"genericPageNotFound\":true,\"trafficPromoted\":false}}. Additional callable-export counterexample: findExistingImport can reach importer data without requireStaff().",
+      "lastRunTimestamp": 1788806998728
+    },
+    "2. Write and run preservation property tests on the unfixed baseline": {
+      "status": "passed",
+      "lastRunTimestamp": 1788807050267
+    },
+    "3.8 Verify the bug-condition exploration property now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1788807267427
+    },
+    "3.9 Verify all preservation properties still pass": {
+      "status": "passed",
+      "lastRunTimestamp": 1788807274839
+    }
+  },
+  "executionHistory": {}
+}

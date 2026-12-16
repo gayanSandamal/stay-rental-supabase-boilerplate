@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { getSupabaseAdmin } from '@/lib/supabase';
 import { logAudit } from '@/lib/db/audit-logger';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit';
 import { resolveAccessToken, touchAccessToken } from '@/lib/auth/access-links';
+import { alreadySignedInAs, signOutLocal, bridgeSession } from '@/lib/auth/session-bridge';
 import { resolveConsentToken } from '@/lib/imports/consent';
 
 /**
@@ -104,45 +103,18 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ slug?: 
    */
   else if (action === 'r') destination = '/listings';
 
-  const supabase = await createClient();
-
   // Already this landlord on this device? Skip the exchange entirely.
-  const { data: current } = await supabase.auth.getUser();
-  if (current?.user?.id && authUserId && current.user.id === authUserId) {
+  if (authUserId && (await alreadySignedInAs(authUserId))) {
     await touchAccessToken(tokenId);
     return forward(destination);
   }
-  // Signed in as someone else: clear THIS device's cookies only. `local` scope
-  // deliberately — never revoke the other account's sessions on their devices.
-  if (current?.user) {
-    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
-  }
+  // Signed in as someone else: clear THIS device's cookies only.
+  await signOutLocal();
 
   // Mint a one-shot Supabase token and consume it immediately. Our own token is
   // the durable one; this exists for milliseconds, so its ~1h TTL is irrelevant.
-  try {
-    const admin = getSupabaseAdmin();
-    const link = await admin.auth.admin.generateLink({ type: 'magiclink', email });
-    const hashed = link.data?.properties?.hashed_token;
-    if (link.error || !hashed) {
-      console.error('[access-link] generateLink failed', link.error?.message);
-      // GoTrue rate-limits generateLink per address; tell them to retry rather
-      // than implying the link is dead.
-      return expired(/rate|frequency|seconds/i.test(link.error?.message ?? '') ? 'busy' : 'invalid');
-    }
-
-    const { error: verifyError } = await supabase.auth.verifyOtp({
-      token_hash: hashed,
-      type: 'magiclink',
-    });
-    if (verifyError) {
-      console.error('[access-link] verifyOtp failed', verifyError.message);
-      return expired('invalid');
-    }
-  } catch (err) {
-    console.error('[access-link] session bridge crashed', err);
-    return expired('invalid');
-  }
+  const bridged = await bridgeSession(email);
+  if (!bridged.ok) return expired(bridged.reason === 'busy' ? 'busy' : 'invalid');
 
   await touchAccessToken(tokenId);
   await logAudit({

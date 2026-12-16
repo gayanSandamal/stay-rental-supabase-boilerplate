@@ -51,6 +51,8 @@ export const RESERVED_SLUGS = new Set([
   // enableLeadRouting.
   'request',
   'reset-password',
+  // Renter safety guidance, linked from every listing's contact card.
+  'safety',
   'sign-in',
   'sign-up',
   'terminal',

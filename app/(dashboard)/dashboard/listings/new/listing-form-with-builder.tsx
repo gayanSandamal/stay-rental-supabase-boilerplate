@@ -177,6 +177,19 @@ export function ListingFormWithBuilder({
           preserves everything already typed. */}
       <FormBuilder config={config} />
 
+      {/* The publisher's promises (Terms section 5) are what make a listing
+          theirs and not ours. Keep this next to the submit button. */}
+      <p className="mt-4 text-xs text-slate-500 leading-relaxed">
+        By submitting, you confirm that you own this property or are authorised by the owner to
+        advertise it (and say so in the listing if you are an agent), that the details and photos
+        are accurate and yours to use, and that the listing and its contact numbers will be shown
+        publicly — under our{' '}
+        <Link href="/terms-of-service" target="_blank" className="text-teal-700 underline">
+          Terms of Service
+        </Link>
+        .
+      </p>
+
       {quickListEnabled && (
         <p className="mt-4 text-sm text-slate-600">
           {mode === 'quick' ? (

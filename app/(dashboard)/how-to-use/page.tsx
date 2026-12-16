@@ -381,7 +381,7 @@ export default async function HowToUsePage() {
               <span className="gradient-text">Easy Rent</span>
             </h1>
             <p className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed mb-4">
-              Simple guides for renters and landlords. No middlemen — just connect directly.
+              Simple guides for renters and landlords. Connect directly with owners and agents.
             </p>
             <p className="text-base text-teal-200/90 max-w-xl mx-auto font-medium mb-12">
               {fullyFree ? FREE_PROMISE : FREE_PROMISE_PAID}
