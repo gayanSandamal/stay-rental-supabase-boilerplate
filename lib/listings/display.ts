@@ -1,17 +1,18 @@
-/**
+
+import { msg } from '@/lib/i18n/msg';/**
  * Pure, client-safe display helpers for listing cards and the detail page.
  */
 
 const LABELS: Record<string, string> = {
-  mains: 'Mains water',
-  tank: 'Tank water',
-  borehole: 'Borehole',
-  mains_tank: 'Mains + tank',
-  mains_borehole: 'Mains + borehole',
-  generator: 'Generator',
-  solar: 'Solar',
+  mains: msg('Mains water'),
+  tank: msg('Tank water'),
+  borehole: msg('Borehole'),
+  mains_tank: msg('Mains + tank'),
+  mains_borehole: msg('Mains + borehole'),
+  generator: msg('Generator'),
+  solar: msg('Solar'),
   ups: 'UPS',
-  generator_solar: 'Generator + solar',
+  generator_solar: msg('Generator + solar'),
 };
 
 /**

@@ -7,69 +7,81 @@ import {
   parseLocaleCookie,
   suggestLocale,
 } from '@/lib/i18n/config';
-import { en } from '@/lib/i18n/messages/en';
-import { si } from '@/lib/i18n/messages/si';
-import { parseRich, richTags, translate, type MessageKey } from '@/lib/i18n/translate';
+import { SI, SI_SECTIONS } from '@/lib/i18n/si';
+import { extractAll, extractFromSource } from '@/lib/i18n/extract';
+import { normalizeMsg, parseRich, placeholders, richTags, translate } from '@/lib/i18n/translate';
 import { FREE_BADGE, FREE_BADGE_PAID, FREE_PROMISE, FREE_PROMISE_PAID } from '@/lib/free-copy';
 import { featureFlagDefaults, featureFlagMeta } from '@/lib/feature-flags';
 
-const keys = Object.keys(en) as MessageKey[];
-const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+const SINHALA = /[\u0D80-\u0DFF]/;
+const entries = Object.entries(SI);
 
-describe('Sinhala catalogue', () => {
-  it('translates every key, with no blanks and no English left behind', () => {
-    for (const k of keys) {
-      expect(si[k], k).toBeTruthy();
-      expect(si[k].trim(), k).not.toBe('');
-    }
-    expect(Object.keys(si).sort()).toEqual([...keys].sort());
+describe('Sinhala dictionary', () => {
+  it('has every translated UI string — nothing the site renders falls back to English', () => {
+    const missing = [...new Set(extractAll().filter((f) => !SI[f.text]).map((f) => `${f.file}: ${f.text}`))];
+    expect(missing, 'run `pnpm i18n:missing` and add these to lib/i18n/si/').toEqual([]);
   });
 
-  it('keeps every styled span and placeholder', () => {
-    for (const k of keys) {
-      expect(richTags(si[k]), k).toEqual(richTags(en[k]));
-      expect(placeholders(si[k]), k).toEqual(placeholders(en[k]));
+  it('keys are written the way the scanner normalises them', () => {
+    for (const [en] of entries) expect(normalizeMsg(en), en).toBe(en);
+  });
+
+  it('never translates the same English twice (one meaning, one translation)', () => {
+    const seen = new Map<string, string>();
+    for (const [section, dict] of Object.entries(SI_SECTIONS)) {
+      for (const en of Object.keys(dict)) {
+        expect(seen.get(en), `"${en}" is in both ${seen.get(en)} and ${section}`).toBeUndefined();
+        seen.set(en, section);
+      }
     }
   });
 
-  it('is actually Sinhala wherever the English has prose', () => {
-    const SINHALA = /[඀-෿]/;
-    for (const k of keys) {
-      // Search placeholders deliberately stay in Latin script (see si.ts rule 3).
-      if (k === 'header.searchPlaceholder') continue;
-      expect(si[k], k).toMatch(SINHALA);
+  it('every value is Sinhala, and keeps the English spans and placeholders', () => {
+    for (const [en, si] of entries) {
+      expect(si, en).toMatch(SINHALA);
+      expect(richTags(si), en).toEqual(richTags(en));
+      expect(placeholders(si), en).toEqual(placeholders(en));
     }
   });
 
   it('never positions the platform as cheap — free of charge only (CLAUDE.md)', () => {
-    for (const k of keys) {
-      expect(en[k], k).not.toMatch(/affordable|budget|best value|cheap/i);
-      expect(si[k], k).not.toMatch(/ලාභ|අඩු මිල/);
+    for (const [en, si] of entries) {
+      expect(en, en).not.toMatch(/affordable|budget|best value|cheap/i);
+      expect(si, en).not.toMatch(/ලාභ|අඩු මිල/);
     }
   });
 
-  it('mirrors lib/free-copy.ts, so the hero cannot drift from the rest of the site', () => {
-    expect(en['free.badge']).toBe(FREE_BADGE);
-    expect(en['free.badgePaid']).toBe(FREE_BADGE_PAID);
-    expect(en['free.promise']).toBe(FREE_PROMISE);
-    expect(en['free.promisePaid']).toBe(FREE_PROMISE_PAID);
+  it('translates lib/free-copy.ts, so the hero cannot drift from the rest of the site', () => {
+    for (const s of [FREE_BADGE, FREE_BADGE_PAID, FREE_PROMISE, FREE_PROMISE_PAID]) {
+      expect(SI[s], s).toBeTruthy();
+    }
+  });
+});
+
+describe('extractFromSource', () => {
+  it('finds <Tr> text, literals and ternaries in tr() and msg(), never vars', () => {
+    const src = `
+      <Tr>Browse
+        Listings</Tr>
+      <Tr classes={{ a: 'x' }}>{ok ? 'Yes please' : "No thanks"}</Tr>
+      tr(a ? 'One thing' : 'Other thing', { n: 'not text' })
+      msg('Marked text')`;
+    expect(extractFromSource(src).map((f) => f.text).sort()).toEqual(
+      ['Browse Listings', 'Marked text', 'No thanks', 'One thing', 'Other thing', 'Yes please'].sort()
+    );
   });
 });
 
 describe('translate', () => {
-  it('returns the locale string and fills placeholders', () => {
-    expect(translate('si', 'nav.home')).toBe(si['nav.home']);
-    expect(translate('en', 'nav.home')).toBe('Home');
+  it('returns Sinhala for a known string, English for an unknown one, and fills vars', () => {
+    expect(translate('si', 'Home')).toBe(SI['Home']);
+    expect(translate('en', 'Home')).toBe('Home');
+    expect(translate('si', 'Not a real UI string')).toBe('Not a real UI string');
+    expect(translate('en', '{n} rentals', { n: 3 })).toBe('3 rentals');
   });
 
-  it('falls back to English for a missing translation instead of a key or a blank', () => {
-    const original = si['nav.home'];
-    (si as Record<string, string>)['nav.home'] = '';
-    try {
-      expect(translate('si', 'nav.home')).toBe('Home');
-    } finally {
-      (si as Record<string, string>)['nav.home'] = original;
-    }
+  it('matches JSX text however it was wrapped across lines', () => {
+    expect(translate('si', '  Browse\n      Listings ')).toBe(SI['Browse Listings']);
   });
 });
 

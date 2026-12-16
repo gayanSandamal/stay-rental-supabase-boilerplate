@@ -9,46 +9,63 @@ import { LEGAL } from '@/lib/legal';
 import { cachedEligibleAreas } from '@/lib/seo/area-eligibility';
 import { areaPath } from '@/lib/seo/urls';
 import { cityAliases } from '@/lib/seo/area-names';
-import { Localized, RichT, T } from '@/lib/i18n/client';
-import type { MessageKey } from '@/lib/i18n/translate';
+import { Localized, Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 import { LanguageSwitcher } from '@/components/i18n/language-switcher';
 
 const SINHALA_SCRIPT = /[\u0D80-\u0DFF]/;
 
-type FooterLink = { href: string; labelKey: MessageKey } | { href: string; name: string; nameSi?: string };
+/** `label` is English source text, translated when rendered; `name` is a place name. */
+type FooterLink = { href: string; label: string } | { href: string; name: string; nameSi?: string };
 
 // Sign-in / create-account links only make sense to visitors without a
 // session; for everyone else they are dead ends dressed up as navigation.
-function buildFooterLinks(isSignedIn: boolean): [MessageKey, FooterLink[]][] {
+function buildFooterLinks(isSignedIn: boolean): [string, FooterLink[]][] {
   return [
-    ['footer.group.renters', [
-      { href: '/listings', labelKey: 'nav.browse' },
-      { href: '/listings?type=apartment', labelKey: 'footer.link.apartments' },
-      { href: '/listings?type=house', labelKey: 'footer.link.houses' },
-      { href: '/listings?type=room', labelKey: 'footer.link.rooms' },
+    [msg('Renters'), [
+      { href: '/listings', label: msg('Browse Listings') },
+      { href: '/listings?type=apartment', label: msg('Apartments') },
+      { href: '/listings?type=house', label: msg('Houses') },
+      { href: '/listings?type=room', label: msg('Rooms') },
     ]],
-    ['footer.group.landlords', [
-      { href: '/list-your-property', labelKey: 'hero.list' },
-      ...(isSignedIn ? [] : [{ href: '/sign-in', labelKey: 'footer.link.landlordLogin' } as const]),
-      { href: '/dashboard', labelKey: 'footer.link.manageListings' },
+    [msg('Landlords'), [
+      { href: '/list-your-property', label: msg('List Your Property') },
+      ...(isSignedIn ? [] : [{ href: '/sign-in', label: msg('Landlord Login') } as const]),
+      { href: '/dashboard', label: msg('Manage Listings') },
     ]],
-    ['footer.group.company', [
-      { href: '/#how-it-works', labelKey: 'hero.howItWorks' },
-      { href: '/how-to-use', labelKey: 'nav.howToUse' },
+    [msg('Company'), [
+      { href: '/#how-it-works', label: msg('How It Works') },
+      { href: '/how-to-use', label: msg('How to Use') },
       ...(isSignedIn
-        ? [{ href: '/dashboard', labelKey: 'footer.link.myDashboard' } as const]
+        ? [{ href: '/dashboard', label: msg('My Dashboard') } as const]
         : [
-            { href: '/sign-in', labelKey: 'footer.link.signIn' } as const,
-            { href: '/sign-up', labelKey: 'footer.link.createAccount' } as const,
+            { href: '/sign-in', label: msg('Sign In') } as const,
+            { href: '/sign-up', label: msg('Create Account') } as const,
           ]),
     ]],
   ];
 }
 
 /** CTA body under the footer heading — every flag combination, in one place. */
-function ctaKey(founding: boolean, landlord: boolean, pricingEnabled: boolean): MessageKey {
-  const who = founding ? (landlord ? 'foundingLandlord' : 'foundingRenter') : landlord ? 'landlord' : 'renter';
-  return `footer.cta.${who}.${pricingEnabled ? 'paid' : 'free'}` as MessageKey;
+function ctaText(founding: boolean, landlord: boolean, pricingEnabled: boolean): string {
+  if (founding) {
+    if (landlord) {
+      return pricingEnabled
+        ? msg('List as a founding landlord — free and unlimited. Tenants call or WhatsApp you directly.')
+        : msg('List as a founding landlord — totally, 100% free of charge. Tenants call or WhatsApp you directly.');
+    }
+    return pricingEnabled
+      ? msg('We verify contact numbers and check listings, and every listing shows you what was checked.')
+      : msg('We verify contact numbers and check listings, and every listing shows you what was checked. Browsing and contacting owners is 100% free of charge.');
+  }
+  if (landlord) {
+    return pricingEnabled
+      ? msg('Manage your listings in one place and let qualified tenants contact you directly.')
+      : msg('Manage your listings in one place and let qualified tenants contact you directly — 100% free of charge.');
+  }
+  return pricingEnabled
+    ? msg('Find checked mid- to long-term rentals and deal with the owner directly.')
+    : msg('Find checked mid- to long-term rentals and deal with the owner directly, 100% free of charge.');
 }
 
 type FooterVariant = 'default' | 'landlord';
@@ -77,12 +94,12 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
    * page warm the snapshot.
    */
   const popularAreas = cachedEligibleAreas().slice(0, 8);
-  const linkGroups: [MessageKey, FooterLink[]][] = [
+  const linkGroups: [string, FooterLink[]][] = [
     ...footerLinks,
     ...(popularAreas.length > 0
       ? [
           [
-            'footer.group.areas',
+            msg('Rentals by area'),
             [
               // The gazetteer's Sinhala name, shown when the page is in Sinhala.
               ...popularAreas.map((a) => ({
@@ -90,9 +107,9 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
                 name: a.name,
                 nameSi: cityAliases(a.name).find((n) => SINHALA_SCRIPT.test(n)),
               })),
-              { href: '/rentals', labelKey: 'footer.link.allAreas' },
+              { href: '/rentals', label: msg('All areas') },
             ],
-          ] as [MessageKey, FooterLink[]],
+          ] as [string, FooterLink[]],
         ]
       : []),
   ];
@@ -111,10 +128,11 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col lg:flex-row items-center justify-between gap-8">
             <div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
-                <RichT
-                  k={isLandlord ? 'footer.cta.titleLandlord' : 'footer.cta.titleRenter'}
-                  classes={{ gold: 'gradient-text-gold' }}
-                />
+                <Tr classes={{ gold: 'gradient-text-gold' }}>
+                  {isLandlord
+                    ? 'Ready to find your <gold>next tenant?</gold>'
+                    : 'Ready to find your <gold>perfect home?</gold>'}
+                </Tr>
               </h3>
               <p className="text-slate-400 mt-2 text-base max-w-md">
                 {/* "Every listing is verified … before it goes live" was not
@@ -122,7 +140,7 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
                     enableListingModeration is OFF, so listings can publish
                     without the checks. Say what we actually do, and let the
                     per-listing badge carry the specifics. */}
-                <T k={ctaKey(isFeatureEnabled('showFoundingStageCopy'), isLandlord, pricingEnabled)} />
+                <Tr>{ctaText(isFeatureEnabled('showFoundingStageCopy'), isLandlord, pricingEnabled)}</Tr>
               </p>
               {/* The "Refer a friend — both get LKR 500 off" line lived here.
                   There is no referral system anywhere in the codebase — no
@@ -137,13 +155,13 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
                 href="/listings"
                 className="btn-primary-gradient px-6 py-3 rounded-xl text-white font-semibold text-sm"
               >
-                <T k="nav.browse" />
+                <Tr>{'Browse Listings'}</Tr>
               </Link>
               <Link
                 href="/list-your-property"
                 className="btn-amber-gradient px-6 py-3 rounded-xl text-white font-semibold text-sm"
               >
-                <T k={pricingEnabled ? 'hero.list' : 'hero.listFree'} />
+                <Tr>{pricingEnabled ? 'List Your Property' : 'List Your Property — Free'}</Tr>
               </Link>
             </div>
           </div>
@@ -162,19 +180,23 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
               <span className="text-base font-semibold tracking-[0.2em] text-white">EASY RENT</span>
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed mb-5 max-w-xs">
-              <T k={pricingEnabled ? 'footer.brand.paid' : 'footer.brand.free'} />
+              <Tr>
+                {pricingEnabled
+                  ? 'Sri Lanka’s platform for mid- to long-term rentals. Free to list. Deal with the owner directly.'
+                  : 'Sri Lanka’s 100% free platform for mid- to long-term rentals. Deal with the owner directly.'}
+              </Tr>
             </p>
             {!pricingEnabled && (
               <div className="flex items-center gap-2 text-xs text-amber-300 mb-2 font-semibold">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span><T k="free.totally" /></span>
+                <span><Tr>{'Totally, 100% free of charge'}</Tr></span>
               </div>
             )}
             {/* "Verified Landlords & Listings" as a blanket claim overstates it
                 — verification is per-listing and shown on the listing itself. */}
             <div className="flex items-center gap-2 text-xs text-emerald-400 mb-2">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span><T k="footer.contactsVerified" /></span>
+              <span><Tr>{'Contact numbers verified'}</Tr></span>
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <Mail className="h-3.5 w-3.5" />
@@ -199,7 +221,7 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
           {linkGroups.map(([group, links]) => (
             <div key={group}>
               <h4 className="text-xs font-bold tracking-widest text-slate-300 uppercase mb-4">
-                <T k={group} />
+                <Tr>{group}</Tr>
               </h4>
               <ul className="space-y-2.5">
                 {links.map((link) => (
@@ -208,8 +230,8 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
                       href={link.href}
                       className="text-sm text-slate-400 hover:text-white transition-colors duration-200"
                     >
-                      {'labelKey' in link ? (
-                        <T k={link.labelKey} />
+                      {'label' in link ? (
+                        <Tr>{link.label}</Tr>
                       ) : (
                         <Localized en={link.name} si={link.nameSi} />
                       )}
@@ -225,17 +247,17 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <span>© {new Date().getFullYear()} {LEGAL.entityName}. <T k="footer.rights" /></span>
+          <span>© {new Date().getFullYear()} {LEGAL.entityName}. <Tr>{'All rights reserved.'}</Tr></span>
           <LanguageSwitcher variant="segmented" tone="dark" />
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">
-              <T k="footer.privacy" />
+              <Tr>{'Privacy Policy'}</Tr>
             </Link>
             <Link href="/terms-of-service" className="hover:text-slate-300 transition-colors">
-              <T k="footer.terms" />
+              <Tr>{'Terms of Service'}</Tr>
             </Link>
             <Link href="/safety" className="hover:text-slate-300 transition-colors">
-              <T k="footer.safety" />
+              <Tr>{'Renting Safely'}</Tr>
             </Link>
           </div>
         </div>

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Archive, Trash2, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { msg } from '@/lib/i18n/msg';
+import { useTr } from '@/lib/i18n/client';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { AlertDialog } from '@/components/alert-dialog';
 
@@ -14,6 +16,7 @@ interface ListingActionsDropdownProps {
 
 export function ListingActionsDropdown({ listingId, status }: ListingActionsDropdownProps) {
   const router = useRouter();
+  const tr = useTr();
   const [isArchiving, setIsArchiving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showArchiveConfirm, setShowArchiveConfirm] = useState(false);
@@ -33,13 +36,13 @@ export function ListingActionsDropdown({ listingId, status }: ListingActionsDrop
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to archive listing');
+        throw new Error(errorData.error || msg('Failed to archive listing'));
       }
 
       setShowArchiveConfirm(false);
       router.refresh();
     } catch (error: any) {
-      setAlertMessage(error.message || 'Failed to archive listing');
+      setAlertMessage(error.message || msg('Failed to archive listing'));
       setShowAlertDialog(true);
     } finally {
       setIsArchiving(false);
@@ -60,13 +63,13 @@ export function ListingActionsDropdown({ listingId, status }: ListingActionsDrop
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to delete listing');
+        throw new Error(errorData.error || msg('Failed to delete listing'));
       }
 
       setShowDeleteSecondConfirm(false);
       router.refresh();
     } catch (error: any) {
-      setAlertMessage(error.message || 'Failed to delete listing');
+      setAlertMessage(error.message || msg('Failed to delete listing'));
       setShowAlertDialog(true);
       setIsDeleting(false);
     }
@@ -82,7 +85,8 @@ export function ListingActionsDropdown({ listingId, status }: ListingActionsDrop
             variant="ghost"
             size="sm"
             className="h-8 w-8 p-0 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
-            title="Archive listing"
+            title={tr('Archive listing')}
+            aria-label={tr('Archive listing')}
           >
             {isArchiving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -97,7 +101,8 @@ export function ListingActionsDropdown({ listingId, status }: ListingActionsDrop
           variant="ghost"
           size="sm"
           className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
-          title="Delete listing"
+          title={tr('Delete listing')}
+          aria-label={tr('Delete listing')}
         >
           {isDeleting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -110,10 +115,10 @@ export function ListingActionsDropdown({ listingId, status }: ListingActionsDrop
       <ConfirmationDialog
         open={showArchiveConfirm}
         onOpenChange={setShowArchiveConfirm}
-        title="Archive Listing"
-        description="Are you sure you want to archive this listing? It will no longer be visible to the public."
-        confirmText="Archive"
-        cancelText="Cancel"
+        title={msg('Archive Listing')}
+        description={msg('Are you sure you want to archive this listing? It will no longer be visible to the public.')}
+        confirmText={msg('Archive')}
+        cancelText={msg('Cancel')}
         variant="default"
         onConfirm={handleArchive}
         isLoading={isArchiving}
@@ -122,10 +127,10 @@ export function ListingActionsDropdown({ listingId, status }: ListingActionsDrop
       <ConfirmationDialog
         open={showDeleteFirstConfirm}
         onOpenChange={setShowDeleteFirstConfirm}
-        title="Delete Listing"
-        description="Are you sure you want to permanently delete this listing? This action cannot be undone."
-        confirmText="Yes, Delete"
-        cancelText="Cancel"
+        title={msg('Delete Listing')}
+        description={msg('Are you sure you want to permanently delete this listing? This action cannot be undone.')}
+        confirmText={msg('Yes, Delete')}
+        cancelText={msg('Cancel')}
         variant="destructive"
         onConfirm={handleDeleteFirstConfirm}
         isLoading={false}
@@ -134,10 +139,10 @@ export function ListingActionsDropdown({ listingId, status }: ListingActionsDrop
       <ConfirmationDialog
         open={showDeleteSecondConfirm}
         onOpenChange={setShowDeleteSecondConfirm}
-        title="Final Confirmation"
-        description="This will permanently delete the listing and all associated data. Are you absolutely sure?"
-        confirmText="Yes, Delete Permanently"
-        cancelText="Cancel"
+        title={msg('Final Confirmation')}
+        description={msg('This will permanently delete the listing and all associated data. Are you absolutely sure?')}
+        confirmText={msg('Yes, Delete Permanently')}
+        cancelText={msg('Cancel')}
         variant="destructive"
         onConfirm={handleDelete}
         isLoading={isDeleting}
@@ -146,7 +151,7 @@ export function ListingActionsDropdown({ listingId, status }: ListingActionsDrop
       <AlertDialog
         open={showAlertDialog}
         onOpenChange={setShowAlertDialog}
-        title="Error"
+        title={msg('Error')}
         message={alertMessage}
         variant="error"
       />

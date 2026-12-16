@@ -11,6 +11,8 @@ import { getFirstListingPhoto } from '@/lib/seo';
 import { archiveListingAction } from './actions';
 import { RemoveListingButton } from './remove-button';
 
+import { Tr } from '@/lib/i18n/client';
+
 export const dynamic = 'force-dynamic';
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -48,17 +50,19 @@ export default async function DeleteListingPage({
       <Button asChild variant="outline" className="mb-6">
         <Link href="/dashboard/listings">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to my listings
+          <Tr>Back to my listings</Tr>
         </Link>
       </Button>
 
       <h1 className="text-2xl font-bold text-slate-900">
-        {alreadyGone ? 'This listing is already removed' : 'Remove this listing?'}
+        <Tr>{alreadyGone ? 'This listing is already removed' : 'Remove this listing?'}</Tr>
       </h1>
       <p className="mt-2 text-slate-600">
+        <Tr>
         {alreadyGone
           ? 'It is no longer visible to tenants. Contact us if you would like it back.'
           : 'It will stop appearing to tenants straight away. Tell us within 30 days if you change your mind and we can restore it.'}
+        </Tr>
       </p>
 
       <Card className="mt-6">
@@ -91,7 +95,7 @@ export default async function DeleteListingPage({
             <RemoveListingButton />
           </form>
           <Button asChild className="sm:flex-1">
-            <Link href={`/dashboard/listings/${listing.id}/edit`}>Keep it — edit instead</Link>
+            <Link href={`/dashboard/listings/${listing.id}/edit`}><Tr>Keep it — edit instead</Tr></Link>
           </Button>
         </div>
       )}

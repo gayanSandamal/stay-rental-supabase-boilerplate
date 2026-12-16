@@ -9,10 +9,12 @@ import { ListingsResultsSkeleton } from '../../listings/listings-results-skeleto
 import { AreaResults } from './area-results';
 import { cityAliases } from '@/lib/seo/area-names';
 import { clampDescription, fitTitle } from '@/lib/seo/snippet';
-import { bedroomLabel, describeArea, formatLkr, getAreaStats } from '@/lib/seo/area-stats';
+import { describeArea, formatLkr, getAreaStats } from '@/lib/seo/area-stats';
 import { PageNav } from '@/components/navigation/page-nav';
 import { AREAS, HOME } from '@/lib/navigation/sections';
 
+import { Tr } from '@/lib/i18n/client';
+import { AreaGlanceHeading, AreaHeading, AreaIntro, AreaName, BedroomLabel } from '@/components/area-copy';
 /*
  * `revalidate = 30`, never `force-dynamic`. The eligibility snapshot is already
  * TTL-cached per instance, so force-dynamic would buy no extra freshness while
@@ -99,7 +101,9 @@ export default async function AreaPage({
   const where = area.kind === 'district' ? `${area.name} District` : area.name;
   const aliases = cityAliases(area.name);
   const stats = await getAreaStats(area);
-  const facts = describeArea(where, stats);
+  // The most-listed bedroom count is the one most renters here will compare
+  // (the same pick describeArea() makes for the meta description).
+  const typical = stats ? [...stats.rentByBedrooms].sort((a, b) => b.sampleSize - a.sampleSize)[0] : undefined;
 
   return (
     <main className="min-h-screen bg-[#F7F4ED]">
@@ -115,12 +119,12 @@ export default async function AreaPage({
           ),
         }}
       />
-      <PageNav trail={[HOME, AREAS]} current={where} meta={`${area.listingCount} ${area.listingCount === 1 ? 'rental' : 'rentals'}`} />
+      <PageNav trail={[HOME, AREAS]} current={<AreaName name={area.name} kind={area.kind} />} meta={<Tr vars={{ n: area.listingCount }}>{area.listingCount === 1 ? '{n} rental' : '{n} rentals'}</Tr>} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-8 md:pt-3">
 
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Houses &amp; Apartments for Rent in {where}
+            <AreaHeading name={area.name} kind={area.kind} />
           </h1>
           {/*
             The Sinhala and Tamil names come from the gazetteer, which already
@@ -140,10 +144,14 @@ export default async function AreaPage({
             planned income source and short stays are in scope.
           */}
           <p className="text-slate-600 max-w-3xl">
-            {facts && <>{facts} </>}
-            Short or long-term rentals from owners and agents, each one reviewed
-            before it goes live, with every contact number verified on WhatsApp.
-            Free to search and free to contact.
+            <AreaIntro
+              where={{ name: area.name, kind: area.kind }}
+              listingCount={stats ? stats.listingCount : null}
+              leadingType={stats?.leadingType ?? null}
+              typical={
+                typical ? { bedrooms: typical.bedrooms, rent: formatLkr(typical.medianRent) } : null
+              }
+            />
           </p>
         </header>
 
@@ -153,21 +161,21 @@ export default async function AreaPage({
             className="mb-8 rounded-xl border border-slate-200 bg-white p-5"
           >
             <h2 id="area-facts" className="text-base font-semibold text-slate-900 mb-3">
-              Renting in {where} at a glance
+              <AreaGlanceHeading name={area.name} kind={area.kind} />
             </h2>
             {stats.rentByBedrooms.length > 0 && (
               <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {stats.rentByBedrooms.map((b) => (
                   <div key={b.bedrooms}>
                     <dt className="text-xs uppercase tracking-wide text-slate-500">
-                      {bedroomLabel(b.bedrooms)}
+                      <BedroomLabel bedrooms={b.bedrooms} />
                     </dt>
                     <dd className="text-lg font-semibold text-slate-900">
                       {formatLkr(b.medianRent)}
-                      <span className="text-sm font-normal text-slate-500">/mo</span>
+                      <span className="text-sm font-normal text-slate-500"><Tr>/mo</Tr></span>
                     </dd>
                     <dd className="text-xs text-slate-500">
-                      typical, from {b.sampleSize} listings
+                      <Tr vars={{ n: b.sampleSize }}>{'typical, from {n} listings'}</Tr>
                     </dd>
                   </div>
                 ))}
@@ -175,13 +183,16 @@ export default async function AreaPage({
             )}
             {stats.shortTermCount > 0 && (
               <p className="mt-3 text-sm text-slate-600">
-                {stats.shortTermCount} {stats.shortTermCount === 1 ? 'is' : 'are'} offered
-                as short-term rentals.
+                <Tr vars={{ n: stats.shortTermCount }}>
+                  {stats.shortTermCount === 1
+                    ? '{n} is offered as a short-term rental.'
+                    : '{n} are offered as short-term rentals.'}
+                </Tr>
               </p>
             )}
             <p className="mt-3 text-xs text-slate-500">
-              Typical rent is the median asking rent of the live listings here,
-              shown only where at least three listings share the bedroom count.
+              <Tr>Typical rent is the median asking rent of the live listings here,
+              shown only where at least three listings share the bedroom count.</Tr>
             </p>
           </section>
         )}
@@ -193,7 +204,7 @@ export default async function AreaPage({
         {siblings.length > 0 && (
           <nav aria-label="Other areas" className="mt-12 border-t border-slate-200 pt-8">
             <h2 className="text-lg font-semibold text-slate-900 mb-3">
-              Rentals in other areas
+              <Tr>Rentals in other areas</Tr>
             </h2>
             <ul className="flex flex-wrap gap-2">
               {siblings.map((s) => (

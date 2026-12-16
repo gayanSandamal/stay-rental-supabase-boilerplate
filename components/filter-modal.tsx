@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { X, SlidersHorizontal } from 'lucide-react';
 import { FILTER_KEYS, isBooleanFilterKey } from '@/lib/listings/filter-params';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 interface FilterModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -16,6 +18,7 @@ interface FilterModalProps {
 
 export function FilterModal({ isOpen, onClose }: FilterModalProps) {
   const router = useRouter();
+  const tr = useTr();
   const searchParams = useSearchParams();
 
   // Get all possible filter keys
@@ -116,7 +119,7 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
       applyFilters(data);
     },
     submitButton: {
-      label: 'Apply Filters',
+      label: msg('Apply Filters'),
       className: 'hidden',
     },
     cancelButton: {
@@ -149,7 +152,7 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Filter listings"
+      aria-label={tr('Filter listings')}
       className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center"
     >
       {/* Backdrop */}
@@ -164,10 +167,10 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
         <div className="flex items-center justify-between px-4 py-3 sm:p-6 border-b">
           <div className="flex items-center gap-2 sm:gap-3">
             <SlidersHorizontal className="h-5 w-5 text-gray-600" />
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Filters</h2>
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-900"><Tr>Filters</Tr></h2>
             {hasActiveFilters && (
               <span className="text-sm bg-teal-100 text-teal-900 px-2 py-1 rounded-full">
-                {Array.from(searchParams.keys()).length} active
+                <Tr vars={{ n: Array.from(searchParams.keys()).length }}>{'{n} active'}</Tr>
               </span>
             )}
           </div>
@@ -178,7 +181,7 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
                 size="sm"
                 onClick={clearFilters}
               >
-                Clear All
+                <Tr>Clear All</Tr>
               </Button>
             )}
             <Button
@@ -186,7 +189,7 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
               size="sm"
               onClick={onClose}
               className="h-10 w-10 p-0"
-              aria-label="Close filters"
+              aria-label={tr('Close filters')}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -205,7 +208,7 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
             onClick={onClose}
             className="h-11 sm:h-9"
           >
-            Cancel
+            <Tr>Cancel</Tr>
           </Button>
           <Button
             onClick={() => {
@@ -215,7 +218,7 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
             }}
             className="bg-teal-800 hover:bg-teal-900 h-11 flex-1 sm:h-9 sm:flex-none"
           >
-            Apply Filters
+            <Tr>Apply Filters</Tr>
           </Button>
         </div>
       </div>

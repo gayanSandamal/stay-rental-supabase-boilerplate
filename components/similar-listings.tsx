@@ -2,6 +2,7 @@ import { getSimilarListings } from '@/lib/db/queries';
 import { resolveViewTotals } from '@/lib/listings/view-totals';
 import { ListingCard } from './listing-card';
 
+import { Tr } from '@/lib/i18n/client';
 interface SimilarListingsProps {
   currentListingId: number;
   city: string;
@@ -25,7 +26,7 @@ export async function SimilarListings({
 
   return (
     <section className="mt-12">
-      <h2 className="text-2xl font-bold text-gray-900 mb-6">Similar Listings</h2>
+      <h2 className="text-2xl font-bold text-gray-900 mb-6"><Tr>Similar Listings</Tr></h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {similar.map((listing) => (
           <ListingCard

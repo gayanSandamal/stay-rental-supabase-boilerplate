@@ -8,6 +8,7 @@ import { ImageUploader } from '@/components/image-uploader';
 import { ContactNumberSelector } from '@/components/contact-number-selector';
 import { SegmentedToggle } from '@/components/ui/segmented-toggle';
 import { cn } from '@/lib/utils';
+import { useTr } from '@/lib/i18n/client';
 
 export type FieldType =
   | 'text'
@@ -173,12 +174,12 @@ export function shouldShowField(
 
 export function FormField({
   name,
-  label,
+  label: rawLabel,
   type,
-  placeholder,
+  placeholder: rawPlaceholder,
   required,
   defaultValue,
-  options,
+  options: rawOptions,
   suggestions,
   suggestionsUrl,
   min,
@@ -193,15 +194,23 @@ export function FormField({
   labelClassName,
   inputClassName,
   validation,
-  helpText,
+  helpText: rawHelpText,
   disabled,
   value,
   onChange,
-  error,
+  error: rawError,
   allFormValues = {},
   showIf,
   hideIf,
 }: FormFieldProps) {
+  // Config text is English and marked with msg(); it is translated here, at
+  // the one place every form renders it.
+  const tr = useTr();
+  const label = tr(rawLabel);
+  const placeholder = rawPlaceholder && tr(rawPlaceholder);
+  const helpText = rawHelpText && tr(rawHelpText);
+  const error = rawError && tr(rawError);
+  const options = rawOptions?.map((o) => ({ ...o, label: tr(o.label) }));
   const fieldId = `field-${name}`;
   const displayValue = value !== undefined ? value : defaultValue;
 
@@ -302,7 +311,7 @@ export function FormField({
               inputClassName
             )}
           >
-            {!required && <option value="">Select {label}</option>}
+            {!required && <option value="">{tr('Select {label}', { label })}</option>}
             {options?.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}

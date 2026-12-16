@@ -10,6 +10,8 @@ import { X, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState as useReactState } from 'react';
 import { FILTER_KEYS, isBooleanFilterKey } from '@/lib/listings/filter-params';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 export function ListingsFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -117,7 +119,7 @@ export function ListingsFilters() {
       applyFilters(data);
     },
     submitButton: {
-      label: 'Apply Filters',
+      label: msg('Apply Filters'),
       className: 'w-full bg-teal-800 hover:bg-teal-900',  // Changed from orange
     },
     cancelButton: {
@@ -129,7 +131,7 @@ export function ListingsFilters() {
     <Card>
       <CardHeader>
         <div className="flex justify-between items-center">
-          <CardTitle>Filter Listings</CardTitle>
+          <CardTitle><Tr>Filter Listings</Tr></CardTitle>
           {hasActiveFilters && (
             <Button
               variant="ghost"
@@ -138,7 +140,7 @@ export function ListingsFilters() {
               className="h-8"
             >
               <X className="h-4 w-4 mr-1" />
-              Clear
+              <Tr>Clear</Tr>
             </Button>
           )}
         </div>
@@ -154,12 +156,12 @@ export function ListingsFilters() {
             {showAdvanced ? (
               <>
                 <ChevronUp className="h-4 w-4 mr-2" />
-                Show Less Filters
+                <Tr>Show Less Filters</Tr>
               </>
             ) : (
               <>
                 <ChevronDown className="h-4 w-4 mr-2" />
-                Show More Filters ({advancedFields.length})
+                <Tr vars={{ n: advancedFields.length }}>{'Show More Filters ({n})'}</Tr>
               </>
             )}
           </Button>

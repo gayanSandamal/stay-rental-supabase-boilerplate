@@ -25,6 +25,8 @@
  * one.
  */
 
+import { msg } from '@/lib/i18n/msg';
+
 /** Site-relative path to the placeholder. */
 export const LISTING_PLACEHOLDER_IMAGE = '/brand/listing-placeholder.jpg';
 
@@ -32,4 +34,4 @@ export const LISTING_PLACEHOLDER_IMAGE = '/brand/listing-placeholder.jpg';
 export const LISTING_PLACEHOLDER_SIZE = { width: 1200, height: 896 } as const;
 
 /** Alt text. Says what the image means, not what it depicts. */
-export const LISTING_PLACEHOLDER_ALT = 'No photos uploaded for this property yet';
+export const LISTING_PLACEHOLDER_ALT = msg('No photos uploaded for this property yet');

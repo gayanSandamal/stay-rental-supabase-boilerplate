@@ -67,6 +67,7 @@ export default async function TermsOfServicePage() {
 
   return (
     <LegalPage
+      englishOnly
       title="Terms of Service"
       toc={TOC}
       intro={

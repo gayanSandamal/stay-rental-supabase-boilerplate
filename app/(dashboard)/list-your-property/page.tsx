@@ -30,10 +30,13 @@ import {
   isPlatformFullyFree,
 } from '@/lib/free-copy';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
 export const metadata: Metadata = {
-  title: 'List Your Property',
+  title: msg('List Your Property'),
   // "viewing coordination" removed: migration 0014 dropped the viewings table
   // outright ("visitors contact landlords directly"), so the platform has never
   // coordinated a viewing. This string is the Google snippet — the one piece of
@@ -50,19 +53,19 @@ const benefits = [
   // landlord has, because every other listing site charges them.
   {
     icon: Sparkles,
-    title: 'Totally, 100% Free of Charge',
+    title: msg('Totally, 100% Free of Charge'),
     description:
-      'No listing fee, no subscription, no commission when you find a tenant. List one property or fifty — the price is the same, and the price is nothing.',
-    tag: '100% Free',
+      msg('No listing fee, no subscription, no commission when you find a tenant. List one property or fifty — the price is the same, and the price is nothing.'),
+    tag: msg('100% Free'),
     gradient: 'from-emerald-500 to-teal-700',
     tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
   {
     icon: Shield,
-    title: 'Direct Tenant Contact',
+    title: msg('Direct Tenant Contact'),
     description:
-      'Your contact numbers are shown on your listing. Tenants call or WhatsApp you directly, no delays.',
-    tag: 'Direct Contact',
+      msg('Your contact numbers are shown on your listing. Tenants call or WhatsApp you directly, no delays.'),
+    tag: msg('Direct Contact'),
     gradient: 'from-emerald-600 to-teal-700',
     tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
@@ -80,46 +83,46 @@ const benefits = [
    */
   {
     icon: Eye,
-    title: 'See How Your Listing Is Doing',
+    title: msg('See How Your Listing Is Doing'),
     description:
-      'Every listing shows a 30-day view graph and a 7-day total — on every plan, including free. Counts start the day you publish.',
-    tag: 'Free Insight',
+      msg('Every listing shows a 30-day view graph and a 7-day total — on every plan, including free. Counts start the day you publish.'),
+    tag: msg('Free Insight'),
     gradient: 'from-teal-600 to-teal-800',
     tagColor: 'bg-teal-50 text-teal-800 border-teal-200',
   },
   {
     icon: Users,
-    title: 'Dedicated Ops Support',
+    title: msg('Dedicated Ops Support'),
     description:
-      'Our ops team verifies your contact number, checks your listing, and publishes it. You handle tenant contact directly.',
-    tag: 'Verification',
+      msg('Our ops team verifies your contact number, checks your listing, and publishes it. You handle tenant contact directly.'),
+    tag: msg('Verification'),
     gradient: 'from-amber-500 to-amber-700',
     tagColor: 'bg-amber-50 text-amber-700 border-amber-200',
   },
   {
     icon: Clock,
-    title: '30-Day Active Listings',
+    title: msg('3-Month Active Listings'),
     description:
-      'Your listing remains active for 3 months with easy renewal. No daily re-posting needed.',
-    tag: 'Set & Forget',
+      msg('Your listing remains active for 3 months with easy renewal. No daily re-posting needed.'),
+    tag: msg('Set & Forget'),
     gradient: 'from-sky-500 to-teal-600',
     tagColor: 'bg-sky-50 text-sky-700 border-sky-200',
   },
   {
     icon: Phone,
-    title: 'Verified Contact Numbers',
+    title: msg('Verified Contact Numbers'),
     description:
-      'Only platform-verified phone numbers are shown to tenants, reducing spam and ensuring real communication.',
-    tag: 'No Spam',
+      msg('Only platform-verified phone numbers are shown to tenants, reducing spam and ensuring real communication.'),
+    tag: msg('No Spam'),
     gradient: 'from-teal-700 to-teal-900',
     tagColor: 'bg-teal-50 text-teal-800 border-teal-200',
   },
   {
     icon: Building2,
-    title: 'Business Accounts',
+    title: msg('Business Accounts'),
     description:
-      'Manage multiple properties under a single business account. Ideal for agencies and portfolio landlords.',
-    tag: 'For Agencies',
+      msg('Manage multiple properties under a single business account. Ideal for agencies and portfolio landlords.'),
+    tag: msg('For Agencies'),
     gradient: 'from-amber-600 to-amber-800',
     tagColor: 'bg-amber-50 text-amber-800 border-amber-200',
   },
@@ -144,10 +147,10 @@ function buildBenefits(viewCountsEnabled: boolean, fullyFree: boolean) {
     b.tag === '100% Free'
       ? {
           ...b,
-          title: 'Free, Unlimited Listings',
+          title: msg('Free, Unlimited Listings'),
           description:
-            'No listing fee and no commission when you find a tenant. List one property or fifty. Paid visibility is optional and never required to publish.',
-          tag: 'Free to List',
+            msg('No listing fee and no commission when you find a tenant. List one property or fifty. Paid visibility is optional and never required to publish.'),
+          tag: msg('Free to List'),
         }
       : b,
   );
@@ -161,14 +164,14 @@ function buildSteps(isSignedIn: boolean) {
     isSignedIn
       ? {
           number: '1',
-          title: 'Open the Form',
+          title: msg('Open the Form'),
           description:
-            "You're already signed in — start from the button above and go straight to the listing form.",
+            msg("You're already signed in — start from the button above and go straight to the listing form."),
         }
       : {
           number: '1',
-          title: 'Sign Up',
-          description: 'Create your free landlord account in under a minute.',
+          title: msg('Sign Up'),
+          description: msg('Create your free landlord account in under a minute.'),
         },
     ...restOfSteps,
   ];
@@ -177,53 +180,53 @@ function buildSteps(isSignedIn: boolean) {
 const restOfSteps = [
   {
     number: '2',
-    title: 'Submit Your Property',
+    title: msg('Submit Your Property'),
     description:
-      'Fill in property details, upload photos, and add your contact numbers.',
+      msg('Fill in property details, upload photos, and add your contact numbers.'),
   },
   {
     number: '3',
-    title: 'We Verify & Publish',
+    title: msg('We Verify & Publish'),
     description:
-      'Our ops team reviews your listing, verifies your contact number, and publishes it.',
+      msg('Our ops team reviews your listing, verifies your contact number, and publishes it.'),
   },
   {
     number: '4',
-    title: 'Tenants Contact You Directly',
+    title: msg('Tenants Contact You Directly'),
     description:
-      'Visitors see your phone and WhatsApp on the listing. They contact you directly to arrange viewings.',
+      msg('Visitors see your phone and WhatsApp on the listing. They contact you directly to arrange viewings.'),
   },
 ];
 
 // Objection-handling FAQ. `conciergeOnly` entries render only when the
 // WhatsApp concierge is enabled + configured.
 function buildFaqs(conciergeAvailable: boolean, viewCountsEnabled: boolean) {
-  const faqs = [
+  const faqs: { q: string; a: string }[] = [
     {
-      q: 'Is it really free?',
-      a: 'Yes — totally, 100% free of charge. No listing fee, no subscription, no commission when you find a tenant, and no charge when a tenant calls you. There is no card to enter and no trial to cancel.',
+      q: msg('Is it really free?'),
+      a: msg('Yes — totally, 100% free of charge. No listing fee, no subscription, no commission when you find a tenant, and no charge when a tenant calls you. There is no card to enter and no trial to cancel.'),
     },
     {
-      q: 'Do I need professional photos?',
+      q: msg('Do I need professional photos?'),
       a: conciergeAvailable
-        ? 'No — clear phone photos work fine. Or WhatsApp us 6 photos and we will prepare the listing for you.'
+        ? msg('No — clear phone photos work fine. Or WhatsApp us 6 photos and we will prepare the listing for you.')
         : 'No — clear phone photos work fine. Good light and a tidy room matter more than equipment.',
     },
     {
-      q: 'Who talks to the tenants?',
-      a: 'You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant, and we take no commission when you let your property.',
+      q: msg('Who talks to the tenants?'),
+      a: msg('You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant, and we take no commission when you let your property.'),
     },
     {
-      q: 'I already posted on ikman or Facebook. Why list here too?',
-      a: 'Because it costs you absolutely nothing to also be here, and it reaches renters who want reviewed listings with verified contact numbers. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.',
+      q: msg('I already posted on ikman or Facebook. Why list here too?'),
+      a: msg('Because it costs you absolutely nothing to also be here, and it reaches renters who want reviewed listings with verified contact numbers. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.'),
     },
     {
-      q: 'How long until my listing goes live?',
-      a: 'After our team verifies it — we call or WhatsApp you to confirm the details first. Verified listings earn a badge tenants can trust.',
+      q: msg('How long until my listing goes live?'),
+      a: msg('After our team verifies it — we call or WhatsApp you to confirm the details first. Verified listings earn a badge tenants can trust.'),
     },
     {
-      q: 'Can I list more than one property?',
-      a: 'Yes — unlimited properties, every one of them 100% free of charge. Agencies and portfolio landlords can also get a business account to manage listings as a team.',
+      q: msg('Can I list more than one property?'),
+      a: msg('Yes — unlimited properties, every one of them 100% free of charge. Agencies and portfolio landlords can also get a business account to manage listings as a team.'),
     },
   ];
   if (viewCountsEnabled) {
@@ -233,14 +236,14 @@ function buildFaqs(conciergeAvailable: boolean, viewCountsEnabled: boolean) {
      * day and was built so nobody — us included — can tell who looked.
      */
     faqs.push({
-      q: 'Will I know if anyone is looking at my listing?',
-      a: 'Yes. Every listing shows a 30-day view graph and a 7-day total in your dashboard, free on every plan. Counts start the day you publish. We can tell you how many times a listing was opened, not who opened it — we do not track visitors between days.',
+      q: msg('Will I know if anyone is looking at my listing?'),
+      a: msg('Yes. Every listing shows a 30-day view graph and a 7-day total in your dashboard, free on every plan. Counts start the day you publish. We can tell you how many times a listing was opened, not who opened it — we do not track visitors between days.'),
     });
   }
   if (conciergeAvailable) {
     faqs.push({
-      q: 'Can you create the listing for me?',
-      a: 'Yes. WhatsApp us 6 photos and the address, and our team prepares and publishes the listing for you — free.',
+      q: msg('Can you create the listing for me?'),
+      a: msg('Yes. WhatsApp us 6 photos and the address, and our team prepares and publishes the listing for you — free.'),
     });
   }
   return faqs;
@@ -305,26 +308,27 @@ export default async function ListYourPropertyPage() {
               <FreeBadge label={fullyFree ? FREE_BADGE : FREE_BADGE_PAID} variant="dark" />
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-teal-500/25 text-teal-200 border border-teal-400/35 backdrop-blur-sm">
                 <Shield className="h-3.5 w-3.5" />
-                For Landlords & Property Owners
+                <Tr>For Landlords & Property Owners</Tr>
               </span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.08] tracking-tight mb-6">
-              List Your Property on{' '}
-              <span className="gradient-text">Easy Rent</span>
+              <Tr classes={{ g: 'gradient-text' }}>{'List Your Property on <g>Easy Rent</g>'}</Tr>
             </h1>
             {fullyFree && (
               <p className="text-xl sm:text-2xl font-extrabold text-amber-300 tracking-tight mb-5">
-                Totally, 100% free of charge.
+                <Tr>Totally, 100% free of charge.</Tr>
               </p>
             )}
             <p className="text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed mb-4">
-              {founding
-                ? 'Reviewed listings, and tenants contact you directly. No listing fee and no commission.'
-                : 'Reach tenants looking for mid-to-long-term rentals in Sri Lanka. Hassle-free management.'}
+              <Tr>
+                {founding
+                  ? 'Reviewed listings, and tenants contact you directly. No listing fee and no commission.'
+                  : 'Reach tenants looking for mid-to-long-term rentals in Sri Lanka. Hassle-free management.'}
+              </Tr>
             </p>
             <p className="text-base text-teal-200/90 max-w-xl mx-auto font-medium mb-10">
-              {fullyFree ? FREE_PROMISE : FREE_PROMISE_PAID}
+              <Tr>{fullyFree ? FREE_PROMISE : FREE_PROMISE_PAID}</Tr>
             </p>
 
             <div className="flex flex-wrap justify-center gap-4">
@@ -332,14 +336,14 @@ export default async function ListYourPropertyPage() {
                 href={primaryCtaHref}
                 className="btn-primary-gradient inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-white font-semibold text-base shadow-xl shadow-teal-800/25"
               >
-                {user ? 'List Your Property' : 'Get Started Free'}
+                <Tr>{user ? 'List Your Property' : 'Get Started Free'}</Tr>
                 <ArrowRight className="h-5 w-5" />
               </Link>
               {conciergeAvailable && (
                 <WhatsAppConciergeButton
                   variant="dark"
                   source="from list-your-property hero"
-                  label="WhatsApp us 6 photos — we list it for you"
+                  label={msg('WhatsApp us 6 photos — we list it for you')}
                   className="px-8 py-3.5 rounded-xl text-base"
                 />
               )}
@@ -349,7 +353,7 @@ export default async function ListYourPropertyPage() {
                   href="/sign-in"
                   className="px-8 py-3.5 rounded-xl text-slate-100 font-semibold text-base border border-white/30 hover:border-white/50 hover:text-white hover:bg-white/10 transition-all duration-200"
                 >
-                  Already have an account? Sign in
+                  <Tr>Already have an account? Sign in</Tr>
                 </Link>
               )}
             </div>
@@ -378,12 +382,11 @@ export default async function ListYourPropertyPage() {
               <ScrollReveal>
                 <div className="text-center mb-10">
                   <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-                    Two Ways to List —{' '}
-                    <span className="gradient-text">Both 100% Free</span>
+                    <Tr classes={{ g: 'gradient-text' }}>{'Two Ways to List — <g>Both 100% Free</g>'}</Tr>
                   </h2>
                   <p className="mt-3 text-lg text-slate-600 max-w-xl mx-auto">
-                    Pick whichever is easier. Either way, we verify before it goes live — and
-                    neither one costs you a rupee.
+                    <Tr>Pick whichever is easier. Either way, we verify before it goes live — and
+                    neither one costs you a rupee.</Tr>
                   </p>
                 </div>
               </ScrollReveal>
@@ -395,18 +398,18 @@ export default async function ListYourPropertyPage() {
                       <Zap className="h-6 w-6 text-white" />
                     </div>
                     <h3 className="text-xl font-bold text-slate-900 mb-2">
-                      The 60-second form
+                      <Tr>The 60-second form</Tr>
                     </h3>
                     <p className="text-slate-600 text-sm leading-relaxed flex-1 mb-6">
-                      Six quick fields — title, city, address, bedrooms, rent, and
+                      <Tr>Six quick fields — title, city, address, bedrooms, rent, and
                       your phone number. We call or WhatsApp you to confirm the
-                      details and photos before it goes live.
+                      details and photos before it goes live.</Tr>
                     </p>
                     <Link
                       href={primaryCtaHref}
                       className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-md transition-colors"
                     >
-                      Start the 60-second form
+                      <Tr>Start the 60-second form</Tr>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
@@ -417,17 +420,17 @@ export default async function ListYourPropertyPage() {
                       <MessageCircle className="h-6 w-6 text-white" />
                     </div>
                     <h3 className="text-xl font-bold text-slate-900 mb-2">
-                      The WhatsApp concierge
+                      <Tr>The WhatsApp concierge</Tr>
                     </h3>
                     <p className="text-slate-600 text-sm leading-relaxed flex-1 mb-6">
-                      No forms at all. WhatsApp us 6 photos and the address — our
+                      <Tr>No forms at all. WhatsApp us 6 photos and the address — our
                       team prepares, verifies, and publishes the listing for you.
-                      You just approve it.
+                      You just approve it.</Tr>
                     </p>
                     <WhatsAppConciergeButton
                       variant="light"
                       source="from two-ways-to-list"
-                      label="WhatsApp us your photos"
+                      label={msg('WhatsApp us your photos')}
                       className="justify-center"
                     />
                   </div>
@@ -447,10 +450,9 @@ export default async function ListYourPropertyPage() {
                         Free LISTING is real and unlimited; free PLACEMENT is
                         the one thing that can never be promised. */}
                     <p className="text-sm text-amber-900">
-                      <strong>Founding landlords:</strong> listing is totally, 100%
-                      free of charge and unlimited, and you deal with tenants
-                      directly by phone or WhatsApp. Early landlords set the
-                      standard — and help us decide what gets built next.
+                      <Tr classes={{ b: 'font-bold' }}>
+                        {'<b>Founding landlords:</b> listing is totally, 100% free of charge and unlimited, and you deal with tenants directly by phone or WhatsApp. Early landlords set the standard — and help us decide what gets built next.'}
+                      </Tr>
                     </p>
                   </div>
                 </ScrollReveal>
@@ -467,19 +469,20 @@ export default async function ListYourPropertyPage() {
             <ScrollReveal>
               <div className="text-center mb-14">
                 <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-teal-800 bg-teal-50 border border-teal-200 rounded-full uppercase mb-4">
-                  Why List With Us
+                  <Tr>Why List With Us</Tr>
                 </span>
                 <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-                  We Make Listing{' '}
-                  <span className="gradient-text">Effortless</span>
+                  <Tr classes={{ g: 'gradient-text' }}>{'We Make Listing <g>Effortless</g>'}</Tr>
                 </h2>
                 <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
                   {/* See the note on the page metadata: we do not coordinate
                       viewings and never have. Verification and publishing are
                       the parts we actually do. */}
-                  We verify and publish your listing{fullyFree ? ' free of charge' : ''}, then get
-                  out of the way — tenants reach you directly, and you can see how the
-                  listing is doing.
+                  <Tr>
+                    {fullyFree
+                      ? 'We verify and publish your listing free of charge, then get out of the way — tenants reach you directly, and you can see how the listing is doing.'
+                      : 'We verify and publish your listing, then get out of the way — tenants reach you directly, and you can see how the listing is doing.'}
+                  </Tr>
                 </p>
               </div>
             </ScrollReveal>
@@ -496,10 +499,10 @@ export default async function ListYourPropertyPage() {
                       <Icon className="h-6 w-6 text-white" />
                     </div>
                     <span className={`inline-block px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full border mb-3 ${benefit.tagColor}`}>
-                      {benefit.tag}
+                      <Tr>{benefit.tag}</Tr>
                     </span>
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">{benefit.title}</h3>
-                    <p className="text-slate-600 text-sm leading-relaxed">{benefit.description}</p>
+                    <h3 className="text-lg font-bold text-slate-900 mb-2"><Tr>{benefit.title}</Tr></h3>
+                    <p className="text-slate-600 text-sm leading-relaxed"><Tr>{benefit.description}</Tr></p>
                   </div>
                 );
               })}
@@ -513,14 +516,13 @@ export default async function ListYourPropertyPage() {
             <ScrollReveal>
               <div className="text-center mb-16">
                 <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-teal-800 bg-teal-50 border border-teal-200 rounded-full uppercase mb-4">
-                  Simple Process
+                  <Tr>Simple Process</Tr>
                 </span>
                 <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-                  How It Works for{' '}
-                  <span className="gradient-text">Landlords</span>
+                  <Tr classes={{ g: 'gradient-text' }}>{'How It Works for <g>Landlords</g>'}</Tr>
                 </h2>
                 <p className="mt-4 text-lg text-slate-600 max-w-xl mx-auto">
-                  Four straightforward steps, no hidden fees, no fees at all.
+                  <Tr>Four straightforward steps, no hidden fees, no fees at all.</Tr>
                 </p>
               </div>
             </ScrollReveal>
@@ -532,8 +534,8 @@ export default async function ListYourPropertyPage() {
                     {step.number}
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 mb-1">{step.title}</h3>
-                    <p className="text-slate-600">{step.description}</p>
+                    <h3 className="text-lg font-bold text-slate-900 mb-1"><Tr>{step.title}</Tr></h3>
+                    <p className="text-slate-600"><Tr>{step.description}</Tr></p>
                   </div>
                 </div>
               ))}
@@ -548,10 +550,10 @@ export default async function ListYourPropertyPage() {
             <ScrollReveal>
               <div className="text-center mb-12">
                 <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-amber-700 bg-amber-50 border border-amber-200 rounded-full uppercase mb-4">
-                  Common Questions
+                  <Tr>Common Questions</Tr>
                 </span>
                 <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-                  Before You <span className="gradient-text">Ask</span>
+                  <Tr classes={{ g: 'gradient-text' }}>{'Before You <g>Ask</g>'}</Tr>
                 </h2>
               </div>
             </ScrollReveal>
@@ -564,13 +566,13 @@ export default async function ListYourPropertyPage() {
                     className="group bg-white rounded-2xl border border-slate-200/80 shadow-sm open:shadow-md transition-shadow"
                   >
                     <summary className="cursor-pointer select-none list-none px-6 py-4 flex items-center justify-between gap-4 text-slate-900 font-semibold">
-                      {faq.q}
+                      <Tr>{faq.q}</Tr>
                       <span className="text-teal-700 transition-transform duration-200 group-open:rotate-45 text-xl leading-none">
                         +
                       </span>
                     </summary>
                     <p className="px-6 pb-5 text-slate-600 text-sm leading-relaxed">
-                      {faq.a}
+                      <Tr>{faq.a}</Tr>
                     </p>
                   </details>
                 ))}
@@ -590,13 +592,16 @@ export default async function ListYourPropertyPage() {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <ScrollReveal>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
-                Ready to Find Your Next Tenant?
+                <Tr>Ready to Find Your Next Tenant?</Tr>
               </h2>
               <p className="text-slate-300 mb-8 text-lg max-w-xl mx-auto">
-                {founding
-                  ? "Be one of the first landlords on Sri Lanka's most transparent rental platform — checked, direct, and totally 100% free of charge."
-                  : 'Manage your listings in one place and let qualified tenants contact you directly.'}
-                {fullyFree && !founding && ' Totally, 100% free of charge.'}
+                <Tr>
+                  {founding
+                    ? "Be one of the first landlords on Sri Lanka's most transparent rental platform — checked, direct, and totally 100% free of charge."
+                    : fullyFree
+                    ? 'Manage your listings in one place and let qualified tenants contact you directly. Totally, 100% free of charge.'
+                    : 'Manage your listings in one place and let qualified tenants contact you directly.'}
+                </Tr>
               </p>
               <div className="flex flex-wrap justify-center gap-4">
                 <Link
@@ -604,13 +609,13 @@ export default async function ListYourPropertyPage() {
                   className="btn-amber-gradient inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-white font-semibold text-base shadow-xl shadow-amber-800/25"
                 >
                   <CheckCircle className="h-5 w-5" />
-                  {fullyFree ? 'List Your Property Free' : 'List Your Property Now'}
+                  <Tr>{fullyFree ? 'List Your Property Free' : 'List Your Property Now'}</Tr>
                 </Link>
                 {conciergeAvailable && (
                   <WhatsAppConciergeButton
                     variant="dark"
                     source="from list-your-property footer CTA"
-                    label="Or WhatsApp us your photos"
+                    label={msg('Or WhatsApp us your photos')}
                     className="px-8 py-3.5 rounded-xl text-base"
                   />
                 )}

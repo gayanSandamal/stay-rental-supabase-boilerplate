@@ -6,7 +6,6 @@ import { Languages, X } from 'lucide-react';
 import { pushEvent } from '@/lib/analytics/gtm';
 import { LOCALES, LOCALE_META, suggestLocale, type Locale } from '@/lib/i18n/config';
 import { setLocale, useChosenLocale, useLanguageEnabled, useLocale } from '@/lib/i18n/client';
-import { translate } from '@/lib/i18n/translate';
 
 /**
  * The one-time "which language?" question, asked on a first visit.
@@ -80,7 +79,7 @@ export function LanguagePicker() {
   function choose(next: Locale) {
     pushEvent({ event: 'language_select', language: next, source: 'first_visit_picker', suggested });
     setLocale(next);
-    setAnnouncement(translate(next, 'language.changed'));
+    setAnnouncement(next === 'si' ? 'භාෂාව සිංහලට මාරු විය' : 'Language changed to English');
     setOpen(false);
   }
 

@@ -16,6 +16,8 @@ import {
 import { addContactToResend } from '@/lib/email';
 import { checkRateLimit } from '@/lib/rate-limit';
 
+import { msg } from '@/lib/i18n/msg';
+
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 const AUTH_TIMEOUT_MS = 15_000;
 
@@ -74,7 +76,7 @@ export const signIn = validatedAction(signInSchema, async (data, formData) => {
     unstable_rethrow(err);
     console.error('[signIn] createClient failed:', err);
     return {
-      error: 'Authentication service is not configured. Please contact support.',
+      error: msg('Authentication service is not configured. Please contact support.'),
       email,
       password
     };
@@ -110,13 +112,13 @@ export const signIn = validatedAction(signInSchema, async (data, formData) => {
     // password and has no way to know they need to check their inbox.
     if (authError.code === 'email_not_confirmed') {
       return {
-        error: 'Please verify your email before signing in. Check your inbox for the verification link we sent when you signed up.',
+        error: msg('Please verify your email before signing in. Check your inbox for the verification link we sent when you signed up.'),
         email,
         password
       };
     }
     return {
-      error: 'Invalid email or password. Please try again.',
+      error: msg('Invalid email or password. Please try again.'),
       email,
       password
     };
@@ -125,7 +127,7 @@ export const signIn = validatedAction(signInSchema, async (data, formData) => {
   const authUser = authData.user;
   if (!authUser) {
     return {
-      error: 'Invalid email or password. Please try again.',
+      error: msg('Invalid email or password. Please try again.'),
       email,
       password
     };
@@ -196,7 +198,7 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
 
   if (password !== confirmPassword) {
     return {
-      error: 'Passwords do not match.',
+      error: msg('Passwords do not match.'),
       email,
       password
     };
@@ -214,7 +216,7 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
     unstable_rethrow(err);
     console.error('[signUp] createClient failed:', err);
     return {
-      error: 'Authentication service is not configured. Please contact support.',
+      error: msg('Authentication service is not configured. Please contact support.'),
       email,
       password
     };
@@ -248,19 +250,19 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
   }
 
   if (authError) {
-    const msg = authError.message?.toLowerCase() ?? '';
-    if (msg.includes('already registered')) {
+    const reason = authError.message?.toLowerCase() ?? '';
+    if (reason.includes('already registered')) {
       // Generic message — do not confirm whether an email is already registered
       // (avoids account enumeration).
       return {
-        error: 'We couldn\'t create an account with these details. If you already have an account, please sign in or reset your password.',
+        error: msg('We couldn\'t create an account with these details. If you already have an account, please sign in or reset your password.'),
         email,
         password
       };
     }
-    if (msg.includes('rate limit') || msg.includes('rate_limit')) {
+    if (reason.includes('rate limit') || reason.includes('rate_limit')) {
       return {
-        error: 'Too many sign-up attempts. Please try again in about an hour.',
+        error: msg('Too many sign-up attempts. Please try again in about an hour.'),
         email,
         password
       };
@@ -275,7 +277,7 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
   const authUser = authData.user;
   if (!authUser) {
     return {
-      error: 'Failed to create user. Please try again.',
+      error: msg('Failed to create user. Please try again.'),
       email,
       password
     };
@@ -353,20 +355,20 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
         } else if (existingByEmail) {
           // Generic message — do not confirm the email is registered.
           return {
-            error: 'We couldn\'t create an account with these details. If you already have an account, please sign in or reset your password.',
+            error: msg('We couldn\'t create an account with these details. If you already have an account, please sign in or reset your password.'),
             email,
             password
           };
         } else {
           return {
-            error: 'An account with this email may already exist. Please sign in or use a different email.',
+            error: msg('An account with this email may already exist. Please sign in or use a different email.'),
             email,
             password
           };
         }
       } else {
         return {
-          error: 'We couldn\'t create your account. Please try again or contact support.',
+          error: msg('We couldn\'t create your account. Please try again or contact support.'),
           email,
           password
         };
@@ -376,7 +378,7 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
 
   if (!createdUser) {
     return {
-      error: 'Failed to create user. Please try again.',
+      error: msg('Failed to create user. Please try again.'),
       email,
       password
     };
@@ -406,7 +408,7 @@ export const requestPasswordReset = validatedAction(
 
     const genericResponse = {
       success:
-        'If an account exists for this email, we\'ve sent a password reset link.',
+        msg('If an account exists for this email, we\'ve sent a password reset link.'),
       email,
     };
 
@@ -449,7 +451,7 @@ export const resetPassword = validatedAction(
       return {
         newPassword,
         confirmPassword,
-        error: 'New password and confirmation do not match.',
+        error: msg('New password and confirmation do not match.'),
       };
     }
 
@@ -461,7 +463,7 @@ export const resetPassword = validatedAction(
         newPassword,
         confirmPassword,
         error:
-          'This reset link is invalid or has expired. Please request a new one.',
+          msg('This reset link is invalid or has expired. Please request a new one.'),
       };
     }
 
@@ -476,7 +478,7 @@ export const resetPassword = validatedAction(
     }
 
     return {
-      success: 'Your password has been reset. You can now sign in with your new password.',
+      success: msg('Your password has been reset. You can now sign in with your new password.'),
     };
   }
 );
@@ -513,7 +515,7 @@ export const updatePassword = validatedActionWithUser(
           currentPassword,
           newPassword,
           confirmPassword,
-          error: 'Current password is incorrect.'
+          error: msg('Current password is incorrect.')
         };
       }
 
@@ -522,7 +524,7 @@ export const updatePassword = validatedActionWithUser(
           currentPassword,
           newPassword,
           confirmPassword,
-          error: 'New password must be different from the current password.'
+          error: msg('New password must be different from the current password.')
         };
       }
 
@@ -531,7 +533,7 @@ export const updatePassword = validatedActionWithUser(
           currentPassword,
           newPassword,
           confirmPassword,
-          error: 'New password and confirmation password do not match.'
+          error: msg('New password and confirmation password do not match.')
         };
       }
 
@@ -546,7 +548,7 @@ export const updatePassword = validatedActionWithUser(
         };
       }
 
-      return { success: 'Password updated successfully.' };
+      return { success: msg('Password updated successfully.') };
     }
 
     // Legacy user with password_hash (no auth_user_id)
@@ -555,7 +557,7 @@ export const updatePassword = validatedActionWithUser(
         currentPassword,
         newPassword,
         confirmPassword,
-        error: 'Please use the password reset flow to set a new password.'
+        error: msg('Please use the password reset flow to set a new password.')
       };
     }
 
@@ -570,7 +572,7 @@ export const updatePassword = validatedActionWithUser(
         currentPassword,
         newPassword,
         confirmPassword,
-        error: 'Current password is incorrect.'
+        error: msg('Current password is incorrect.')
       };
     }
 
@@ -579,7 +581,7 @@ export const updatePassword = validatedActionWithUser(
         currentPassword,
         newPassword,
         confirmPassword,
-        error: 'New password must be different from the current password.'
+        error: msg('New password must be different from the current password.')
       };
     }
 
@@ -588,7 +590,7 @@ export const updatePassword = validatedActionWithUser(
         currentPassword,
         newPassword,
         confirmPassword,
-        error: 'New password and confirmation password do not match.'
+        error: msg('New password and confirmation password do not match.')
       };
     }
 
@@ -599,7 +601,7 @@ export const updatePassword = validatedActionWithUser(
       .set({ passwordHash: newPasswordHash, updatedAt: new Date() })
       .where(eq(users.id, user.id));
 
-    return { success: 'Password updated successfully.' };
+    return { success: msg('Password updated successfully.') };
   }
 );
 
@@ -623,7 +625,7 @@ export const deleteAccount = validatedActionWithUser(
       if (error) {
         return {
           password,
-          error: 'Incorrect password. Please try again.'
+          error: msg('Incorrect password. Please try again.')
         };
       }
     } else if (user.passwordHash) {
@@ -632,13 +634,13 @@ export const deleteAccount = validatedActionWithUser(
       if (!isPasswordValid) {
         return {
           password,
-          error: 'Incorrect password. Please try again.'
+          error: msg('Incorrect password. Please try again.')
         };
       }
     } else {
       return {
         password,
-        error: 'Incorrect password. Please try again.'
+        error: msg('Incorrect password. Please try again.')
       };
     }
 
@@ -703,6 +705,6 @@ export const updateAccount = validatedActionWithUser(
 
     await db.update(users).set({ name, email, updatedAt: new Date() }).where(eq(users.id, user.id));
 
-    return { name, success: 'Account updated successfully.' };
+    return { name, success: msg('Account updated successfully.') };
   }
 );

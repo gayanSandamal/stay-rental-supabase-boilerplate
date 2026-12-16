@@ -11,6 +11,9 @@ import { originFromHeaders, redirectDisplayHost, resourceFor } from '@/lib/mcp/o
 import { CopyField } from './copy-field';
 import { revokeConnectedApp } from './actions';
 
+import { LocalDate, Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 export const metadata = { title: 'Connected apps' };
 
 /**
@@ -22,10 +25,10 @@ export const metadata = { title: 'Connected apps' };
 export default function ConnectedAppsPage() {
   return (
     <section className="flex-1 p-4 lg:p-8">
-      <h1 className="mb-2 text-lg font-medium text-gray-900 lg:text-2xl">Connected apps</h1>
+      <h1 className="mb-2 text-lg font-medium text-gray-900 lg:text-2xl"><Tr>Connected apps</Tr></h1>
       <p className="mb-6 max-w-2xl text-sm text-gray-600">
-        Connect Claude (or any app that supports MCP) to your Easy Rent account to search rentals, manage your
-        listings and check how they are doing — just by asking.
+        <Tr>Connect Claude (or any app that supports MCP) to your Easy Rent account to search rentals, manage your
+        listings and check how they are doing — just by asking.</Tr>
       </p>
       <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-gray-100" />}>
         <ConnectedAppsBody />
@@ -47,41 +50,41 @@ async function ConnectedAppsBody() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Plug className="h-5 w-5 text-teal-700" /> Connect Claude
+            <Plug className="h-5 w-5 text-teal-700" /> <Tr>Connect Claude</Tr>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm text-gray-700">
           {!enabled && (
             <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">
-              Connecting new apps is switched off at the moment. Existing connections are kept.
+              <Tr>Connecting new apps is switched off at the moment. Existing connections are kept.</Tr>
             </p>
           )}
           <ol className="list-decimal space-y-2 pl-5">
             <li>
-              In Claude, open <strong>Settings → Connectors</strong> and choose <strong>Add custom connector</strong>.
+              <Tr classes={{ b: 'font-semibold' }}>{'In Claude, open <b>Settings → Connectors</b> and choose <b>Add custom connector</b>.'}</Tr>
             </li>
             <li>
-              Name it <strong>Easy Rent</strong> and paste this URL:
+              <Tr classes={{ b: 'font-semibold' }}>{'Name it <b>Easy Rent</b> and paste this URL:'}</Tr>
               <CopyField value={resourceFor(origin)} />
             </li>
             <li>
-              Click <strong>Connect</strong>, sign in to Easy Rent if asked, and approve. You choose what it may do.
+              <Tr classes={{ b: 'font-semibold' }}>{'Click <b>Connect</b>, sign in to Easy Rent if asked, and approve. You choose what it may do.'}</Tr>
             </li>
           </ol>
           <p className="text-xs text-gray-500">
-            Then try: “Find me a 2-bedroom house in Nugegoda under LKR 80,000 with a generator” or “How are my listings
-            doing this week?”
+            <Tr>Then try: “Find me a 2-bedroom house in Nugegoda under LKR 80,000 with a generator” or “How are my listings
+            doing this week?”</Tr>
           </p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Your connections</CardTitle>
+          <CardTitle><Tr>Your connections</Tr></CardTitle>
         </CardHeader>
         <CardContent>
           {grants.length === 0 ? (
-            <p className="text-sm text-gray-600">No apps are connected to your account.</p>
+            <p className="text-sm text-gray-600"><Tr>No apps are connected to your account.</Tr></p>
           ) : (
             <ul className="divide-y divide-gray-100">
               {grants.map((g) => {
@@ -90,14 +93,27 @@ async function ConnectedAppsBody() {
                   <li key={g.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="font-medium text-gray-900">
-                        {g.clientName || 'Unnamed app'}
+                        {g.clientName || <Tr>Unnamed app</Tr>}
                         {firstRedirect && (
-                          <span className="ml-2 text-xs font-normal text-gray-500">via {redirectDisplayHost(firstRedirect)}</span>
+                          <span className="ml-2 text-xs font-normal text-gray-500"><Tr vars={{ host: redirectDisplayHost(firstRedirect) }}>{'via {host}'}</Tr></span>
                         )}
                       </p>
                       <p className="text-xs text-gray-500">
-                        Can: {g.scope.split(' ').map(scopeLabel).join(', ')} · Connected {fmt(g.createdAt)}
-                        {g.lastUsedAt ? ` · Last used ${fmt(g.lastUsedAt)}` : ''}
+                        <Tr>Can:</Tr>{' '}
+                        {g.scope.split(' ').map((sc, i) => (
+                          <span key={sc}>
+                            {i > 0 && ', '}
+                            <Tr>{scopeLabel(sc)}</Tr>
+                          </span>
+                        ))}
+                        {' · '}
+                        <Tr>Connected</Tr> <LocalDate value={g.createdAt} options={DATE_OPTS} />
+                        {g.lastUsedAt && (
+                          <>
+                            {' · '}
+                            <Tr>Last used</Tr> <LocalDate value={g.lastUsedAt} options={DATE_OPTS} />
+                          </>
+                        )}
                       </p>
                     </div>
                     <form action={revokeConnectedApp}>
@@ -106,7 +122,7 @@ async function ConnectedAppsBody() {
                         type="submit"
                         className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50"
                       >
-                        <Unplug className="h-4 w-4" /> Disconnect
+                        <Unplug className="h-4 w-4" /> <Tr>Disconnect</Tr>
                       </button>
                     </form>
                   </li>
@@ -121,12 +137,10 @@ async function ConnectedAppsBody() {
 }
 
 function scopeLabel(s: string): string {
-  return s === 'read' ? 'read' : s === 'write' ? 'make changes' : s === 'admin' ? 'back office' : s;
+  return s === 'read' ? msg('read') : s === 'write' ? msg('make changes') : s === 'admin' ? msg('back office') : s;
 }
 
-function fmt(d: Date): string {
-  return d.toLocaleDateString('en-LK', { year: 'numeric', month: 'short', day: 'numeric' });
-}
+const DATE_OPTS: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
 
 function safeFirst(json: string): string | null {
   try {

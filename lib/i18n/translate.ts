@@ -1,37 +1,49 @@
-import { DEFAULT_LOCALE, type Locale } from './config';
-import { en, type Catalogue, type MessageKey } from './messages/en';
-import { si } from './messages/si';
-
-export type { MessageKey } from './messages/en';
-
-const CATALOGUES: Record<Locale, Catalogue> = { en, si };
+import type { Locale } from './config';
+import { SI } from './si';
 
 /**
- * The string for `key` in `locale`, with `{name}` placeholders filled.
+ * Gettext-style translation: the ENGLISH TEXT is the key.
  *
- * An empty or missing translation falls back to English rather than printing a
- * key or a blank: half a page in English reads as unfinished, a blank button
- * reads as broken.
+ * Why not named keys ('hero.title')? Because this was retrofitted onto ~100
+ * existing components. With the English left inline, a component still reads
+ * as the page it renders, the diff to translate one is just wrapping its
+ * strings, and anything without a Sinhala entry quietly stays English instead
+ * of printing a key. All Sinhala lives in `lib/i18n/si/*`, one file per area,
+ * which is the single place a native reviewer needs to read.
+ *
+ * `tests/unit/i18n.test.ts` scans the codebase for every `<Tr>` / `tr('…')`
+ * and fails when one has no Sinhala entry, so "falls back to English" is a
+ * safety net, never the normal state.
  */
-export function translate(
-  locale: Locale,
-  key: MessageKey,
-  vars?: Record<string, string | number>
-): string {
-  const raw = CATALOGUES[locale]?.[key] || CATALOGUES[DEFAULT_LOCALE][key] || key;
-  if (!vars) return raw;
-  return raw.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in vars ? String(vars[name]) : match
+
+/** JSX collapses newlines and indentation in text; keys are compared the same way. */
+export function normalizeMsg(text: string): string {
+  // "..." and "…" are one message: source files use both spellings.
+  return text.replace(/\s+/g, ' ').replace(/\.\.\./g, '…').trim();
+}
+
+export type Vars = Record<string, string | number | null | undefined>;
+
+function fill(text: string, vars?: Vars): string {
+  if (!vars) return text;
+  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in vars ? String(vars[name] ?? '') : match
   );
+}
+
+/** `en` in `locale`, with `{name}` placeholders filled. */
+export function translate(locale: Locale, en: string, vars?: Vars): string {
+  const key = normalizeMsg(en);
+  const out = locale === 'si' ? SI[key] || key : key;
+  return fill(out, vars);
 }
 
 export type RichSegment = { tag: string | null; text: string };
 
 /**
  * Splits `a <b>c</b> d` into plain and tagged segments so a component can
- * style a span whose POSITION differs between languages. One level only —
- * nesting is not needed and would only make translations easier to break.
- * An unmatched tag is left as literal text rather than swallowing the rest.
+ * style a span whose POSITION differs between languages. One level only. An
+ * unmatched tag is left as literal text rather than swallowing the rest.
  */
 export function parseRich(message: string): RichSegment[] {
   const out: RichSegment[] = [];
@@ -46,7 +58,7 @@ export function parseRich(message: string): RichSegment[] {
   return out;
 }
 
-/** Tags used by a message — what `tests/unit/i18n.test.ts` compares across languages. */
+/** Tags used by a message — the test compares them across languages. */
 export function richTags(message: string): string[] {
   return parseRich(message)
     .filter((s) => s.tag)
@@ -54,4 +66,9 @@ export function richTags(message: string): string[] {
     .sort();
 }
 
-export const catalogues = CATALOGUES;
+/** `{name}` placeholders used by a message — the test compares them too. */
+export function placeholders(message: string): string[] {
+  return (message.match(/\{\w+\}/g) ?? []).sort();
+}
+
+export { msg } from './msg';

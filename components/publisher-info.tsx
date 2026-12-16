@@ -1,6 +1,7 @@
 import { Building2, User, Calendar } from 'lucide-react';
 import { VerificationBadges } from './verification-badges';
 
+import { LocalDate, Tr } from '@/lib/i18n/client';
 interface PublisherInfoProps {
   publisherName: string;
   publisherType: 'individual' | 'business';
@@ -54,22 +55,18 @@ export function PublisherInfo({
         <VerificationBadges kycVerified={kycVerified} whatsappVerified={whatsappVerified} />
         {isAgency && (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold">
-            <Building2 className="h-2.5 w-2.5" /> Agency
+            <Building2 className="h-2.5 w-2.5" /> <Tr>Agency</Tr>
           </span>
         )}
       </div>
       <div className={`flex flex-wrap items-center gap-x-3 gap-y-0.5 ml-5 ${dateSize} text-gray-500`}>
-      {teamMemberName && <span>by {teamMemberName}</span>}
-      {showSourceContact && <span>From {sourceContactName}</span>}
+      {teamMemberName && <span><Tr vars={{ name: teamMemberName }}>{'by {name}'}</Tr></span>}
+      {showSourceContact && <span><Tr vars={{ name: sourceContactName }}>{'From {name}'}</Tr></span>}
       {showDate && (
         <div className="flex items-center gap-1">
           <Calendar className={`${iconSize} text-gray-400`} />
           <span className={`${dateSize} text-gray-500`}>
-            {new Date(createdAt).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric'
-            })}
+            <LocalDate value={createdAt} />
           </span>
         </div>
       )}

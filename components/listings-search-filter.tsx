@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 import { FilterButtonWithModal } from '@/components/filter-button-with-modal';
 import { SearchInputWithSuggestions } from '@/components/search-input-with-suggestions';
 
+import { msg } from '@/lib/i18n/msg';
 export function ListingsSearchFilter() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -44,7 +45,7 @@ export function ListingsSearchFilter() {
                 router.push(`/listings?${params.toString()}`);
               }
             }}
-            placeholder="Search city or area"
+            placeholder={msg('Search city or area')}
             variant="listings"
             inputClassName="w-full h-11 pl-10 pr-4 bg-white border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent shadow-sm"
           />

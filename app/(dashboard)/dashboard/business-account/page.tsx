@@ -12,6 +12,8 @@ import {
   RemoveTeamMemberButton,
 } from './self-serve-forms';
 
+import { Tr } from '@/lib/i18n/client';
+
 /**
  * Landlord/broker self-serve business account — before this, provisioning
  * was 100% back-office (STATUS.md, _bmad-output/planning-artifacts/
@@ -26,11 +28,11 @@ export default async function BusinessAccountPage() {
   if (!isFeatureEnabled('enableSelfServeBusinessAccounts')) {
     return (
       <div className="max-w-2xl">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Business Account</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2"><Tr>Business Account</Tr></h1>
         <p className="text-gray-600">
-          Self-serve business accounts (for brokerages managing multiple landlords'
+          <Tr>Self-serve business accounts (for brokerages managing multiple landlords'
           properties) aren't turned on yet. Contact support if you manage more than one
-          landlord's listings and want early access.
+          landlord's listings and want early access.</Tr>
         </p>
       </div>
     );
@@ -44,10 +46,10 @@ export default async function BusinessAccountPage() {
     return (
       <div className="max-w-2xl space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Business Account</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2"><Tr>Business Account</Tr></h1>
           <p className="text-gray-600">
-            Create a business account to manage listings for a brokerage or a portfolio
-            of properties under one name, with team members who can help manage them.
+            <Tr>Create a business account to manage listings for a brokerage or a portfolio
+            of properties under one name, with team members who can help manage them.</Tr>
           </p>
         </div>
         <CreateBusinessAccountForm />
@@ -79,14 +81,15 @@ export default async function BusinessAccountPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900 mb-1">{account.name}</h1>
         <p className="text-sm text-gray-500">
-          {account.kycVerified ? 'Verified business account' : 'Not yet verified'} · Your role:{' '}
-          {membership.role}
+          <Tr vars={{ role: membership.role }}>
+            {account.kycVerified ? 'Verified business account · Your role: {role}' : 'Not yet verified · Your role: {role}'}
+          </Tr>
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Team members</CardTitle>
+          <CardTitle><Tr>Team members</Tr></CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {members.map((m) => (
@@ -105,7 +108,7 @@ export default async function BusinessAccountPage() {
       {canManage && (
         <Card>
           <CardHeader>
-            <CardTitle>Invite a team member</CardTitle>
+            <CardTitle><Tr>Invite a team member</Tr></CardTitle>
           </CardHeader>
           <CardContent>
             <InviteTeamMemberForm businessAccountId={account.id} />

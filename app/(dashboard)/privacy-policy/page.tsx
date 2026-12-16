@@ -46,6 +46,7 @@ export default function PrivacyPolicyPage() {
 
   return (
     <LegalPage
+      englishOnly
       title="Privacy Policy"
       toc={TOC}
       intro={

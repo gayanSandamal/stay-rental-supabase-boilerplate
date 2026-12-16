@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useSearchSuggestions, type SuggestionItem } from '@/lib/hooks/use-search-suggestions';
 import { MapPin, Building2, Loader2 } from 'lucide-react';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 export interface SearchInputWithSuggestionsProps {
   value: string;
   onChange: (value: string) => void;
@@ -24,20 +26,21 @@ function SuggestionIcon({ item, isHero }: { item: SuggestionItem; isHero: boolea
 
 function SuggestionLabel({ item, isHero }: { item: SuggestionItem; isHero: boolean }) {
   const cn = isHero ? 'text-xs text-slate-400' : 'text-xs text-slate-500';
-  if (item.kind === 'city') return <span className={cn}>City</span>;
-  if (item.kind === 'district') return <span className={cn}>District</span>;
-  return <span className={cn}>Listing</span>;
+  if (item.kind === 'city') return <span className={cn}><Tr>City</Tr></span>;
+  if (item.kind === 'district') return <span className={cn}><Tr>District</Tr></span>;
+  return <span className={cn}><Tr>Listing</Tr></span>;
 }
 
 export function SearchInputWithSuggestions({
   value,
   onChange,
   onSubmit,
-  placeholder = 'City, area, district…',
+  placeholder = msg('City, area, district…'),
   className = '',
   inputClassName = '',
   variant = 'listings',
 }: SearchInputWithSuggestionsProps) {
+  const tr = useTr();
   const [focused, setFocused] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -123,7 +126,7 @@ export function SearchInputWithSuggestions({
           setTimeout(() => setFocused(false), 150);
         }}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder}
+        placeholder={tr(placeholder)}
         autoComplete="off"
         aria-autocomplete="list"
         aria-expanded={showDropdown}
@@ -145,7 +148,7 @@ export function SearchInputWithSuggestions({
           {loading ? (
             <li className={`flex items-center gap-3 px-4 py-3 ${isHero ? 'text-slate-300' : 'text-slate-500'}`}>
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span className="text-sm">Searching…</span>
+              <span className="text-sm"><Tr>Searching…</Tr></span>
             </li>
           ) : noResults ? (
             <li
@@ -161,10 +164,10 @@ export function SearchInputWithSuggestions({
               }}
             >
               <span className="text-sm">
-                No results for &quot;<span className="font-medium">{value.trim()}</span>&quot;
+                <Tr classes={{ q: 'font-medium' }} vars={{ q: value.trim() }}>{'No results for “<q>{q}</q>”'}</Tr>
               </span>
               <span className={`text-xs font-medium ${isHero ? 'text-teal-400' : 'text-teal-600'}`}>
-                Click to show all listings
+                <Tr>Click to show all listings</Tr>
               </span>
             </li>
           ) : (
@@ -193,7 +196,7 @@ export function SearchInputWithSuggestions({
                   <SuggestionLabel item={item} isHero={isHero} />
                 </div>
                 {'listingCount' in item && (
-                  <span className={isHero ? 'text-xs text-slate-400' : 'text-xs text-slate-400'}>{item.listingCount} listings</span>
+                  <span className={isHero ? 'text-xs text-slate-400' : 'text-xs text-slate-400'}><Tr vars={{ n: item.listingCount }}>{item.listingCount === 1 ? '{n} listing' : '{n} listings'}</Tr></span>
                 )}
               </li>
             ))

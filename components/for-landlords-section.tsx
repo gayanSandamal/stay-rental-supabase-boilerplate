@@ -6,6 +6,8 @@ import { WhatsAppConciergeButton } from './whatsapp-concierge-button';
 import { FreeBadge } from './free-badge';
 import { FREE_BADGE } from '@/lib/free-copy';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 export function ForLandlordsSection() {
   const pricingEnabled = isFeatureEnabled('enablePricingSection');
   const conciergeEnabled = isFeatureEnabled('enableWhatsAppConcierge');
@@ -21,11 +23,10 @@ export function ForLandlordsSection() {
         <ScrollReveal>
           <div className="text-center mb-12">
             <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-teal-800 bg-teal-50 border border-teal-200 rounded-full uppercase mb-4">
-              For Landlords
+              <Tr>For Landlords</Tr>
             </span>
             <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-              List Your Property With{' '}
-              <span className="gradient-text">Easy Rent</span>
+              <Tr classes={{ g: 'gradient-text' }}>{'List Your Property With <g>Easy Rent</g>'}</Tr>
             </h2>
             {!pricingEnabled && (
               <div className="mt-5 flex justify-center">
@@ -33,9 +34,11 @@ export function ForLandlordsSection() {
               </div>
             )}
             <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-              {pricingEnabled
-                ? 'Post unlimited properties free. Need more visibility? Boost from LKR 250.'
-                : 'Post unlimited properties, totally free of charge. No listing fee, no commission, no subscription.'}
+              <Tr>
+                {pricingEnabled
+                  ? 'Post unlimited properties free. Need more visibility? Boost from LKR 250.'
+                  : 'Post unlimited properties, totally free of charge. No listing fee, no commission, no subscription.'}
+              </Tr>
             </p>
           </div>
         </ScrollReveal>
@@ -49,30 +52,30 @@ export function ForLandlordsSection() {
             <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
               <Shield className="h-10 w-10 text-teal-600 mb-4" />
               <h3 className="text-lg font-bold text-slate-900 mb-2">
-                Direct Tenant Contact
+                <Tr>Direct Tenant Contact</Tr>
               </h3>
               <p className="text-slate-600 text-sm">
-                Your contact numbers are shown on listings. Tenants call or WhatsApp you
-                directly.
+                <Tr>Your contact numbers are shown on listings. Tenants call or WhatsApp you
+                directly.</Tr>
               </p>
             </div>
             <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
               <Users className="h-10 w-10 text-teal-600 mb-4" />
               <h3 className="text-lg font-bold text-slate-900 mb-2">
-                Ops Verification
+                <Tr>Ops Verification</Tr>
               </h3>
               {/* "and optionally visits the property" removed — no property
                   visit has ever happened, and nothing records one. */}
               <p className="text-slate-600 text-sm">
-                Our team reviews your listing and verifies your contact number
-                before it goes live. You handle tenant contact directly.
+                <Tr>Our team reviews your listing and verifies your contact number
+                before it goes live. You handle tenant contact directly.</Tr>
               </p>
             </div>
             {viewCountsEnabled && (
               <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
                 <LineChart className="h-10 w-10 text-teal-600 mb-4" />
                 <h3 className="text-lg font-bold text-slate-900 mb-2">
-                  See How It’s Doing
+                  <Tr>See How It’s Doing</Tr>
                 </h3>
                 {/*
                   * Deliberately modest, and deliberately not "see who viewed
@@ -82,10 +85,11 @@ export function ForLandlordsSection() {
                   * paid visibility is actually on sale.
                   */}
                 <p className="text-slate-600 text-sm">
-                  Every listing shows a 30-day view graph and a 7-day total — on every
-                  plan, including free. Counts start the day you publish.
-                  {pricingEnabled &&
-                    ' Rent comparisons and contact stats come with the paid plans.'}
+                  <Tr>
+                    {pricingEnabled
+                      ? 'Every listing shows a 30-day view graph and a 7-day total — on every plan, including free. Counts start the day you publish. Rent comparisons and contact stats come with the paid plans.'
+                      : 'Every listing shows a 30-day view graph and a 7-day total — on every plan, including free. Counts start the day you publish.'}
+                  </Tr>
                 </p>
               </div>
             )}
@@ -98,14 +102,14 @@ export function ForLandlordsSection() {
               href="/list-your-property"
               className="btn-amber-gradient inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-white font-semibold text-base shadow-xl shadow-amber-800/25 hover:opacity-95 transition-opacity"
             >
-              {pricingEnabled ? 'Learn More & Get Started' : 'Start Listing — Free of Charge'}
+              <Tr>{pricingEnabled ? 'Learn More & Get Started' : 'Start Listing — Free of Charge'}</Tr>
               <ArrowRight className="h-4 w-4" />
             </Link>
             {conciergeEnabled && (
               <WhatsAppConciergeButton
                 variant="light"
                 source="from homepage landlord section"
-                label="WhatsApp us 6 photos — we list it for you"
+                label={msg('WhatsApp us 6 photos — we list it for you')}
                 className="px-8 py-3.5 rounded-xl text-base"
               />
             )}

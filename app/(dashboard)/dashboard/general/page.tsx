@@ -15,6 +15,9 @@ import Link from 'next/link';
 import { useFeatureFlag } from '@/lib/hooks/use-feature-flags';
 import { ReportPreferencesCard } from '@/components/report-preferences-card';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 type ActionState = {
@@ -34,29 +37,30 @@ function AccountForm({
   nameValue = '',
   emailValue = ''
 }: AccountFormProps) {
+  const tr = useTr();
   return (
     <>
       <div>
         <Label htmlFor="name" className="mb-2">
-          Name
+          <Tr>Name</Tr>
         </Label>
         <Input
           id="name"
           name="name"
-          placeholder="Enter your name"
+          placeholder={tr('Enter your name')}
           defaultValue={state.name || nameValue}
           required
         />
       </div>
       <div>
         <Label htmlFor="email" className="mb-2">
-          Email
+          <Tr>Email</Tr>
         </Label>
         <Input
           id="email"
           name="email"
           type="email"
-          placeholder="Enter your email"
+          placeholder={tr('Enter your email')}
           defaultValue={emailValue}
           required
         />
@@ -108,14 +112,14 @@ function ProfileUrlCard() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setClaimError(json.error ?? 'Failed to set custom URL');
+        setClaimError(json.error ?? msg('Failed to set custom URL'));
         return;
       }
       setClaimSuccess(true);
       setSlugInput('');
       mutate();
     } catch {
-      setClaimError('Something went wrong');
+      setClaimError(msg('Something went wrong'));
     } finally {
       setClaiming(false);
     }
@@ -136,12 +140,12 @@ function ProfileUrlCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Link2 className="h-5 w-5" />
-          Profile URL
+          <Tr>Profile URL</Tr>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <p className="text-sm text-gray-600 mb-4">
-          Your sharable landlord portfolio. Share this link to showcase your listings.
+          <Tr>Your sharable landlord portfolio. Share this link to showcase your listings.</Tr>
         </p>
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <code className="px-3 py-2 bg-gray-100 rounded-lg text-sm font-mono break-all">
@@ -158,23 +162,23 @@ function ProfileUrlCard() {
             ) : (
               <>
                 <Copy className="h-4 w-4 mr-1" />
-                Copy
+                <Tr>Copy</Tr>
               </>
             )}
           </Button>
           <Button variant="outline" size="sm" asChild className="shrink-0">
             <a href={data.profileUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4 mr-1" />
-              Open
+              <Tr>Open</Tr>
             </a>
           </Button>
         </div>
 
         {data.canSetCustomSlug ? (
           <div className="space-y-2">
-            <Label htmlFor="profile-slug">Custom URL (one-time)</Label>
+            <Label htmlFor="profile-slug"><Tr>Custom URL (one-time)</Tr></Label>
             <p className="text-xs text-gray-500 mb-2">
-              Claim a custom URL like easyrent.lk/prime-lands. Letters, numbers, and hyphens only. 3–30 characters.
+              <Tr>Claim a custom URL like easyrent.lk/prime-lands. Letters, numbers, and hyphens only. 3–30 characters.</Tr>
             </p>
             <div className="flex gap-2">
               <Input
@@ -192,29 +196,30 @@ function ProfileUrlCard() {
                 {claiming ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  'Claim'
+                  <Tr>Claim</Tr>
                 )}
               </Button>
             </div>
             {claimError && (
-              <p className="text-red-500 text-sm">{claimError}</p>
+              <p className="text-red-500 text-sm"><Tr>{claimError}</Tr></p>
             )}
             {claimSuccess && (
-              <p className="text-green-500 text-sm">Custom URL set successfully!</p>
+              <p className="text-green-500 text-sm"><Tr>Custom URL set successfully!</Tr></p>
             )}
           </div>
         ) : (
           <p className="text-sm text-gray-500">
-            {pricingEnabled
-              ? 'Custom URLs are a Premium feature.'
-              : 'Custom URLs aren’t available for your account yet.'}
+            <Tr>
+              {pricingEnabled
+                ? 'Custom URLs are a Premium feature. Upgrade to Premium to get a personalized profile link.'
+                : 'Custom URLs aren’t available for your account yet.'}
+            </Tr>
             {pricingEnabled && (
               <>
                 {' '}
                 <Link href="/list-your-property" className="text-teal-700 font-medium hover:underline">
-                  Upgrade to Premium
-                </Link>{' '}
-                to get a personalized profile link.
+                  <Tr>Upgrade to Premium</Tr>
+                </Link>
               </>
             )}
           </p>
@@ -233,12 +238,12 @@ export default function GeneralPage() {
   return (
     <section className="flex-1 p-4 lg:p-8">
       <h1 className="text-lg lg:text-2xl font-medium text-gray-900 mb-6">
-        General Settings
+        <Tr>General Settings</Tr>
       </h1>
 
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Account Information</CardTitle>
+          <CardTitle><Tr>Account Information</Tr></CardTitle>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" action={formAction}>
@@ -246,10 +251,10 @@ export default function GeneralPage() {
               <AccountFormWithData state={state} />
             </Suspense>
             {state.error && (
-              <p className="text-red-500 text-sm">{state.error}</p>
+              <p className="text-red-500 text-sm"><Tr>{state.error}</Tr></p>
             )}
             {state.success && (
-              <p className="text-green-500 text-sm">{state.success}</p>
+              <p className="text-green-500 text-sm"><Tr>{state.success ?? ''}</Tr></p>
             )}
             <Button
               type="submit"
@@ -259,10 +264,10 @@ export default function GeneralPage() {
               {isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  <Tr>Saving...</Tr>
                 </>
               ) : (
-                'Save Changes'
+                <Tr>Save Changes</Tr>
               )}
             </Button>
           </form>
@@ -277,16 +282,16 @@ export default function GeneralPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Security & Privacy</CardTitle>
+          <CardTitle><Tr>Security & Privacy</Tr></CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-gray-600 mb-4">
-            Manage your password, security settings, and account deletion.
+            <Tr>Manage your password, security settings, and account deletion.</Tr>
           </p>
           <Button asChild variant="outline" className="w-full sm:w-auto">
             <Link href="/dashboard/security" className="flex items-center">
               <Shield className="mr-2 h-4 w-4" />
-              Go to Security Settings
+              <Tr>Go to Security Settings</Tr>
             </Link>
           </Button>
         </CardContent>

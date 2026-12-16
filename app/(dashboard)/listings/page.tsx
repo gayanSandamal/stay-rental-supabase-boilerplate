@@ -11,6 +11,8 @@ import { cachedLiveAreaNames } from '@/lib/seo/area-eligibility';
 import { PageNav } from '@/components/navigation/page-nav';
 import { HOME } from '@/lib/navigation/sections';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
   apartment: 'Apartments',
   house: 'Houses',
@@ -115,7 +117,7 @@ export default function ListingsPage(props: {
    */
   return (
     <main className="min-h-screen bg-[#F7F4ED]">
-      <PageNav trail={[HOME]} current="Browse Listings" />
+      <PageNav trail={[HOME]} current={msg('Browse Listings')} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:pt-3">
         <Suspense fallback={null}>
           <SignedUpBannerSlot searchParams={props.searchParams} />
@@ -131,12 +133,12 @@ export default function ListingsPage(props: {
                 heading trades that for a shell that paints instantly.
               */}
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">
-                Houses &amp; Apartments for Rent in Sri Lanka
+                <Tr>Houses &amp; Apartments for Rent in Sri Lanka</Tr>
               </h1>
               <p className="text-sm text-gray-600">
-                Verified contact numbers, owners and agents.{' '}
+                <Tr>Verified contact numbers, owners and agents.</Tr>{' '}
                 <span className="hidden sm:inline">
-                  Filter by power backup, water source, fibre and deposit months.
+                  <Tr>Filter by power backup, water source, fibre and deposit months.</Tr>
                 </span>
               </p>
         </div>

@@ -14,6 +14,7 @@ import {
   VERIFIED_LISTING_LABEL,
 } from './verification-badges';
 
+import { Tr } from '@/lib/i18n/client';
 interface ListingCardProps {
   listing: any;
   viewMode?: 'grid' | 'list';
@@ -66,7 +67,7 @@ function ViewCount({ total }: { total: unknown }) {
       title="Views on Easy Rent plus our Facebook, Instagram and TikTok posts"
     >
       <Eye className="h-3.5 w-3.5 text-slate-400" />{' '}
-      {total.toLocaleString('en-US')} {total === 1 ? 'view' : 'views'}
+      <Tr vars={{ n: total.toLocaleString('en-US') }}>{total === 1 ? '{n} view' : '{n} views'}</Tr>
     </span>
   );
 }
@@ -80,32 +81,32 @@ function ImageBadges({ listing }: { listing: any }) {
       <VerificationBadges kycVerified={listing.kycVerified} variant="overlay" />
       {isAgencyLandlord(listing) && (
         <span className={`${badge} bg-indigo-600`}>
-          <Building2 className="h-2.5 w-2.5" /> Agency
+          <Building2 className="h-2.5 w-2.5" /> <Tr>Agency</Tr>
         </span>
       )}
       {isActiveUntil(listing.featuredUntil) && (
         <span className={`${badge} bg-amber-500`}>
-          <Star className="h-2.5 w-2.5" /> Featured
+          <Star className="h-2.5 w-2.5" /> <Tr>Featured</Tr>
         </span>
       )}
       {isActiveUntil(listing.boostedUntil) && (
         <span className={`${badge} bg-amber-600`}>
-          <Zap className="h-2.5 w-2.5" /> Boosted
+          <Zap className="h-2.5 w-2.5" /> <Tr>Boosted</Tr>
         </span>
       )}
       {isActiveUntil(listing.urgentUntil) && (
         <span className={`${badge} bg-rose-500`}>
-          <Clock className="h-2.5 w-2.5" /> Urgent
+          <Clock className="h-2.5 w-2.5" /> <Tr>Urgent</Tr>
         </span>
       )}
       {listing.verified && (
         <span className={`${badge} bg-emerald-600`}>
-          <ShieldCheck className="h-2.5 w-2.5" /> {VERIFIED_LISTING_LABEL}
+          <ShieldCheck className="h-2.5 w-2.5" /> <Tr>{VERIFIED_LISTING_LABEL}</Tr>
         </span>
       )}
       {listing.visited && (
         <span className={`${badge} bg-teal-700`}>
-          <Eye className="h-2.5 w-2.5" /> Visited
+          <Eye className="h-2.5 w-2.5" /> <Tr>Visited</Tr>
         </span>
       )}
     </div>
@@ -133,10 +134,10 @@ function Facts({ listing, className = '' }: { listing: any; className?: string }
   return (
     <div className={`flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1 text-slate-700 ${className}`}>
       {!!listing.bedrooms && (
-        <span className="flex items-center gap-1"><Bed className="h-3.5 w-3.5 text-slate-400" /> {listing.bedrooms} bed</span>
+        <span className="flex items-center gap-1"><Bed className="h-3.5 w-3.5 text-slate-400" /> <Tr vars={{ n: listing.bedrooms }}>{'{n} bed'}</Tr></span>
       )}
       {!!listing.bathrooms && (
-        <span className="flex items-center gap-1"><Bath className="h-3.5 w-3.5 text-slate-400" /> {listing.bathrooms} bath</span>
+        <span className="flex items-center gap-1"><Bath className="h-3.5 w-3.5 text-slate-400" /> <Tr vars={{ n: listing.bathrooms }}>{'{n} bath'}</Tr></span>
       )}
       <ViewCount total={listing.viewTotal} />
     </div>
@@ -152,22 +153,22 @@ function FeatureTags({ listing, className = '' }: { listing: any; className?: st
     <div className={`flex flex-wrap gap-1.5 ${className}`}>
       {power && (
         <span className={`${tag} bg-amber-50 text-amber-700 border-amber-200`}>
-          <Zap className="h-3 w-3" /> {power}
+          <Zap className="h-3 w-3" /> <Tr>{power}</Tr>
         </span>
       )}
       {listing.hasFiber && (
         <span className={`${tag} bg-teal-50 text-teal-800 border-teal-200`}>
-          <Wifi className="h-3 w-3" /> Fiber
+          <Wifi className="h-3 w-3" /> <Tr>Fiber</Tr>
         </span>
       )}
       {water && (
         <span className={`${tag} bg-sky-50 text-sky-700 border-sky-200`}>
-          <Droplet className="h-3 w-3" /> {water}
+          <Droplet className="h-3 w-3" /> <Tr>{water}</Tr>
         </span>
       )}
       {listing.isTemporary && (
         <span title={TEMPORARY_RENTAL_HELP_TEXT} className={`${tag} bg-violet-50 text-violet-700 border-violet-200`}>
-          <CalendarClock className="h-3 w-3" /> Temporary
+          <CalendarClock className="h-3 w-3" /> <Tr>Temporary</Tr>
         </span>
       )}
     </div>
@@ -199,13 +200,13 @@ function Rent({ listing, className = '' }: { listing: any; className?: string })
   return (
     <div className={`font-extrabold text-slate-900 ${className}`}>
       {rent === null ? (
-        rentLabel(listing)
+        <Tr>{rentLabel(listing)}</Tr>
       ) : (
         <>
           LKR {rent.toLocaleString('en-US')}
-          <span className="text-xs font-normal text-slate-500 ml-1">/mo</span>
+          <span className="text-xs font-normal text-slate-500 ml-1"><Tr>/mo</Tr></span>
           {listing.priceNegotiable && (
-            <span className="ml-1.5 text-xs font-medium text-teal-700">{NEGOTIABLE_LABEL}</span>
+            <span className="ml-1.5 text-xs font-medium text-teal-700"><Tr>{NEGOTIABLE_LABEL}</Tr></span>
           )}
         </>
       )}
@@ -217,12 +218,12 @@ function UpfrontCost({ listing }: { listing: any }) {
   if (listing.keyMoney) {
     return (
       <div className="text-xs text-slate-500">
-        Key money: LKR {Number(listing.keyMoney).toLocaleString('en-US')}
+        <Tr vars={{ amount: Number(listing.keyMoney).toLocaleString('en-US') }}>{'Key money: LKR {amount}'}</Tr>
       </div>
     );
   }
   if (listing.depositMonths) {
-    return <div className="text-xs text-slate-500">Deposit: {listing.depositMonths} mo</div>;
+    return <div className="text-xs text-slate-500"><Tr vars={{ n: listing.depositMonths }}>{'Deposit: {n} mo'}</Tr></div>;
   }
   return null;
 }

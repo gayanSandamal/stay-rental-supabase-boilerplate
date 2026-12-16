@@ -1,6 +1,8 @@
 import { LegalPage, LegalSection } from '@/components/legal-page';
 import { LEGAL } from '@/lib/legal';
 
+import { Tr } from '@/lib/i18n/client';
+
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
 export const metadata = {
@@ -21,59 +23,65 @@ export default function SafetyPage() {
       title="Renting safely"
       intro={
         <p>
-          Easy Rent puts you in touch with owners and agents directly. We review listings, but we
+          <Tr>Easy Rent puts you in touch with owners and agents directly. We review listings, but we
           do not inspect properties or check who owns them, and we never handle rent or deposits.
-          These steps protect you whichever site you rent through.
+          These steps protect you whichever site you rent through.</Tr>
         </p>
       }
     >
-      <LegalSection id="before-you-pay" n={next()} title="Before you pay anything">
+      <LegalSection id="before-you-pay" n={next()} title={<Tr>Before you pay anything</Tr>}>
         <ul>
           <li>
-            <strong>See the property in person first.</strong> Never pay an advance, deposit or
-            &ldquo;booking fee&rdquo; for a place you have not visited.
+            <Tr classes={{ b: 'font-semibold text-slate-800' }}>
+              {'<b>See the property in person first.</b> Never pay an advance, deposit or “booking fee” for a place you have not visited.'}
+            </Tr>
           </li>
           <li>
-            <strong>Check who you are dealing with.</strong> Ask to see the deed (or the
-            owner&rsquo;s written authority, if you are dealing with an agent) and match the name
-            to their national identity card.
+            <Tr classes={{ b: 'font-semibold text-slate-800' }}>
+              {"<b>Check who you are dealing with.</b> Ask to see the deed (or the owner's written authority, if you are dealing with an agent) and match the name to their national identity card."}
+            </Tr>
           </li>
           <li>
-            <strong>If an agent is involved, agree any fee in writing</strong> before the viewing,
-            and know who it is payable to.
+            <Tr classes={{ b: 'font-semibold text-slate-800' }}>
+              {'<b>If an agent is involved, agree any fee in writing</b> before the viewing, and know who it is payable to.'}
+            </Tr>
           </li>
           <li>
-            <strong>Put the tenancy in writing</strong> — rent, advance, deposit, notice period,
-            who pays utilities, and the condition of the property.
+            <Tr classes={{ b: 'font-semibold text-slate-800' }}>
+              {'<b>Put the tenancy in writing</b> — rent, advance, deposit, notice period, who pays utilities, and the condition of the property.'}
+            </Tr>
           </li>
           <li>
-            <strong>Pay the owner or their authorised agent only</strong>, by a traceable method,
-            and get a signed receipt every time.
+            <Tr classes={{ b: 'font-semibold text-slate-800' }}>
+              {'<b>Pay the owner or their authorised agent only</b>, by a traceable method, and get a signed receipt every time.'}
+            </Tr>
           </li>
         </ul>
       </LegalSection>
 
-      <LegalSection id="warning-signs" n={next()} title="Warning signs">
+      <LegalSection id="warning-signs" n={next()} title={<Tr>Warning signs</Tr>}>
         <ul>
-          <li>Rent far below others in the same area.</li>
-          <li>The &ldquo;owner&rdquo; is abroad and asks you to pay before handing over keys by courier.</li>
-          <li>Pressure to pay today because &ldquo;many people are interested&rdquo;.</li>
-          <li>Requests to pay by gift card, cryptocurrency, money transfer service or to a third person&rsquo;s account.</li>
-          <li>Requests for your bank login, card number, OTP codes or copies of your NIC before a viewing.</li>
-          <li>A number on the listing that is different from the one you end up speaking to.</li>
+          <li><Tr>Rent far below others in the same area.</Tr></li>
+          <li><Tr>The “owner” is abroad and asks you to pay before handing over keys by courier.</Tr></li>
+          <li><Tr>Pressure to pay today because “many people are interested”.</Tr></li>
+          <li><Tr>Requests to pay by gift card, cryptocurrency, money transfer service or to a third person’s account.</Tr></li>
+          <li><Tr>Requests for your bank login, card number, OTP codes or copies of your NIC before a viewing.</Tr></li>
+          <li><Tr>A number on the listing that is different from the one you end up speaking to.</Tr></li>
         </ul>
         <p>
-          Easy Rent will never ask you for a password, one-time code or payment over the phone or
-          WhatsApp in order to see or rent a property.
+          <Tr>Easy Rent will never ask you for a password, one-time code or payment over the phone or
+          WhatsApp in order to see or rent a property.</Tr>
         </p>
       </LegalSection>
 
-      <LegalSection id="report" n={next()} title="Report a listing">
+      <LegalSection id="report" n={next()} title={<Tr>Report a listing</Tr>}>
         <p>
-          If a listing looks wrong, email{' '}
-          <a href={`mailto:${LEGAL.reportEmail}`}>{LEGAL.reportEmail}</a> with the listing link
-          and what happened. We will review it and may remove it. If you have lost money, report it
-          to the Sri Lanka Police as well, and keep every message and receipt.
+          <Tr>
+            {'If a listing looks wrong, email us the listing link and what happened. We will review it and may remove it. If you have lost money, report it to the Sri Lanka Police as well, and keep every message and receipt.'}
+          </Tr>
+        </p>
+        <p>
+          <a href={`mailto:${LEGAL.reportEmail}`}>{LEGAL.reportEmail}</a>
         </p>
       </LegalSection>
     </LegalPage>

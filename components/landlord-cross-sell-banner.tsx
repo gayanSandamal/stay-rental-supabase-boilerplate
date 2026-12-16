@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { useFeatureFlag } from '@/lib/hooks/use-feature-flags';
 import { WhatsAppConciergeButton } from './whatsapp-concierge-button';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 const DISMISS_KEY = 'er-landlord-crosssell-dismissed';
 
 /**
@@ -15,6 +18,7 @@ const DISMISS_KEY = 'er-landlord-crosssell-dismissed';
  * Renders only after mount to avoid a hydration flash.
  */
 export function LandlordCrossSellBanner() {
+  const tr = useTr();
   const [visible, setVisible] = useState(false);
   const quickListEnabled = useFeatureFlag('enableQuickList');
   const conciergeEnabled = useFeatureFlag('enableWhatsAppConcierge');
@@ -39,25 +43,30 @@ export function LandlordCrossSellBanner() {
       <Home className="h-5 w-5 flex-shrink-0 text-amber-700 mt-0.5" />
       <div className="flex-1">
         <p className="text-sm text-amber-900 mb-2">
-          <strong>Also have a property to rent out?</strong>{' '}
-          {quickListEnabled
-            ? 'List it free in 60 seconds'
-            : 'List it free'}
-          {conciergeEnabled ? ' — or WhatsApp us 6 photos and we\'ll do it for you.' : '.'}
+          <strong><Tr>Also have a property to rent out?</Tr></strong>{' '}
+          <Tr>
+            {quickListEnabled
+              ? conciergeEnabled
+                ? "List it free in 60 seconds — or WhatsApp us 6 photos and we'll do it for you."
+                : 'List it free in 60 seconds.'
+              : conciergeEnabled
+              ? "List it free — or WhatsApp us 6 photos and we'll do it for you."
+              : 'List it free.'}
+          </Tr>
         </p>
         <div className="flex flex-wrap gap-2">
           <Link
             href={listHref}
             className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors"
           >
-            {quickListEnabled ? 'List in 60 seconds' : 'List your property'}
+            <Tr>{quickListEnabled ? 'List in 60 seconds' : 'List your property'}</Tr>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           {conciergeEnabled && (
             <WhatsAppConciergeButton
               variant="compact"
               source="from tenant cross-sell banner"
-              label="WhatsApp us your photos"
+              label={msg('WhatsApp us your photos')}
             />
           )}
         </div>
@@ -67,7 +76,7 @@ export function LandlordCrossSellBanner() {
         size="icon"
         className="h-8 w-8 flex-shrink-0 text-amber-700 hover:bg-amber-100 hover:text-amber-900"
         onClick={dismiss}
-        aria-label="Dismiss"
+        aria-label={tr('Dismiss')}
       >
         <X className="h-4 w-4" />
       </Button>

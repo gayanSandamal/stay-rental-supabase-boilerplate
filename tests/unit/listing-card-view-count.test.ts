@@ -96,6 +96,6 @@ describe('the card renders only a count it was actually given', () => {
   });
 
   it('singularises one view', () => {
-    expect(source).toMatch(/total === 1 \? 'view' : 'views'/);
+    expect(source).toMatch(/total === 1 \? '\{n\} view' : '\{n\} views'/);
   });
 });

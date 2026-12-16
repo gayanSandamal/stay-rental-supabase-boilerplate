@@ -7,6 +7,7 @@ import { db } from '@/lib/db/drizzle';
 import { listings as listingsTable } from '@/lib/db/schema';
 import { inArray } from 'drizzle-orm';
 
+import { Tr } from '@/lib/i18n/client';
 /**
  * "One property, every agent on it" (FORGE.md Concept 2). Renders nothing
  * when the flag is off, when this listing was never attached to a property
@@ -44,12 +45,13 @@ export async function SiblingAgents({ listingId }: { listingId: number }) {
     <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2">
       <h4 className="text-sm font-semibold text-amber-900 flex items-center gap-2">
         <Users className="h-4 w-4" />
-        Also listed by {siblingListings.length} other agent
-        {siblingListings.length === 1 ? '' : 's'}
+        <Tr vars={{ n: siblingListings.length }}>
+          {siblingListings.length === 1 ? 'Also listed by 1 other agent' : 'Also listed by {n} other agents'}
+        </Tr>
       </h4>
       <p className="text-xs text-amber-800">
-        This property appears to have more than one listing. Compare terms before you call —
-        Easy Rent never takes a commission from any of them.
+        <Tr>This property appears to have more than one listing. Compare terms before you call —
+        Easy Rent never takes a commission from any of them.</Tr>
       </p>
       <ul className="space-y-1.5">
         {siblingListings.map((sl) => {
@@ -58,12 +60,14 @@ export async function SiblingAgents({ listingId }: { listingId: number }) {
           return (
             <li key={sl.id} className="text-xs text-amber-900 flex items-center justify-between">
               <a href={`/listings/${sl.id}`} className="font-medium underline underline-offset-2">
-                {publisher?.publisherName ?? 'Another agent'}
+                {publisher?.publisherName ?? <Tr>Another agent</Tr>}
               </a>
               <span className="text-amber-700">
-                {fee?.feeDisclosed
-                  ? fee.feeNotes ?? `Fee: ${fee.feePayer ?? 'undisclosed payer'}`
-                  : 'Fee not disclosed'}
+                {fee?.feeDisclosed ? (
+                  fee.feeNotes ?? <Tr vars={{ payer: fee.feePayer ?? '—' }}>{'Fee paid by: {payer}'}</Tr>
+                ) : (
+                  <Tr>Fee not disclosed</Tr>
+                )}
               </span>
             </li>
           );
