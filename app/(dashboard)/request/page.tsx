@@ -28,8 +28,7 @@ export default async function RequestPage() {
         <Tr>Tell brokers what you're looking for</Tr>
       </h1>
       <p className="text-gray-600 text-sm mb-6">
-        <Tr>Post your requirement once and any broker on Easy Rent can see it and reach out —
-        free, and Easy Rent never takes a commission.</Tr>
+        <Tr>Post your requirement once and any broker on Easy Rent can see it and reach out — free of charge.</Tr>
       </p>
       <RequestForm />
     </div>

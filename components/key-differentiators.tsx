@@ -90,7 +90,7 @@ const FEATURES = [
 const FREE_PLANS_CARD = {
   title: msg('Totally, 100% Free of Charge'),
   description:
-    msg('Not a trial, not a first-month offer. Browse, view and contact owners free — and list unlimited properties free, with no commission when you find a tenant.'),
+    msg('Not a trial, not a first-month offer. Browse, view and contact owners and agents free — and list unlimited properties free.'),
   tag: msg('100% Free'),
 };
 

@@ -71,7 +71,7 @@ const STATS: Stat[] = [
     // paid visibility is switched on — see PRICED_STAT.
     text: '100%',
     label: msg('Free of Charge'),
-    sub: msg('To list and to rent — no fees, no commission'),
+    sub: msg('To list and to rent — no fees'),
     color: 'text-emerald-600',
     bg: 'bg-emerald-50',
     border: 'border-emerald-100',
@@ -86,7 +86,7 @@ const STATS: Stat[] = [
 const PRICED_STAT = {
   text: msg('Free'),
   label: msg('To List'),
-  sub: msg('No listing fees, no commission'),
+  sub: msg('No listing fees'),
 };
 
 /**

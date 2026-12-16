@@ -11,12 +11,12 @@ export const home: Record<string, string> = {
   Direct: 'කෙලින්ම',
   'Owner Contact': 'හිමිකරු සම්බන්ධතා',
   'Phone & WhatsApp, verified': 'දුරකථන හා WhatsApp, තහවුරු කළ',
-  'To list and to rent — no fees, no commission':
-    'දැන්වීම් පළ කිරීමට හා කුලියට ගැනීමට — ගාස්තු නැත, කොමිස් නැත',
+  'To list and to rent — no fees':
+    'දැන්වීම් පළ කිරීමට හා කුලියට ගැනීමට — ගාස්තු නැත',
   Free: 'නොමිලේ',
   'Free of Charge': 'නොමිලේ',
   'To List': 'දැන්වීම් පළ කිරීමට',
-  'No listing fees, no commission': 'දැන්වීම් ගාස්තු නැත, කොමිස් නැත',
+  'No listing fees': 'දැන්වීම් ගාස්තු නැත',
 
   // ── Popular areas ───────────────────────────────────────────────────────
   'Houses & apartments for rent by area': 'ප්‍රදේශය අනුව කුලියට ඇති නිවාස සහ මහල් නිවාස',
@@ -63,8 +63,8 @@ export const home: Record<string, string> = {
     'නිවාස බැලීමට හා හිමිකරුවන් අමතන්න කිසිවක් ගෙවන්න අවශ්‍ය නැහැ. දැන්වීම් පළ කිරීමත් නොමිලේ, සීමාවක් නැතිව. අප මුදල් අය කරන්නේ ඔබ කැමති නම් පමණක් ලබාගන්නා වැඩි ප්‍රචාරණයට පමණයි.',
   'No Listing Fees': 'දැන්වීම් ගාස්තු නැත',
   'Totally, 100% Free of Charge': 'සම්පූර්ණයෙන්ම, 100%ක්ම නොමිලේ',
-  'Not a trial, not a first-month offer. Browse, view and contact owners free — and list unlimited properties free, with no commission when you find a tenant.':
-    'මෙය අත්හදා බැලීමක් හෝ පළමු මාසයේ දීමනාවක් නොවේ. නිවාස බලන්න, හිමිකරුවන් අමතන්න — නොමිලේ. ඕනෑම තරම් නිවාස නොමිලේ පළ කරන්න; කුලීකරුවෙක් ලැබුණත් කොමිස් නැහැ.',
+  'Not a trial, not a first-month offer. Browse, view and contact owners and agents free — and list unlimited properties free.':
+    'මෙය අත්හදා බැලීමක් හෝ පළමු මාසයේ දීමනාවක් නොවේ. නිවාස බලන්න, හිමිකරුවන් සහ නියෝජිතයන් අමතන්න — නොමිලේ. ඕනෑම තරම් නිවාස නොමිලේ පළ කරන්න.',
   '100% Free': '100% නොමිලේ',
 
   // ── How it works ────────────────────────────────────────────────────────
@@ -83,8 +83,8 @@ export const home: Record<string, string> = {
   'Filter by power backup (for outages), water source, and fiber internet (for remote work) — Sri Lanka-specific features that matter when choosing a home.':
     'විදුලි බැකප් (විදුලිය ඇනහිටීම් සඳහා), ජල ප්‍රභවය සහ ෆයිබර් අන්තර්ජාලය (නිවසේ සිට වැඩට) අනුව පෙරන්න — ලංකාවේ නිවසක් තෝරද්දී වැදගත් වන කරුණු.',
   'Contact the Owner': 'හිමිකරු අමතන්න',
-  'Call the owner directly or message them on WhatsApp. No sign-in and no charge — not to you, and not to them.':
-    'හිමිකරුට කෙලින්ම කතා කරන්න, නැත්නම් WhatsApp පණිවිඩයක් යවන්න. පිවිසීමක් අවශ්‍ය නැහැ, ගාස්තුවකුත් නැහැ — ඔබටත් නැහැ, ඔවුන්ටත් නැහැ.',
+  'Call the owner or agent directly, or message them on WhatsApp. No sign-in, and nothing to pay Easy Rent.':
+    'හිමිකරුට හෝ නියෝජිතයාට කෙලින්ම කතා කරන්න, නැත්නම් WhatsApp පණිවිඩයක් යවන්න. පිවිසීමක් අවශ්‍ය නැහැ, Easy Rent වෙත ගෙවන්න දෙයකුත් නැහැ.',
   'Move Into Your Home': 'ඔබේ නිවසට පදිංචියට යන්න',
   "Finalise the rental agreement and move in. We're here every step of the way — from first search to first night.":
     'කුලී ගිවිසුම අවසන් කර පදිංචියට යන්න. පළමු සෙවීමේ සිට පළමු රාත්‍රිය දක්වා සෑම පියවරකදීම අපි ඔබ සමඟයි.',
@@ -99,9 +99,9 @@ export const home: Record<string, string> = {
   'No listing fee': 'දැන්වීම් ගාස්තු නැත',
   'Post your property without paying a rupee. Not a trial, not a first-month offer — free of charge.':
     'රුපියලක්වත් නොගෙවා ඔබේ නිවස පළ කරන්න. අත්හදා බැලීමක් හෝ පළමු මාසයේ දීමනාවක් නොවේ — සම්පූර්ණයෙන්ම නොමිලේ.',
-  'No commission': 'කොමිස් නැත',
-  'Find a tenant and keep every rupee of the rent. We take no cut, ever, at any point.':
-    'කුලීකරුවෙක් සොයාගෙන කුලියේ සෑම රුපියලක්ම ඔබටම තබාගන්න. අපි කිසිම අවස්ථාවක කිසිම කොටසක් ගන්නේ නැහැ.',
+  'Your own number': 'ඔබේම අංකය',
+  'Tenants call or WhatsApp you on your own number. We never sit in the middle of the conversation.':
+    'කුලීකරුවන් ඔබේම අංකයට කතා කරයි, නැත්නම් WhatsApp කරයි. ඔබේ සංවාදය අතරමැදින් අපි කිසිදා නැහැ.',
   'No limits': 'සීමා නැත',
   'List one property or fifty. Unlimited active listings, still 100% free of charge.':
     'එක නිවසක් හෝ පනහක් පළ කරන්න. ඕනෑම තරම් සක්‍රිය දැන්වීම් — තවමත් 100%ක්ම නොමිලේ.',
@@ -160,8 +160,8 @@ export const home: Record<string, string> = {
   'List Your Property With <g>Easy Rent</g>': '<g>Easy Rent</g> හි ඔබේ නිවස පළ කරන්න',
   'Post unlimited properties free. Need more visibility? Boost from LKR 250.':
     'ඕනෑම තරම් නිවාස නොමිලේ පළ කරන්න. තවත් ප්‍රචාරණයක් අවශ්‍යද? LKR 250 සිට Boost කරන්න.',
-  'Post unlimited properties, totally free of charge. No listing fee, no commission, no subscription.':
-    'ඕනෑම තරම් නිවාස සම්පූර්ණයෙන්ම නොමිලේ පළ කරන්න. දැන්වීම් ගාස්තු නැහැ, කොමිස් නැහැ, මාසික ගාස්තු නැහැ.',
+  'Post unlimited properties, totally free of charge. No listing fee, no subscription.':
+    'ඕනෑම තරම් නිවාස සම්පූර්ණයෙන්ම නොමිලේ පළ කරන්න. දැන්වීම් ගාස්තු නැහැ, මාසික ගාස්තු නැහැ.',
   'Direct Tenant Contact': 'කුලීකරුවන් ඔබව කෙලින්ම අමතයි',
   'Your contact numbers are shown on listings. Tenants call or WhatsApp you directly.':
     'ඔබේ දුරකථන අංක දැන්වීමේ පෙන්වනවා. කුලීකරුවන් ඔබට කෙලින්ම කතා කරයි, නැත්නම් WhatsApp කරයි.',
@@ -194,8 +194,8 @@ export const home: Record<string, string> = {
     'කුලියට දෙන්න නිවසක් තියෙනවද? ඔබේ පළමු දැන්වීම සකසන්න අපි උදව් කරන්නම් — ඡායාරූප එවන්න, ඉතිරි සියල්ල අපි නොමිලේ බලාගන්නම්.',
   'WhatsApp us your photos': 'ඡායාරූප අපට WhatsApp කරන්න',
   'List your property free': 'ඔබේ නිවස නොමිලේ පළ කරන්න',
-  'Listing your property costs nothing — no listing fee, no subscription, and no commission when you find a tenant. Unlimited properties, all free.':
-    'ඔබේ නිවස පළ කිරීමට කිසිවක් ගෙවන්න අවශ්‍ය නැහැ — දැන්වීම් ගාස්තු නැහැ, මාසික ගාස්තු නැහැ, කුලීකරුවෙක් ලැබුණත් කොමිස් නැහැ. ඕනෑම තරම් නිවාස, සියල්ල නොමිලේ.',
+  'Listing your property costs nothing — no listing fee and no subscription. Unlimited properties, all free.':
+    'ඔබේ නිවස පළ කිරීමට කිසිවක් ගෙවන්න අවශ්‍ය නැහැ — දැන්වීම් ගාස්තු නැහැ, මාසික ගාස්තු නැහැ. ඕනෑම තරම් නිවාස, සියල්ල නොමිලේ.',
   'Checked, and we show our work': 'පරීක්ෂා කළා — පරීක්ෂා කළ දේ අපි පෙන්වනවා',
   'We verify contact numbers and review listings before they go live — and each listing shows you exactly what was checked.':
     'දැන්වීම් පළ වීමට පෙර අපි දුරකථන අංක තහවුරු කර දැන්වීම් පරීක්ෂා කරනවා — පරීක්ෂා කළේ මොනවාද කියා සෑම දැන්වීමකම පැහැදිලිව පෙන්වනවා.',

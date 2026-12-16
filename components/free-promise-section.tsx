@@ -32,8 +32,8 @@ const NO_CHARGES = [
   },
   {
     icon: BadgeCheck,
-    title: msg('No commission'),
-    text: msg('Find a tenant and keep every rupee of the rent. We take no cut, ever, at any point.'),
+    title: msg('Your own number'),
+    text: msg('Tenants call or WhatsApp you on your own number. We never sit in the middle of the conversation.'),
   },
   {
     icon: InfinityIcon,
