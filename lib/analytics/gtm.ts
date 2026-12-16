@@ -69,7 +69,19 @@ export type AnalyticsEvent =
   | { event: 'breadcrumb_click'; depth: number; target: string }
   | { event: 'back_bar_click'; mode: 'back' | 'up' }
   | { event: 'header_nav_click'; item: string }
-  | { event: 'header_search'; from_page: string };
+  | { event: 'header_search'; from_page: string }
+  /**
+   * Website language (2026-12-15). `source` separates the first-visit picker
+   * from a later switch; `suggested` is what the browser's language list
+   * pre-selected, so "picked something other than the suggestion" is
+   * measurable — it says how far navigator.language can be trusted here.
+   */
+  | {
+      event: 'language_select';
+      language: 'en' | 'si';
+      source: 'first_visit_picker' | 'picker_dismissed' | 'switcher';
+      suggested?: 'en' | 'si';
+    };
 
 /** Keys that are not "a filter the renter chose". `search` has its own event. */
 const NOT_A_FILTER = new Set(['search', 'page', 'sortBy', 'view']);

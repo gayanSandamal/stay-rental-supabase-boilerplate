@@ -58,7 +58,25 @@
 
 @layer utilities {
   body {
-    font-family: "Manrope", Arial, Helvetica, sans-serif;
+    /* --font-sinhala only supplies glyphs Manrope lacks (unicode-range), so
+       Latin text renders exactly as before. */
+    font-family: "Manrope", var(--font-sinhala), "Noto Sans Sinhala", "Iskoola Pota", Arial, Helvetica, sans-serif;
+  }
+
+  /* Sinhala has tall vowel signs above and below the line: the tight display
+     leading and wide tracking tuned for Latin headings clip and space them
+     apart. Loosen both wherever the page or a span is in Sinhala. */
+  :lang(si) h1,
+  :lang(si) h2,
+  :lang(si) h3,
+  h1 :lang(si),
+  h2 :lang(si),
+  h3 :lang(si) {
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  [lang="si"] {
+    letter-spacing: 0;
   }
 
   /* Swipable tracks (e.g. the property image carousel) scroll horizontally but
@@ -476,6 +494,15 @@
   .hiw-typing::after { animation: none !important; }
   .hiw-draw { transition: none !important; stroke-dashoffset: 0 !important; }
   .hiw-draw-check { animation: none !important; stroke-dashoffset: 0 !important; }
+}
+
+/* Sinhala vowel signs overhang their inline box, so background-clip:text
+   left the last glyph of a wrapped line unpainted. An inline-block box with a
+   little padding contains the whole glyph run. */
+:lang(si) .gradient-text,
+:lang(si) .gradient-text-gold {
+  display: inline-block;
+  padding: 0 0.08em 0.12em;
 }
 
 .gradient-text {

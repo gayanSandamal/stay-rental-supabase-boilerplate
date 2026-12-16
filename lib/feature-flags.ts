@@ -39,6 +39,14 @@ export const featureFlagDefaults = {
   // and make sure the claims are updated to the real figures at that point.
   showFoundingStageCopy: true,
 
+  // Website language choice: a one-time "English / සිංහල" picker on the first
+  // visit, plus a switcher in the header and footer. ON because it is the
+  // feature; the switch is the kill switch for the day a Sinhala string needs
+  // pulling before a native-speaker fix ships. Off → no picker, no switcher,
+  // and every visitor sees English whatever they chose before. Website only:
+  // WhatsApp replies follow enableLocalizedReplies, never this.
+  enableSinhalaLanguage: true,
+
   // "WhatsApp us 6 photos — we list it for you" concierge CTAs. Only effective
   // when NEXT_PUBLIC_WHATSAPP_SUPPORT is configured; CTAs hide themselves
   // otherwise, so default-ON is safe. Kill here if WhatsApp volume overwhelms ops.
@@ -349,6 +357,14 @@ export const featureFlagMeta: Record<FeatureFlag, FeatureFlagMeta> = {
   enablePricingSection: {
     label: 'Paid visibility / pricing',
     description: 'Master switch for paid visibility. While off, the pricing section, price copy and all upgrade CTAs are hidden and the platform presents as fully free.',
+    group: 'Marketing',
+    appWide: true,
+    public: true,
+  },
+  enableSinhalaLanguage: {
+    label: 'Sinhala website language',
+    description:
+      'Offer the website in Sinhala: a one-time English / සිංහල picker on a first visit and a language switcher in the header and footer. Off puts every visitor back on English immediately. The Sinhala copy is in lib/i18n/messages/si.ts. Does not affect WhatsApp replies (see “Reply in the landlord’s language”).',
     group: 'Marketing',
     appWide: true,
     public: true,
