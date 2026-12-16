@@ -37,8 +37,8 @@ export const pages: Record<string, string> = {
     'සරල <g>මාර්ග දෙකක්</g>',
   'Pick your path and follow the steps below.':
     'ඔබට ගැළපෙන මාර්ගය තෝරා පහත පියවර අනුගමනය කරන්න.',
-  'Find a rental, contact the owner directly':
-    'කුලී නිවසක් සොයා, හිමිකරු සෘජුවම අමතන්න',
+  'Find a rental, contact the owner or agent directly':
+    'කුලී නිවසක් සොයා, හිමිකරු හෝ නියෝජිතයා සෘජුවම අමතන්න',
   'Optional':
     'අත්‍යවශ්‍ය නැත',
   'List free in 60 seconds, we verify, tenants call you':
@@ -85,8 +85,8 @@ export const pages: Record<string, string> = {
     'අලුත් දැන්වීම් පැය 24ක් කලින් බැලීමට, විශේෂ දැන්වීම් සහ අසීමිත සුරැකි දැනුම්දීම් සඳහා upgrade කරන්න.',
   'Create your free account':
     'නොමිලේ ඔබේ ගිණුම සාදන්න',
-  'Sign up from List Your Property with an email and password. Listing is free and unlimited — no listing fee, no subscription, and no commission when you find a tenant.':
-    '“ඔබේ දේපළ පළ කරන්න” පිටුවෙන් ඊමේල් ලිපිනයක් සහ මුරපදයක් සමඟ ලියාපදිංචි වන්න. දැන්වීම් පළ කිරීම නොමිලේ සහ අසීමිතයි — දැන්වීම් ගාස්තු නැත, දායක මුදල් නැත, කුලීකරුවෙකු හමු වූ විට කොමිස් මුදල් නැත.',
+  'Sign up from List Your Property with an email and password. Listing is free and unlimited — no listing fee and no subscription.':
+    '“ඔබේ දේපළ පළ කරන්න” පිටුවෙන් ඊමේල් ලිපිනයක් සහ මුරපදයක් සමඟ ලියාපදිංචි වන්න. දැන්වීම් පළ කිරීම නොමිලේ සහ අසීමිතයි — දැන්වීම් ගාස්තු නැත, දායක මුදල් නැත.',
   'Add your property in 60 seconds':
     'තත්පර 60කින් ඔබේ දේපළ එක් කරන්න',
   'The short form asks six things: title, city, address, bedrooms, monthly rent and your phone number. The full form adds photos, deposit, notice period, power backup, water source and fiber — and you can come back and fill it in later.':
@@ -149,8 +149,8 @@ export const pages: Record<string, string> = {
     'ඔබේ දේපළ <g>Easy Rent</g> හි පළ කරන්න',
   'Totally, 100% free of charge.':
     'සම්පූර්ණයෙන්ම, 100% නොමිලේ.',
-  'Reviewed listings, and tenants contact you directly. No listing fee and no commission.':
-    'පරීක්ෂා කළ දැන්වීම්, කුලීකරුවන් ඔබව සෘජුවම අමතනවා. දැන්වීම් ගාස්තු නැත, කොමිස් මුදල් නැත.',
+  'Reviewed listings, and tenants contact you directly. No listing fee.':
+    'පරීක්ෂා කළ දැන්වීම්, කුලීකරුවන් ඔබව සෘජුවම අමතනවා. දැන්වීම් ගාස්තු නැත.',
   'Reach tenants looking for mid-to-long-term rentals in Sri Lanka. Hassle-free management.':
     'ලංකාවේ මැදි හා දිගු කාලීන කුලී නිවාස සොයන කුලීකරුවන් වෙත ළඟා වන්න. කරදරයක් නැතිව කළමනාකරණය කරන්න.',
   'Already have an account? Sign in':
@@ -195,8 +195,8 @@ export const pages: Record<string, string> = {
     'ඔබේ දැන්වීම් එකම තැනකින් කළමනාකරණය කරන්න, සුදුසු කුලීකරුවන්ට ඔබව සෘජුවම අමතන්න ඉඩ දෙන්න. සම්පූර්ණයෙන්ම, 100% නොමිලේ.',
   'List Your Property Now':
     'දැන්ම ඔබේ දේපළ පළ කරන්න',
-  'No listing fee, no subscription, no commission when you find a tenant. List one property or fifty — the price is the same, and the price is nothing.':
-    'දැන්වීම් ගාස්තු නැත, දායක මුදල් නැත, කුලීකරුවෙකු හමු වූ විට කොමිස් මුදල් නැත. එක නිවසක් පළ කළත් පනහක් පළ කළත් — මිල එකමයි, ඒ මිල බිංදුවයි.',
+  'No listing fee and no subscription. List one property or fifty — the price is the same, and the price is nothing.':
+    'දැන්වීම් ගාස්තු නැත, දායක මුදල් නැත. එක නිවසක් පළ කළත් පනහක් පළ කළත් — මිල එකමයි, ඒ මිල බිංදුවයි.',
   'Your contact numbers are shown on your listing. Tenants call or WhatsApp you directly, no delays.':
     'ඔබේ දුරකථන අංක ඔබේ දැන්වීමේ පෙන්වයි. කුලීකරුවන් ප්‍රමාදයකින් තොරව ඔබට සෘජුවම කතා කරනවා, නැත්නම් WhatsApp කරනවා.',
   'See How Your Listing Is Doing':
@@ -229,8 +229,8 @@ export const pages: Record<string, string> = {
     'ආයතන සඳහා',
   'Free, Unlimited Listings':
     'නොමිලේ, අසීමිත දැන්වීම්',
-  'No listing fee and no commission when you find a tenant. List one property or fifty. Paid visibility is optional and never required to publish.':
-    'දැන්වීම් ගාස්තු නැත, කුලීකරුවෙකු හමු වූ විට කොමිස් මුදල් නැත. එක නිවසක් හෝ පනහක් පළ කරන්න. ගෙවා ලබාගන්නා අමතර ප්‍රචාරණය අත්‍යවශ්‍ය නොවේ — පළ කිරීමට එය කිසිදා අවශ්‍ය නැත.',
+  'No listing fee. List one property or fifty. Paid visibility is optional and never required to publish.':
+    'දැන්වීම් ගාස්තු නැත. එක නිවසක් හෝ පනහක් පළ කරන්න. ගෙවා ලබාගන්නා අමතර ප්‍රචාරණය අත්‍යවශ්‍ය නොවේ — පළ කිරීමට එය කිසිදා අවශ්‍ය නැත.',
   'Open the Form':
     'පෝරමය විවෘත කරන්න',
   'You\'re already signed in — start from the button above and go straight to the listing form.':
@@ -251,16 +251,16 @@ export const pages: Record<string, string> = {
     'පැමිණෙන අයට දැන්වීමේ ඔබේ දුරකථන අංකය සහ WhatsApp පෙනේ. නිවස බැලීමට ඔවුන් ඔබව සෘජුවම අමතනවා.',
   'Is it really free?':
     'මෙය ඇත්තටම නොමිලේද?',
-  'Yes — totally, 100% free of charge. No listing fee, no subscription, no commission when you find a tenant, and no charge when a tenant calls you. There is no card to enter and no trial to cancel.':
-    'ඔව් — සම්පූර්ණයෙන්ම, 100% නොමිලේ. දැන්වීම් ගාස්තු නැත, දායක මුදල් නැත, කුලීකරුවෙකු හමු වූ විට කොමිස් නැත, කුලීකරුවෙකු ඔබට කතා කළ විට ගාස්තුවක් නැත. කාඩ්පත් විස්තර ඇතුළත් කිරීමක් හෝ අවලංගු කළ යුතු අත්හදා බැලීමක් නැත.',
+  'Yes — totally, 100% free of charge. No listing fee, no subscription, and no charge when a tenant calls you. There is no card to enter and no trial to cancel.':
+    'ඔව් — සම්පූර්ණයෙන්ම, 100% නොමිලේ. දැන්වීම් ගාස්තු නැත, දායක මුදල් නැත, කුලීකරුවෙකු ඔබට කතා කළ විට ගාස්තුවක් නැත. කාඩ්පත් විස්තර ඇතුළත් කිරීමක් හෝ අවලංගු කළ යුතු අත්හදා බැලීමක් නැත.',
   'Do I need professional photos?':
     'වෘත්තීය ඡායාරූප අවශ්‍යද?',
   'No — clear phone photos work fine. Or WhatsApp us 6 photos and we will prepare the listing for you.':
     'නැත — ෆෝන් එකෙන් ගත් පැහැදිලි ඡායාරූප ප්‍රමාණවත්. නැත්නම් ඡායාරූප 6ක් අපට WhatsApp කරන්න, අපි ඔබ වෙනුවෙන් දැන්වීම සකසන්නම්.',
   'Who talks to the tenants?':
     'කුලීකරුවන් සමඟ කතා කරන්නේ කවුද?',
-  'You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant, and we take no commission when you let your property.':
-    'ඔබම, සෘජුවම. ඔබේ තහවුරු කළ දුරකථන අංකය සහ WhatsApp දැන්වීමේ පෙන්වයි — ඔබ සහ කුලීකරු අතර අපි මැදිහත් නොවෙමු, නිවස කුලියට දුන් විට කොමිස් මුදලක්ද නොගනිමු.',
+  'You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant.':
+    'ඔබම, සෘජුවම. ඔබේ තහවුරු කළ දුරකථන අංකය සහ WhatsApp දැන්වීමේ පෙන්වයි — ඔබ සහ කුලීකරු අතර අපි මැදිහත් නොවෙමු.',
   'I already posted on ikman or Facebook. Why list here too?':
     'මම දැනටමත් ikman හෝ Facebook හි පළ කළා. මෙහිත් පළ කළ යුත්තේ ඇයි?',
   'Because it costs you absolutely nothing to also be here, and it reaches renters who want reviewed listings with verified contact numbers. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.':
@@ -285,10 +285,10 @@ export const pages: Record<string, string> = {
     'නැත්නම් ඔබේ ඡායාරූප අපට WhatsApp කරන්න',
   'Tell brokers what you\'re looking for':
     'ඔබ සොයන දේ තැරැව්කරුවන්ට කියන්න',
-  'Post your requirement once and any broker on Easy Rent can see it and reach out — free, and Easy Rent never takes a commission.':
-    'ඔබේ අවශ්‍යතාව එක් වරක් පළ කරන්න. Easy Rent හි ඕනෑම තැරැව්කරුවෙකුට එය දැක ඔබව සම්බන්ධ කරගත හැක — එය නොමිලේ, Easy Rent කිසිදා කොමිස් මුදලක් නොගනී.',
-  'Sent. Brokers on Easy Rent can now see your requirement and get in touch directly — Easy Rent never takes a commission, and neither does posting this request cost anything.':
-    'යැව්වා. Easy Rent හි තැරැව්කරුවන්ට දැන් ඔබේ අවශ්‍යතාව දැක ඔබව සෘජුවම සම්බන්ධ කරගත හැක. Easy Rent කිසිදා කොමිස් මුදලක් නොගනී, මෙම ඉල්ලීම පළ කිරීමටත් කිසිම ගාස්තුවක් නැත.',
+  'Post your requirement once and any broker on Easy Rent can see it and reach out — free of charge.':
+    'ඔබේ අවශ්‍යතාව එක් වරක් පළ කරන්න. Easy Rent හි ඕනෑම තැරැව්කරුවෙකුට එය දැක ඔබව සම්බන්ධ කරගත හැක — නොමිලේ.',
+  'Sent. Brokers on Easy Rent can now see your requirement and get in touch directly. Posting it cost you nothing.':
+    'යැව්වා. Easy Rent හි තැරැව්කරුවන්ට දැන් ඔබේ අවශ්‍යතාව දැක ඔබව සෘජුවම සම්බන්ධ කරගත හැක. මෙය පළ කිරීමට ඔබට කිසිම ගාස්තුවක් නැත.',
   'Sending…':
     'යවමින්…',
   'Post my request':
@@ -363,8 +363,8 @@ export const pages: Record<string, string> = {
     'ඔබේ නිවස',
   'What listing on Easy Rent means':
     'Easy Rent හි දැන්වීමක් පළ කිරීමෙන් ලැබෙන දේ',
-  'Tenants contact you directly on your own number. We never take a commission.':
-    'කුලීකරුවන් ඔබව ඔබේම අංකයට සෘජුවම අමතනවා. අපි කිසිදා කොමිස් මුදලක් නොගනිමු.',
+  'Tenants contact you directly on your own number.':
+    'කුලීකරුවන් ඔබව ඔබේම අංකයට සෘජුවම අමතනවා.',
   'We may also share it on Easy Rent’s Facebook, Instagram and TikTok pages. Your phone number is never shown in those posts.':
     'අපි එය Easy Rent හි Facebook, Instagram සහ TikTok පිටුවලද බෙදාගන්නට ඉඩ ඇත. එම පළ කිරීම්වල ඔබේ දුරකථන අංකය කිසිදා නොපෙන්වයි.',
   'It is completely free, and you can remove it at any time by replying REMOVE.':

@@ -140,7 +140,7 @@ const LANDLORD_STEPS: Step[] = [
   {
     title: msg('Create your free account'),
     description:
-      msg('Sign up from List Your Property with an email and password. Listing is free and unlimited — no listing fee, no subscription, and no commission when you find a tenant.'),
+      msg('Sign up from List Your Property with an email and password. Listing is free and unlimited — no listing fee and no subscription.'),
     icon: FileText,
     optional: false,
     illustration: CreateAccountIllustration,
@@ -532,7 +532,7 @@ export default async function HowToUsePage() {
                       </div>
                       <div>
                         <h2 className="text-xl font-bold text-white"><Tr>For Renters</Tr></h2>
-                        <p className="text-sm text-teal-100/80"><Tr>Find a rental, contact the owner directly</Tr></p>
+                        <p className="text-sm text-teal-100/80"><Tr>Find a rental, contact the owner or agent directly</Tr></p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">

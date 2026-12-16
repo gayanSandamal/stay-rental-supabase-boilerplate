@@ -49,9 +49,7 @@ export function RequestForm() {
   if (submitted) {
     return (
       <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-4">
-        <Tr>Sent. Brokers on Easy Rent can now see your requirement and get in touch directly —
-        Easy Rent never takes a commission, and neither does posting this request cost
-        anything.</Tr>
+        <Tr>Sent. Brokers on Easy Rent can now see your requirement and get in touch directly. Posting it cost you nothing.</Tr>
       </p>
     );
   }

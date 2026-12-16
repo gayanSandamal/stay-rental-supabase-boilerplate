@@ -154,8 +154,8 @@ export const listings: Record<string, string> = {
   'Facebook Group views': 'Facebook සමූහ නැරඹුම්',
   'Also listed by 1 other agent': 'තවත් නියෝජිතයෙක් ද මෙය පළ කර ඇත',
   'Also listed by {n} other agents': 'තවත් නියෝජිතයන් {n} දෙනෙක් ද මෙය පළ කර ඇත',
-  'This property appears to have more than one listing. Compare terms before you call — Easy Rent never takes a commission from any of them.':
-    'මෙම නිවසට දැන්වීම් කිහිපයක් ඇති බව පෙනේ. අමතන්න කලින් කොන්දේසි සසඳන්න — Easy Rent කිසිවෙකුගෙන් කොමිස් ගන්නේ නැහැ.',
+  'This property appears to have more than one listing. Compare the rent, deposit and fees before you call.':
+    'මෙම නිවසට දැන්වීම් කිහිපයක් ඇති බව පෙනේ. අමතන්න කලින් කුලිය, තැන්පතුව සහ ගාස්තු සසඳන්න.',
   'Another agent': 'වෙනත් නියෝජිතයෙක්',
   'Fee paid by: {payer}': 'ගාස්තුව ගෙවන්නේ: {payer}',
   'Fee not disclosed': 'ගාස්තුව සඳහන් කර නැත',

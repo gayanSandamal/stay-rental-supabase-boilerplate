@@ -55,7 +55,7 @@ const benefits = [
     icon: Sparkles,
     title: msg('Totally, 100% Free of Charge'),
     description:
-      msg('No listing fee, no subscription, no commission when you find a tenant. List one property or fifty — the price is the same, and the price is nothing.'),
+      msg('No listing fee and no subscription. List one property or fifty — the price is the same, and the price is nothing.'),
     tag: msg('100% Free'),
     gradient: 'from-emerald-500 to-teal-700',
     tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -149,7 +149,7 @@ function buildBenefits(viewCountsEnabled: boolean, fullyFree: boolean) {
           ...b,
           title: msg('Free, Unlimited Listings'),
           description:
-            msg('No listing fee and no commission when you find a tenant. List one property or fifty. Paid visibility is optional and never required to publish.'),
+            msg('No listing fee. List one property or fifty. Paid visibility is optional and never required to publish.'),
           tag: msg('Free to List'),
         }
       : b,
@@ -204,7 +204,7 @@ function buildFaqs(conciergeAvailable: boolean, viewCountsEnabled: boolean) {
   const faqs: { q: string; a: string }[] = [
     {
       q: msg('Is it really free?'),
-      a: msg('Yes — totally, 100% free of charge. No listing fee, no subscription, no commission when you find a tenant, and no charge when a tenant calls you. There is no card to enter and no trial to cancel.'),
+      a: msg('Yes — totally, 100% free of charge. No listing fee, no subscription, and no charge when a tenant calls you. There is no card to enter and no trial to cancel.'),
     },
     {
       q: msg('Do I need professional photos?'),
@@ -214,7 +214,7 @@ function buildFaqs(conciergeAvailable: boolean, viewCountsEnabled: boolean) {
     },
     {
       q: msg('Who talks to the tenants?'),
-      a: msg('You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant, and we take no commission when you let your property.'),
+      a: msg('You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant.'),
     },
     {
       q: msg('I already posted on ikman or Facebook. Why list here too?'),
@@ -323,7 +323,7 @@ export default async function ListYourPropertyPage() {
             <p className="text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed mb-4">
               <Tr>
                 {founding
-                  ? 'Reviewed listings, and tenants contact you directly. No listing fee and no commission.'
+                  ? 'Reviewed listings, and tenants contact you directly. No listing fee.'
                   : 'Reach tenants looking for mid-to-long-term rentals in Sri Lanka. Hassle-free management.'}
               </Tr>
             </p>

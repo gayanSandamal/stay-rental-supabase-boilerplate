@@ -37,7 +37,7 @@ export function ForLandlordsSection() {
               <Tr>
                 {pricingEnabled
                   ? 'Post unlimited properties free. Need more visibility? Boost from LKR 250.'
-                  : 'Post unlimited properties, totally free of charge. No listing fee, no commission, no subscription.'}
+                  : 'Post unlimited properties, totally free of charge. No listing fee, no subscription.'}
               </Tr>
             </p>
           </div>

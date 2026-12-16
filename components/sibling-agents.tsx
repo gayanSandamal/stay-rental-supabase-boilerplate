@@ -50,8 +50,7 @@ export async function SiblingAgents({ listingId }: { listingId: number }) {
         </Tr>
       </h4>
       <p className="text-xs text-amber-800">
-        <Tr>This property appears to have more than one listing. Compare terms before you call —
-        Easy Rent never takes a commission from any of them.</Tr>
+        <Tr>This property appears to have more than one listing. Compare the rent, deposit and fees before you call.</Tr>
       </p>
       <ul className="space-y-1.5">
         {siblingListings.map((sl) => {
