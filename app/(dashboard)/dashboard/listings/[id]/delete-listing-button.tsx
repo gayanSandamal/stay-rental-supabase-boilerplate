@@ -4,8 +4,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Trash2, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { msg } from '@/lib/i18n/msg';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { AlertDialog } from '@/components/alert-dialog';
+
+import { Tr } from '@/lib/i18n/client';
 
 interface DeleteListingButtonProps {
   listingId: number;
@@ -33,14 +36,14 @@ export function DeleteListingButton({ listingId }: DeleteListingButtonProps) {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to delete listing');
+        throw new Error(errorData.error || msg('Failed to delete listing'));
       }
 
       setShowSecondConfirm(false);
       // Redirect to listings page after successful deletion
       router.push('/dashboard/listings');
     } catch (error: any) {
-      setAlertMessage(error.message || 'Failed to delete listing');
+      setAlertMessage(error.message || msg('Failed to delete listing'));
       setShowAlertDialog(true);
       setIsDeleting(false);
     }
@@ -57,12 +60,12 @@ export function DeleteListingButton({ listingId }: DeleteListingButtonProps) {
         {isDeleting ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Deleting...
+            <Tr>Deleting...</Tr>
           </>
         ) : (
           <>
             <Trash2 className="mr-2 h-4 w-4" />
-            Delete Permanently
+            <Tr>Delete Permanently</Tr>
           </>
         )}
       </Button>
@@ -70,10 +73,10 @@ export function DeleteListingButton({ listingId }: DeleteListingButtonProps) {
       <ConfirmationDialog
         open={showFirstConfirm}
         onOpenChange={setShowFirstConfirm}
-        title="Delete Listing"
-        description="Are you sure you want to permanently delete this listing? This action cannot be undone."
-        confirmText="Yes, Delete"
-        cancelText="Cancel"
+        title={msg('Delete Listing')}
+        description={msg('Are you sure you want to permanently delete this listing? This action cannot be undone.')}
+        confirmText={msg('Yes, Delete')}
+        cancelText={msg('Cancel')}
         variant="destructive"
         onConfirm={handleFirstConfirm}
         isLoading={false}
@@ -82,10 +85,10 @@ export function DeleteListingButton({ listingId }: DeleteListingButtonProps) {
       <ConfirmationDialog
         open={showSecondConfirm}
         onOpenChange={setShowSecondConfirm}
-        title="Final Confirmation"
-        description="This will permanently delete the listing and all associated data. Are you absolutely sure?"
-        confirmText="Yes, Delete Permanently"
-        cancelText="Cancel"
+        title={msg('Final Confirmation')}
+        description={msg('This will permanently delete the listing and all associated data. Are you absolutely sure?')}
+        confirmText={msg('Yes, Delete Permanently')}
+        cancelText={msg('Cancel')}
         variant="destructive"
         onConfirm={handleDelete}
         isLoading={isDeleting}
@@ -94,7 +97,7 @@ export function DeleteListingButton({ listingId }: DeleteListingButtonProps) {
       <AlertDialog
         open={showAlertDialog}
         onOpenChange={setShowAlertDialog}
-        title="Error"
+        title={msg('Error')}
         message={alertMessage}
         variant="error"
       />

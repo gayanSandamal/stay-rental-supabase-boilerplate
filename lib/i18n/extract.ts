@@ -81,9 +81,10 @@ export function extractFromSource(src: string, file = ''): Found[] {
   for (const m of src.matchAll(/<Tr\b(?:[^>{]|\{\{[^}]*\}\}|\{[^}]*\})*>([\s\S]*?)<\/Tr>/g)) {
     const body = m[1].trim();
     // `{cond ? 'a' : 'b'}` carries the text; `{helper(…)}` does not — its
-    // strings are marked with msg() where they are written.
+    // strings are marked with msg() where they are written. Only a call
+    // OUTSIDE the quotes counts: "(or the owner's …)" inside a literal is text.
     if (body.startsWith('{')) {
-      if (!body.includes('(')) literals(body).forEach(add);
+      if (!body.replace(LITERAL, '').includes('(')) literals(body).forEach(add);
     }
     else add(decodeEntities(body));
   }

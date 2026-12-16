@@ -13,6 +13,8 @@ import { resolveFacebookPublicPageRef, withFacebookPostUrl } from '@/lib/social/
 import { pullDownOwnSocialAction } from './actions';
 import { PullDownButton } from './pull-down-button';
 
+import { Tr } from '@/lib/i18n/client';
+
 export const dynamic = 'force-dynamic';
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -85,7 +87,7 @@ export default async function ListingSocialPage({
       <Button asChild variant="outline" className="mb-6">
         <Link href="/dashboard/listings">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to my listings
+          <Tr>Back to my listings</Tr>
         </Link>
       </Button>
 
@@ -95,17 +97,18 @@ export default async function ListingSocialPage({
           <CardContent className="py-4 text-sm text-emerald-900 space-y-2">
             <p className="flex items-start gap-2 font-medium">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              Done — your listing is coming off our social media.
+              <Tr>Done — your listing is coming off our social media.</Tr>
             </p>
-            <p>The Facebook post has been deleted.</p>
+            <p><Tr>The Facebook post has been deleted.</Tr></p>
             {manualPending.length > 0 && (
               // Say plainly what has NOT happened yet. Instagram and TikTok
               // expose no delete endpoint, so a person removes those by hand.
               <p>
-                {manualPending.map((p) => PLATFORM_LABELS[p.platform] ?? p.platform).join(' and ')}{' '}
-                {manualPending.length === 1 ? 'does' : 'do'} not allow apps to delete posts, so our
-                team is removing {manualPending.length === 1 ? 'it' : 'them'} by hand — usually
-                within a day.
+                <Tr vars={{ platforms: manualPending.map((p) => PLATFORM_LABELS[p.platform] ?? p.platform).join(' & ') }}>
+                  {manualPending.length === 1
+                    ? '{platforms} does not allow apps to delete posts, so our team is removing it by hand — usually within a day.'
+                    : '{platforms} do not allow apps to delete posts, so our team is removing them by hand — usually within a day.'}
+                </Tr>
               </p>
             )}
           </CardContent>
@@ -113,7 +116,7 @@ export default async function ListingSocialPage({
       )}
 
       <h1 className="text-2xl font-bold text-slate-900">
-        {live.length ? 'Where we shared your listing' : 'Your listing on our social media'}
+        <Tr>{live.length ? 'Where we shared your listing' : 'Your listing on our social media'}</Tr>
       </h1>
       <p className="mt-2 text-slate-600">
         &ldquo;{listing.title}&rdquo;
@@ -124,8 +127,9 @@ export default async function ListingSocialPage({
         <Card className="mt-6">
           <CardContent className="space-y-3 py-5 text-sm">
             <p className="text-slate-600">
-              These are posts on <strong>Easy Rent&rsquo;s own</strong> accounts. Your phone number
-              is never included — tenants still reach you through Easy Rent.
+              <Tr classes={{ b: 'font-semibold' }}>
+                {'These are posts on <b>Easy Rent’s own</b> accounts. Your phone number is never included — tenants still reach you through Easy Rent.'}
+              </Tr>
             </p>
             <ul className="space-y-2">
               {live.map((p) => (
@@ -140,10 +144,10 @@ export default async function ListingSocialPage({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-teal-700 hover:underline"
                     >
-                      View post <ExternalLink className="h-3 w-3" />
+                      <Tr>View post</Tr> <ExternalLink className="h-3 w-3" />
                     </a>
                   ) : (
-                    <span className="text-slate-500">posted (link not available)</span>
+                    <span className="text-slate-500"><Tr>posted (link not available)</Tr></span>
                   )}
                 </li>
               ))}
@@ -153,9 +157,11 @@ export default async function ListingSocialPage({
       ) : (
         <Card className="mt-6">
           <CardContent className="py-5 text-sm text-slate-600">
-            {removed.length
-              ? 'Your listing is no longer on our social media.'
-              : 'Your listing has not been shared on our social media.'}
+            <Tr>
+              {removed.length
+                ? 'Your listing is no longer on our social media.'
+                : 'Your listing has not been shared on our social media.'}
+            </Tr>
           </CardContent>
         </Card>
       )}
@@ -164,11 +170,12 @@ export default async function ListingSocialPage({
       {live.length > 0 && (
         <>
           <h2 className="mt-8 text-lg font-semibold text-slate-900">
-            Want it taken down?
+            <Tr>Want it taken down?</Tr>
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            This removes only the posts on our social accounts.{' '}
-            <strong>Your listing stays live on Easy Rent</strong> and tenants can still find it.
+            <Tr classes={{ b: 'font-semibold' }}>
+              {'This removes only the posts on our social accounts. <b>Your listing stays live on Easy Rent</b> and tenants can still find it.'}
+            </Tr>
           </p>
 
           <Card className="mt-3 border-slate-300 bg-slate-50">
@@ -176,8 +183,8 @@ export default async function ListingSocialPage({
               <p className="flex items-start gap-2">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
                 <span>
-                  Facebook comes down straight away. Instagram and TikTok don&rsquo;t let apps
-                  delete posts, so our team removes those by hand — usually within a day.
+                  <Tr>Facebook comes down straight away. Instagram and TikTok don&rsquo;t let apps
+                  delete posts, so our team removes those by hand — usually within a day.</Tr>
                 </span>
               </p>
             </CardContent>

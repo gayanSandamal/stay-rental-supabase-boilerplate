@@ -11,6 +11,8 @@ import { jsonLdHtml, realEstateAgent, breadcrumbList } from '@/lib/seo/jsonld';
 import { PageNav } from '@/components/navigation/page-nav';
 import { HOME } from '@/lib/navigation/sections';
 
+import { Tr } from '@/lib/i18n/client';
+
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
 
@@ -132,12 +134,16 @@ export default async function LandlordProfilePage({
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{name}</h1>
               <p className="text-slate-600 text-sm mt-0.5">
-                Landlord portfolio on Easy Rent
+                <Tr>Landlord portfolio on Easy Rent</Tr>
               </p>
             </div>
           </div>
           <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-            <span>{listings.length} active listing{listings.length !== 1 ? 's' : ''}</span>
+            <span>
+              <Tr vars={{ n: listings.length }}>
+                {listings.length === 1 ? '1 active listing' : '{n} active listings'}
+              </Tr>
+            </span>
           </div>
         </div>
 
@@ -155,16 +161,16 @@ export default async function LandlordProfilePage({
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white/80 p-12 text-center">
             <Home className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-600 font-medium">No active listings yet</p>
+            <p className="text-slate-600 font-medium"><Tr>No active listings yet</Tr></p>
             <p className="text-slate-500 text-sm mt-1">
-              Check back later for new properties from {name}.
+              <Tr vars={{ name }}>{'Check back later for new properties from {name}.'}</Tr>
             </p>
             <Link
               href="/listings"
               className="inline-flex items-center gap-2 mt-6 text-teal-700 font-semibold hover:underline"
             >
               <MapPin className="h-4 w-4" />
-              Browse all listings
+              <Tr>Browse all listings</Tr>
             </Link>
           </div>
         )}

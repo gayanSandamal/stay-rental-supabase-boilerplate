@@ -3,6 +3,7 @@
 import { useFormStatus } from 'react-dom';
 import { Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tr } from '@/lib/i18n/client';
 
 /**
  * Submit button for the social takedown form.
@@ -32,7 +33,7 @@ export function PullDownButton() {
       ) : (
         <Trash2 className="mr-2 h-4 w-4" aria-hidden />
       )}
-      {pending ? 'Removing…' : 'Yes, take it off social media'}
+      <Tr>{pending ? 'Removing…' : 'Yes, take it off social media'}</Tr>
     </Button>
   );
 }

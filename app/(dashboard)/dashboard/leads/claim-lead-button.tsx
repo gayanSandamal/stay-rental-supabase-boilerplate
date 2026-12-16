@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Phone } from 'lucide-react';
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 
 type ClaimedLead = { contactPhone: string; contactName: string | null };
 
@@ -17,7 +19,7 @@ export function ClaimLeadButton({ leadId }: { leadId: number }) {
       const response = await fetch(`/api/leads/${leadId}/claim`, { method: 'POST' });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to claim lead');
+        throw new Error(data.error || msg('Failed to claim lead'));
       }
       // Revealed only here, only to the claimant — never in the open GET
       // /api/leads list.
@@ -48,9 +50,9 @@ export function ClaimLeadButton({ leadId }: { leadId: number }) {
         disabled={loading}
         className="px-3 py-1.5 text-xs font-semibold bg-teal-700 text-white rounded-lg hover:bg-teal-800 disabled:opacity-50"
       >
-        {loading ? 'Claiming…' : 'Claim this lead'}
+        <Tr>{loading ? 'Claiming…' : 'Claim this lead'}</Tr>
       </button>
-      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+      {error && <p className="text-xs text-red-600 mt-1"><Tr>{error}</Tr></p>}
     </div>
   );
 }

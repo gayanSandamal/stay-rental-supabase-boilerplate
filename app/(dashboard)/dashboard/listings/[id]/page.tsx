@@ -24,6 +24,8 @@ import { db } from '@/lib/db/drizzle';
 import { businessAccountMembers, businessAccounts, users, landlords } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 
+import { LocalDate, Tr } from '@/lib/i18n/client';
+import { listingStatusLabel } from '@/lib/listings/status-label';
 export default async function ListingEditPage({
   params,
 }: {
@@ -154,17 +156,17 @@ export default async function ListingEditPage({
         <Button asChild variant="outline" className="mb-4">
           <Link href="/dashboard/listings">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Listings
+            <Tr>Back to Listings</Tr>
           </Link>
         </Button>
         <div className="flex justify-between items-center">
           <h1 className="text-lg lg:text-2xl font-medium">
-            {isAdminOrOps ? 'Review Listing' : 'Edit Listing'}
+            <Tr>{isAdminOrOps ? 'Review Listing' : 'Edit Listing'}</Tr>
           </h1>
           {isAdminOrOps && (
             <Button asChild variant="outline">
               <Link href={`/dashboard/listings/${listing.id}/edit`}>
-                Edit Details
+                <Tr>Edit Details</Tr>
               </Link>
             </Button>
           )}
@@ -208,7 +210,7 @@ export default async function ListingEditPage({
                   </span>
                 </div>
                 <div className="border-t pt-3">
-                  <p className="text-xs text-gray-500 mb-1">Publisher</p>
+                  <p className="text-xs text-gray-500 mb-1"><Tr>Publisher</Tr></p>
                   <div className="flex items-center gap-2">
                     {publisherType === 'business' ? (
                       <Building2 className="h-4 w-4 text-teal-800" />
@@ -219,7 +221,7 @@ export default async function ListingEditPage({
                   </div>
                   {teamMemberName && (
                     <p className="text-xs text-gray-500 ml-6 mt-1">
-                      by {teamMemberName}
+                      <Tr vars={{ name: teamMemberName }}>{'by {name}'}</Tr>
                     </p>
                   )}
                   {/*
@@ -236,38 +238,34 @@ export default async function ListingEditPage({
                   <div className="flex items-center gap-1 mt-2">
                     <Calendar className="h-3 w-3 text-gray-400" />
                     <span className="text-xs text-gray-500">
-                      {new Date(listing.createdAt).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })}
+                      <LocalDate value={listing.createdAt} />
                     </span>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-gray-600">
                   <div className="flex items-center">
                     <Home className="h-5 w-5 mr-2" />
-                    {listing.propertyType || 'N/A'}
+                    {listing.propertyType ? <Tr>{listing.propertyType.charAt(0).toUpperCase() + listing.propertyType.slice(1)}</Tr> : 'N/A'}
                   </div>
                   <div className="flex items-center">
                     <Bed className="h-5 w-5 mr-2" />
-                    {listing.bedrooms} Bedroom{listing.bedrooms > 1 ? 's' : ''}
+                    <Tr vars={{ n: listing.bedrooms }}>{listing.bedrooms === 1 ? '{n} Bedroom' : '{n} Bedrooms'}</Tr>
                   </div>
                   {!!listing.bathrooms && (
                     <div className="flex items-center">
                       <Bath className="h-5 w-5 mr-2" />
-                      {listing.bathrooms} Bathroom{listing.bathrooms > 1 ? 's' : ''}
+                      <Tr vars={{ n: listing.bathrooms }}>{listing.bathrooms === 1 ? '{n} Bathroom' : '{n} Bathrooms'}</Tr>
                     </div>
                   )}
                 </div>
                 {listing.description && (
                   <div>
-                    <p className="text-sm font-medium text-gray-700 mb-1">Description</p>
+                    <p className="text-sm font-medium text-gray-700 mb-1"><Tr>Description</Tr></p>
                     <p className="text-gray-600 whitespace-pre-line">{listing.description}</p>
                   </div>
                 )}
                 <div>
-                  <p className="text-sm font-medium text-gray-700 mb-1">Rent</p>
+                  <p className="text-sm font-medium text-gray-700 mb-1"><Tr>Rent</Tr></p>
                   <p className="text-lg font-semibold text-gray-900">
                     {rentLabel(listing, '/month')}
                   </p>
@@ -276,7 +274,7 @@ export default async function ListingEditPage({
                 {/* Contact Numbers */}
                 {listing.contactNumbers && listing.contactNumbers.length > 0 && (
                   <div className="border-t pt-4 mt-4">
-                    <p className="text-sm font-medium text-gray-700 mb-3">Contact Numbers</p>
+                    <p className="text-sm font-medium text-gray-700 mb-3"><Tr>Contact Numbers</Tr></p>
                     <div className="space-y-2">
                       {listing.contactNumbers.map((lc) => {
                         const contact = lc.contactNumber;
@@ -308,19 +306,19 @@ export default async function ListingEditPage({
                                     <span className="font-medium">{contact.phoneNumber}</span>
                                     {isVerified && (
                                       <span className="px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded">
-                                        Verified
+                                        <Tr>Verified</Tr>
                                       </span>
                                     )}
                                     {isNew && (
                                       <span className="px-2 py-0.5 text-xs bg-yellow-200 text-yellow-800 rounded flex items-center gap-1">
                                         <AlertCircle className="h-3 w-3" />
-                                        New
+                                        <Tr>New</Tr>
                                       </span>
                                     )}
                                     {wasChanged && !isNew && (
                                       <span className="px-2 py-0.5 text-xs bg-orange-200 text-orange-800 rounded flex items-center gap-1">
                                         <AlertCircle className="h-3 w-3" />
-                                        Changed
+                                        <Tr>Changed</Tr>
                                       </span>
                                     )}
                                   </div>
@@ -329,12 +327,12 @@ export default async function ListingEditPage({
                                   )}
                                   {isNew && (
                                     <div className="text-xs text-yellow-700 mt-1">
-                                      ⚠️ Owner must SMS/WhatsApp Platform Support to verify this number
+                                      <Tr>⚠️ Owner must SMS/WhatsApp Platform Support to verify this number</Tr>
                                     </div>
                                   )}
                                   {wasChanged && !isNew && (
                                     <div className="text-xs text-orange-700 mt-1">
-                                      ⚠️ This contact number was modified and needs re-verification
+                                      <Tr>⚠️ This contact number was modified and needs re-verification</Tr>
                                     </div>
                                   )}
                                 </div>
@@ -378,9 +376,9 @@ export default async function ListingEditPage({
             (pricingEnabled || hasLiveVisibility) && (
             <Card>
               <CardHeader>
-                <CardTitle>{pricingEnabled ? 'Paid Visibility' : 'Visibility'}</CardTitle>
+                <CardTitle><Tr>{pricingEnabled ? 'Paid Visibility' : 'Visibility'}</Tr></CardTitle>
                 {pricingEnabled && (
-                  <p className="text-sm text-gray-500">Activate after payment confirmation</p>
+                  <p className="text-sm text-gray-500"><Tr>Activate after payment confirmation</Tr></p>
                 )}
               </CardHeader>
               <CardContent className="space-y-2">
@@ -436,12 +434,12 @@ export default async function ListingEditPage({
             <>
               <Card>
                 <CardHeader>
-                  <CardTitle>Listing Status</CardTitle>
+                  <CardTitle><Tr>Listing Status</Tr></CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
                     <div>
-                      <p className="text-sm text-gray-600">Status</p>
+                      <p className="text-sm text-gray-600"><Tr>Status</Tr></p>
                       <span className={`inline-block px-2 py-1 text-xs rounded font-medium mt-1 ${
                         listing.status === 'active'
                           ? 'bg-green-100 text-green-800'
@@ -453,21 +451,21 @@ export default async function ListingEditPage({
                           ? 'bg-red-100 text-red-800'
                           : 'bg-gray-100 text-gray-800'
                       }`}>
-                        {listing.status}
+                        <Tr>{listingStatusLabel(listing.status)}</Tr>
                       </span>
                     </div>
                     {listing.status === 'pending' && (
                       <p className="text-sm text-gray-600 mt-4">
-                        Your listing is pending approval. The operations team will review and activate it soon.
+                        <Tr>Your listing is pending approval. The operations team will review and activate it soon.</Tr>
                       </p>
                     )}
                     {listing.status === 'rejected' && listing.rejectionReason && (
                       <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
-                        <p className="text-sm font-medium text-red-800 mb-2">Rejection Reason:</p>
+                        <p className="text-sm font-medium text-red-800 mb-2"><Tr>Rejection Reason:</Tr></p>
                         <p className="text-sm text-red-700">{listing.rejectionReason}</p>
                         {listing.rejectedAt && (
                           <p className="text-xs text-red-600 mt-2">
-                            Rejected on {new Date(listing.rejectedAt).toLocaleDateString()}
+                            <Tr>Rejected on</Tr> <LocalDate value={listing.rejectedAt} />
                           </p>
                         )}
                       </div>
@@ -478,11 +476,11 @@ export default async function ListingEditPage({
               {listing.status === 'rejected' && (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Request Re-Review</CardTitle>
+                    <CardTitle><Tr>Request Re-Review</Tr></CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-gray-600 mb-4">
-                      Once you've updated your listing according to the feedback above, click the button below to request a re-review.
+                      <Tr>Once you've updated your listing according to the feedback above, click the button below to request a re-review.</Tr>
                     </p>
                     <RequestReReviewButton listingId={listing.id} />
                   </CardContent>
@@ -494,7 +492,7 @@ export default async function ListingEditPage({
           {/* Archive and Delete Actions */}
           <Card>
             <CardHeader>
-              <CardTitle>Danger Zone</CardTitle>
+              <CardTitle><Tr>Danger Zone</Tr></CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <ArchiveListingButton listingId={listing.id} currentStatus={listing.status} />

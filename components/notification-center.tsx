@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import useSWR from 'swr';
 import { User } from '@/lib/db/schema';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+
 type Notification = {
   id: number;
   type: string;
@@ -25,6 +27,7 @@ type Notification = {
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export function NotificationCenter() {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   const { data: user } = useSWR<User>('/api/user', fetcher);
   const { data, mutate: revalidate } = useSWR<{
@@ -60,7 +63,7 @@ export function NotificationCenter() {
           variant="ghost"
           size="icon"
           className="relative rounded-full"
-          aria-label="Notifications"
+          aria-label={tr('Notifications')}
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
@@ -72,20 +75,20 @@ export function NotificationCenter() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80 max-h-[400px] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between px-3 py-2 border-b">
-          <span className="font-semibold text-sm">Notifications</span>
+          <span className="font-semibold text-sm"><Tr>Notifications</Tr></span>
           {unreadCount > 0 && (
             <button
               onClick={markAllRead}
               className="text-xs text-teal-600 hover:text-teal-800 font-medium"
             >
-              Mark all read
+              <Tr>Mark all read</Tr>
             </button>
           )}
         </div>
         <div className="overflow-y-auto max-h-[320px]">
           {notifications.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-gray-500">
-              No notifications yet
+              <Tr>No notifications yet</Tr>
             </div>
           ) : (
             notifications.map((n) => (
@@ -112,6 +115,7 @@ function NotificationItem({
   onRead: () => void;
   onClose: () => void;
 }) {
+  const tr = useTr();
   const isUnread = !notification.readAt;
   const content = (
     <div
@@ -136,7 +140,7 @@ function NotificationItem({
             onRead();
           }}
           className="shrink-0 p-1 rounded hover:bg-teal-100 text-teal-600"
-          aria-label="Mark as read"
+          aria-label={tr('Mark as read')}
         >
           <Check className="h-4 w-4" />
         </button>

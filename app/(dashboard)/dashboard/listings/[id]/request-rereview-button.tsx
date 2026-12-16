@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 interface RequestReReviewButtonProps {
   listingId: number;
 }
@@ -27,12 +30,12 @@ export function RequestReReviewButton({ listingId }: RequestReReviewButtonProps)
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to update status');
+        throw new Error(errorData.error || msg('Failed to update status'));
       }
 
       router.refresh();
     } catch (err: any) {
-      setError(err.message || 'Something went wrong');
+      setError(err.message || msg('Something went wrong'));
     } finally {
       setIsLoading(false);
     }
@@ -42,7 +45,7 @@ export function RequestReReviewButton({ listingId }: RequestReReviewButtonProps)
     <div>
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-          <p className="text-red-600 text-sm">{error}</p>
+          <p className="text-red-600 text-sm"><Tr>{error}</Tr></p>
         </div>
       )}
       <Button
@@ -53,10 +56,10 @@ export function RequestReReviewButton({ listingId }: RequestReReviewButtonProps)
         {isLoading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Requesting...
+            <Tr>Requesting...</Tr>
           </>
         ) : (
-          'Request Re-Review'
+          <Tr>Request Re-Review</Tr>
         )}
       </Button>
     </div>

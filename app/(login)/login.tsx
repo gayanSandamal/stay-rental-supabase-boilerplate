@@ -12,6 +12,8 @@ import { ActionState } from '@/lib/auth/middleware';
 import { SignedUpBanner } from '@/components/signed-up-banner';
 import { WhatsAppSignInLink } from '@/components/whatsapp-signin-link';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+
 interface LoginProps {
   mode?: 'signin' | 'signup';
   redirect?: string;
@@ -21,6 +23,7 @@ interface LoginProps {
 }
 
 function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = '', signedUp = false }: LoginProps) {
+  const tr = useTr();
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     mode === 'signin' ? signIn : signUp,
     { error: '' }
@@ -38,7 +41,7 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
           <CircleIcon className="h-12 w-12 text-teal-700" />
         </div>
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          {mode === 'signin' ? 'Sign in to your account' : 'Create your account'}
+          <Tr>{mode === 'signin' ? 'Sign in to your account' : 'Create your account'}</Tr>
         </h2>
       </div>
 
@@ -50,7 +53,7 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
 
           <div>
             <Label htmlFor="email" className="block text-sm font-medium text-gray-700">
-              Email
+              <Tr>Email</Tr>
             </Label>
             <div className="mt-1">
               <Input
@@ -62,14 +65,14 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
                 required
                 maxLength={255}
                 className="appearance-none rounded-full relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-teal-600 focus:border-teal-600 focus:z-10 sm:text-sm"
-                placeholder="Enter your email"
+                placeholder={tr('Enter your email')}
               />
             </div>
           </div>
 
           <div>
             <Label htmlFor="password" className="block text-sm font-medium text-gray-700">
-              Password
+              <Tr>Password</Tr>
             </Label>
             <div className="mt-1">
               <Input
@@ -82,7 +85,7 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
                 minLength={8}
                 maxLength={100}
                 className="appearance-none rounded-full relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-teal-600 focus:border-teal-600 focus:z-10 sm:text-sm"
-                placeholder="Enter your password"
+                placeholder={tr('Enter your password')}
               />
             </div>
             {mode === 'signin' && (
@@ -91,7 +94,7 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
                   href="/forgot-password"
                   className="text-xs text-teal-700 hover:text-teal-800 hover:underline"
                 >
-                  Forgot your password?
+                  <Tr>Forgot your password?</Tr>
                 </Link>
               </div>
             )}
@@ -100,7 +103,7 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
           {mode === 'signup' && (
             <div>
               <Label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                Confirm password
+                <Tr>Confirm password</Tr>
               </Label>
               <div className="mt-1">
                 <Input
@@ -112,27 +115,28 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
                   minLength={8}
                   maxLength={100}
                   className="appearance-none rounded-full relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-teal-600 focus:border-teal-600 focus:z-10 sm:text-sm"
-                  placeholder="Re-enter your password"
+                  placeholder={tr('Re-enter your password')}
                 />
               </div>
             </div>
           )}
 
           {state?.error && (
-            <div className="text-red-500 text-sm">{state.error}</div>
+            <div className="text-red-500 text-sm"><Tr>{state.error}</Tr></div>
           )}
 
           {mode === 'signup' && (
             <p className="text-xs text-gray-500 leading-relaxed">
-              By creating an account you agree to our{' '}
+              <Tr>
+                {'By creating an account you agree to our Terms of Service and confirm you have read our Privacy Policy. You must be 18 or over.'}
+              </Tr>{' '}
               <Link href="/terms-of-service" target="_blank" className="text-teal-700 underline">
-                Terms of Service
-              </Link>{' '}
-              and confirm you have read our{' '}
-              <Link href="/privacy-policy" target="_blank" className="text-teal-700 underline">
-                Privacy Policy
+                <Tr>Terms of Service</Tr>
               </Link>
-              . You must be 18 or over.
+              {' · '}
+              <Link href="/privacy-policy" target="_blank" className="text-teal-700 underline">
+                <Tr>Privacy Policy</Tr>
+              </Link>
             </p>
           )}
 
@@ -145,12 +149,10 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
               {pending ? (
                 <>
                   <Loader2 className="animate-spin mr-2 h-4 w-4" />
-                  Loading...
+                  <Tr>Loading...</Tr>
                 </>
-              ) : mode === 'signin' ? (
-                'Sign in'
               ) : (
-                'Sign up'
+                <Tr>{mode === 'signin' ? 'Sign in' : 'Sign up'}</Tr>
               )}
             </Button>
           </div>
@@ -166,7 +168,7 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-2 bg-gray-50 text-gray-500">
-                {mode === 'signin' ? 'New to our platform?' : 'Already have an account?'}
+                <Tr>{mode === 'signin' ? 'New to Easy Rent?' : 'Already have an account?'}</Tr>
               </span>
             </div>
           </div>
@@ -181,7 +183,7 @@ function LoginForm({ mode = 'signin', redirect = '', priceId = '', inviteId = ''
               }${priceId ? `&priceId=${priceId}` : ''}`}
               className="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-full shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600"
             >
-              {mode === 'signin' ? 'Create an account' : 'Sign in to existing account'}
+              <Tr>{mode === 'signin' ? 'Create an account' : 'Sign in to existing account'}</Tr>
             </Link>
           </div>
         </div>

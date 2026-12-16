@@ -8,6 +8,8 @@ import { db } from '@/lib/db/drizzle';
 import { businessAccountMembers } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 
+import { Tr } from '@/lib/i18n/client';
+
 export default async function EditListingPage({
   params,
 }: {
@@ -76,7 +78,7 @@ export default async function EditListingPage({
         <Button asChild variant="outline" className="mb-4">
           <Link href="/dashboard/listings">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Listings
+            <Tr>Back to Listings</Tr>
           </Link>
         </Button>
       </div>

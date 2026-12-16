@@ -6,6 +6,8 @@ import { landlords, businessAccountMembers } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 
+import { Tr } from '@/lib/i18n/client';
+
 // Flag-gated page — the quick/full toggle must reflect back-office toggles
 // without a rebuild.
 export const dynamic = 'force-dynamic';
@@ -63,9 +65,9 @@ export default async function NewListingPage(props: NewListingPageProps) {
       {businessMember && (
         <div className="mb-4 bg-teal-50 border border-teal-200 rounded-lg p-4">
           <p className="text-sm text-teal-900">
-            <strong>Business Account:</strong> {businessMember.businessAccount.name}
+            <strong><Tr>Business Account:</Tr></strong> {businessMember.businessAccount.name}
             <br />
-            This listing will be tracked under your business account.
+            <Tr>This listing will be tracked under your business account.</Tr>
           </p>
         </div>
       )}

@@ -6,6 +6,8 @@ import { X, Upload, Loader2, Image as ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useFeatureValue } from '@/lib/hooks/use-feature-flags';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+
 interface ImageUploaderProps {
   value?: string[];
   onChange?: (urls: string[]) => void;
@@ -33,6 +35,7 @@ export function ImageUploader({
   const flagCap = useFeatureValue('maxPhotosPerListing');
   const maxImages = maxImagesProp ?? flagCap;
   const [images, setImages] = useState<string[]>(value);
+  const tr = useTr();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -89,13 +92,13 @@ export function ImageUploader({
       throw new Error(
         data.error ||
           (res.status === 413
-            ? `${file.name} is too large to upload`
-            : `${file.name} could not be uploaded. Please try again.`)
+            ? tr('{file} is too large to upload', { file: file.name })
+            : tr('{file} could not be uploaded. Please try again.', { file: file.name }))
       );
     }
     const data = await res.json();
     const url = data.files?.[0]?.url;
-    if (typeof url !== 'string') throw new Error(`${file.name} could not be uploaded`);
+    if (typeof url !== 'string') throw new Error(tr('{file} could not be uploaded', { file: file.name }));
     return url;
   };
 
@@ -105,7 +108,7 @@ export function ImageUploader({
       if (files.length === 0) return;
 
       if (images.length + files.length > maxImages) {
-        setError(`You can only upload a maximum of ${maxImages} images`);
+        setError(tr('You can only upload a maximum of {n} images', { n: maxImages }));
         return;
       }
 
@@ -115,7 +118,7 @@ export function ImageUploader({
       try {
         for (const file of files) {
           if (!file.type.startsWith('image/')) {
-            throw new Error(`${file.name} is not an image file`);
+            throw new Error(tr('{file} is not an image file', { file: file.name }));
           }
         }
 
@@ -125,7 +128,7 @@ export function ImageUploader({
         for (const original of files) {
           const file = await compressImage(original);
           if (file.size > maxSizeInMB * 1024 * 1024) {
-            throw new Error(`${original.name} is larger than ${maxSizeInMB}MB`);
+            throw new Error(tr('{file} is larger than {mb}MB', { file: original.name, mb: maxSizeInMB }));
           }
           const url = await uploadOne(file);
           setImages((prev) => {
@@ -135,12 +138,12 @@ export function ImageUploader({
           });
         }
       } catch (err: any) {
-        setError(err.message || 'Failed to upload images');
+        setError(err.message || tr('Failed to upload images'));
       } finally {
         setUploading(false);
       }
     },
-    [images.length, maxImages, maxSizeInMB, onChange]
+    [images.length, maxImages, maxSizeInMB, onChange, tr]
   );
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -220,18 +223,19 @@ export function ImageUploader({
             {uploading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Compressing and uploading...
+                <Tr>Compressing and uploading...</Tr>
               </>
             ) : (
               <>
                 <Upload className="mr-2 h-4 w-4" />
-                Upload Images ({images.length}/{maxImages})
+                <Tr vars={{ n: images.length, max: maxImages }}>{'Upload Images ({n}/{max})'}</Tr>
               </>
             )}
           </Button>
           <p className="text-xs text-gray-500 mt-1">
-            Max {maxImages} images, up to {maxSizeInMB}MB each. Images will be automatically optimized.
-            {' '}Or copy an image and press <kbd className="rounded border border-gray-300 bg-gray-50 px-1 py-0.5 font-sans text-[10px]">Ctrl+V</kbd> / <kbd className="rounded border border-gray-300 bg-gray-50 px-1 py-0.5 font-sans text-[10px]">⌘V</kbd> to paste it here.
+            <Tr vars={{ max: maxImages, mb: maxSizeInMB }}>
+              {'Max {max} images, up to {mb}MB each. Images will be automatically optimized. Or copy an image and press Ctrl+V / ⌘V to paste it here.'}
+            </Tr>
           </p>
         </div>
       )}
@@ -239,7 +243,7 @@ export function ImageUploader({
       {/* Error Message */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-          <p className="text-red-600 text-sm">{error}</p>
+          <p className="text-red-600 text-sm"><Tr>{error}</Tr></p>
         </div>
       )}
 
@@ -253,7 +257,7 @@ export function ImageUploader({
             >
               <Image
                 src={imageUrl}
-                alt={`Property image ${index + 1}`}
+                alt={tr('Property image {n}', { n: index + 1 })}
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 50vw, 33vw"
@@ -278,9 +282,9 @@ export function ImageUploader({
       {images.length === 0 && !uploading && (
         <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
           <ImageIcon className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-          <p className="text-sm text-gray-600 mb-1">No images uploaded yet</p>
+          <p className="text-sm text-gray-600 mb-1"><Tr>No images uploaded yet</Tr></p>
           <p className="text-xs text-gray-500">
-            Click the button above to upload property photos
+            <Tr>Click the button above to upload property photos</Tr>
           </p>
         </div>
       )}

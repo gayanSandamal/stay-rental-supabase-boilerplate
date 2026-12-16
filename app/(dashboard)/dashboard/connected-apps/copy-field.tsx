@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { Tr, useTr } from '@/lib/i18n/client';
 
 export function CopyField({ value }: { value: string }) {
+  const tr = useTr();
   const [copied, setCopied] = useState(false);
   return (
     <div className="mt-2 flex max-w-xl items-center gap-2">
@@ -22,10 +24,10 @@ export function CopyField({ value }: { value: string }) {
           }
         }}
         className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
-        aria-label="Copy connector URL"
+        aria-label={tr('Copy connector URL')}
       >
         {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-        {copied ? 'Copied' : 'Copy'}
+        <Tr>{copied ? 'Copied' : 'Copy'}</Tr>
       </button>
     </div>
   );

@@ -737,23 +737,54 @@ write-up: `docs/mcp-connector.md`.
 - `/mcp` and `/.well-known/` are excluded from the middleware matcher; `mcp` and
   `oauth` are reserved slugs.
 
-## Website language: English / Sinhala (2026-12-15)
+## Website language: English / Sinhala (2026-12-15, rewritten 2026-12-16)
 
-The public site can be read in Sinhala. Flag `enableSinhalaLanguage` (ON, it is
-the kill switch). **No migration.** Code: `lib/i18n/**`, `components/i18n/**`.
+The public site and the landlord dashboard can be read in Sinhala. Flag
+`enableSinhalaLanguage` (ON, it is the kill switch). **No migration.** Code:
+`lib/i18n/**`, `components/i18n/**`. Native-review sheet:
+`docs/i18n-sinhala-review.md`.
 
 - **The server never reads the language — on purpose.** The choice is the
   `er_lang` cookie, read only in the browser. Every page keeps prerendering the
-  same English PPR shell; translated text lives in tiny client leaves (`<T k=…/>`,
-  `<RichT>`, `<Localized>` from `lib/i18n/client.tsx`) that swap after
-  hydration via `useSyncExternalStore`. Reading the cookie in a server
-  component would make that page dynamic and empty its shell (see Performance
-  below). `tests/unit/i18n.test.ts` fails if `LOCALE_COOKIE` shows up in the
-  root layout, homepage or footer.
+  same English PPR shell; translated text lives in tiny client leaves from
+  `lib/i18n/client.tsx` that swap after hydration via `useSyncExternalStore`.
+  Reading the cookie in a server component would make that page dynamic and
+  empty its shell (see Performance below). `tests/unit/i18n.test.ts` fails if
+  `LOCALE_COOKIE` shows up in the root layout, homepage or footer.
+- **The English text IS the key (gettext style).** Wrap copy where it is
+  written: `<Tr>Browse Listings</Tr>`; with numbers or names,
+  `<Tr vars={{ n }}>{'{n} active listings'}</Tr>`; with a styled span,
+  `<Tr classes={{ g: 'gradient-text' }}>{'How to Use <g>Easy Rent</g>'}</Tr>`.
+  Attributes, `confirm()`/`alert()` and errors built in the browser use
+  `const tr = useTr(); tr('…', vars)`. Strings defined in data arrays, configs,
+  `lib/**` or server actions are marked with `msg('…')` from
+  `@/lib/i18n/msg` (an identity function the scanner reads, with no dictionary
+  import, so it costs no bundle) and rendered through `<Tr>{value}</Tr>`. Dates
+  use `<LocalDate value={…} />` (Sinhala month names are built in, because
+  browsers' si-LK data can print the traditional month names), and
+  `<OnlyIn locale="si">` renders something in one language only. Inside an
+  SVG `<text>`, use `<Tr svg>`.
+- **Never translate a fragment.** A sentence with a bold word, a link or a
+  number is ONE message with markup and `{placeholders}` inside it — Sinhala
+  puts the verb last, so English pieces glued together come out in the wrong
+  order. A link next to the sentence is fine; a link in the middle of it is not.
+- **Do not wrap what has no translation** (WhatsApp, LKR amounts, brand and
+  place names, YES/NO/STOP/REMOVE/LINK reply keywords): every Sinhala value must
+  contain Sinhala script (tested).
+- **Adding copy:** wrap it as above, run `pnpm i18n:missing` (lists every string
+  without Sinhala, by file), add the Sinhala to the matching
+  `lib/i18n/si/<area>.ts` following the house glossary in
+  `lib/i18n/si/index.ts`, then `pnpm i18n:review-sheet` to refresh the review
+  doc. The coverage test fails while anything is missing, and a key may live in
+  only one area file. Keep `<tag>` spans and `{placeholders}` identical (tested).
+  Search placeholders stay in Latin script, because listing search matches
+  English place names. `lib/free-copy.ts` must be translated (tested). The
+  "free of charge, never affordable" rule applies in Sinhala too (නොමිලේ, never
+  ලාභ), and the guard also rejects "budget" in English keys.
 - **Cookie, not a `/si/` URL prefix.** Prefixes would move every route under
   `app/[locale]`, and re-teach the 404 middleware and the root `[slug]`
-  catch-all. So Google indexes English only; Sinhala SEO with `hreflang` is a
-  separate, URL-based project.
+  catch-all. So Google indexes English only (page titles and meta descriptions
+  stay English); Sinhala SEO with `hreflang` is a separate, URL-based project.
 - **The first-visit picker is a bottom sheet, never a blocking modal.** A
   full-screen language wall is the "intrusive interstitial" Google demotes on
   mobile. It asks in both scripts, pre-selects from `navigator.languages` but
@@ -761,19 +792,15 @@ the kill switch). **No migration.** Code: `lib/i18n/**`, `components/i18n/**`.
   English, so it is asked once. It never renders under automation
   (`navigator.webdriver`, headless/bot UAs), so e2e runs and Lighthouse see
   the page they always saw.
-- **Adding copy:** add the key to `lib/i18n/messages/en.ts`; the `Catalogue` type
-  forces `si.ts` to define it too. Keep `<tag>` spans and `{placeholders}`
-  identical (tested). Search placeholders stay in Latin script, because listing
-  search matches English place names. `free.*` must equal `lib/free-copy.ts`
-  (tested). The "free of charge, never affordable" rule applies in Sinhala too
-  (නොමිලේ, never ලාභ).
 - **Not `users.preferred_language`.** That column steers WhatsApp replies
   (`enableLocalizedReplies`, an unreviewed draft). A website toggle must not
   change what a landlord's WhatsApp replies arrive in.
-- **Coverage so far:** header, mobile menu, user menu, homepage hero, footer.
-  Everything else is still English and falls back cleanly. Back Office stays
-  English (staff tool). The Sinhala copy is a draft that needs a native
-  speaker's review.
+- **Scope.** Translated: every public page, sign-in and password flows, the
+  landlord dashboard, shared dialogs and banners. English on purpose: Back
+  Office and ops-only screens (staff tools), legal page bodies (the English is
+  binding; a Sinhala note says so), page metadata, API error messages,
+  server-rendered `title=` tooltips, and `/oauth/authorize`. The Sinhala is a
+  draft that still needs a native speaker's review.
 
 ## Performance: where the time actually goes (2026-09-02)
 

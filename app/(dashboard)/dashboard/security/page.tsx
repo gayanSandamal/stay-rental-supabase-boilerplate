@@ -10,6 +10,8 @@ import { useActionState } from 'react';
 import { updatePassword, deleteAccount } from '@/app/(login)/actions';
 import { useRouter } from 'next/navigation';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+
 type PasswordState = {
   currentPassword?: string;
   newPassword?: string;
@@ -25,6 +27,7 @@ type DeleteState = {
 };
 
 export default function SecurityPage() {
+  const tr = useTr();
   const router = useRouter();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [passwordState, passwordAction, isPasswordPending] = useActionState<
@@ -40,18 +43,18 @@ export default function SecurityPage() {
   return (
     <section className="flex-1 p-4 lg:p-8">
       <h1 className="text-lg lg:text-2xl font-medium text-gray-900 mb-6">
-        Security Settings
+        <Tr>Security Settings</Tr>
       </h1>
       
       <Card className="mb-8">
         <CardHeader>
-          <CardTitle>Password</CardTitle>
+          <CardTitle><Tr>Password</Tr></CardTitle>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" action={passwordAction}>
             <div>
               <Label htmlFor="current-password" className="mb-2">
-                Current Password
+                <Tr>Current Password</Tr>
               </Label>
               <Input
                 id="current-password"
@@ -66,7 +69,7 @@ export default function SecurityPage() {
             </div>
             <div>
               <Label htmlFor="new-password" className="mb-2">
-                New Password
+                <Tr>New Password</Tr>
               </Label>
               <Input
                 id="new-password"
@@ -81,7 +84,7 @@ export default function SecurityPage() {
             </div>
             <div>
               <Label htmlFor="confirm-password" className="mb-2">
-                Confirm New Password
+                <Tr>Confirm New Password</Tr>
               </Label>
               <Input
                 id="confirm-password"
@@ -94,10 +97,10 @@ export default function SecurityPage() {
               />
             </div>
             {passwordState.error && (
-              <p className="text-red-500 text-sm">{passwordState.error}</p>
+              <p className="text-red-500 text-sm"><Tr>{passwordState.error}</Tr></p>
             )}
             {passwordState.success && (
-              <p className="text-green-500 text-sm">{passwordState.success}</p>
+              <p className="text-green-500 text-sm"><Tr>{passwordState.success ?? ''}</Tr></p>
             )}
             <Button
               type="submit"
@@ -107,12 +110,12 @@ export default function SecurityPage() {
               {isPasswordPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Updating...
+                  <Tr>Updating...</Tr>
                 </>
               ) : (
                 <>
                   <Lock className="mr-2 h-4 w-4" />
-                  Update Password
+                  <Tr>Update Password</Tr>
                 </>
               )}
             </Button>
@@ -122,7 +125,7 @@ export default function SecurityPage() {
 
       <Card className="border-red-200">
         <CardHeader>
-          <CardTitle className="text-red-600">Delete Account</CardTitle>
+          <CardTitle className="text-red-600"><Tr>Delete Account</Tr></CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -131,19 +134,19 @@ export default function SecurityPage() {
                 <AlertTriangle className="h-5 w-5 text-red-600 mr-2 mt-0.5 flex-shrink-0" />
                 <div className="flex-1">
                   <p className="text-sm font-medium text-red-800 mb-1">
-                    Warning: This action cannot be undone
+                    <Tr>Warning: This action cannot be undone</Tr>
                   </p>
                   <p className="text-sm text-red-700">
-                    Deleting your account will permanently remove all your data including:
+                    <Tr>Deleting your account will permanently remove all your data including:</Tr>
                   </p>
                   <ul className="text-sm text-red-700 mt-2 ml-4 list-disc">
-                    <li>Your profile information</li>
-                    <li>All your listings (if you're a landlord)</li>
-                    <li>All your saved searches</li>
-                    <li>Your viewing requests</li>
+                    <li><Tr>Your profile information</Tr></li>
+                    <li><Tr>All your listings (if you're a landlord)</Tr></li>
+                    <li><Tr>All your saved searches</Tr></li>
+                    <li><Tr>Your viewing requests</Tr></li>
                   </ul>
                   <p className="text-sm text-red-700 mt-2">
-                    You will be signed out immediately and will not be able to recover your account.
+                    <Tr>You will be signed out immediately and will not be able to recover your account.</Tr>
                   </p>
                 </div>
               </div>
@@ -157,19 +160,19 @@ export default function SecurityPage() {
                 onClick={() => setShowDeleteConfirm(true)}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete My Account
+                <Tr>Delete My Account</Tr>
               </Button>
             ) : (
           <form action={deleteAction} className="space-y-4">
             <div>
               <Label htmlFor="delete-password" className="mb-2">
-                Confirm Password
+                <Tr>Confirm Password</Tr>
               </Label>
               <Input
                 id="delete-password"
                 name="password"
                 type="password"
-                    placeholder="Enter your password to confirm"
+                    placeholder={tr('Enter your password to confirm')}
                 required
                 minLength={8}
                 maxLength={100}
@@ -177,12 +180,12 @@ export default function SecurityPage() {
                 defaultValue={deleteState.password}
               />
                   <p className="text-xs text-gray-500 mt-1">
-                    Enter your current password to confirm account deletion
+                    <Tr>Enter your current password to confirm account deletion</Tr>
                   </p>
             </div>
             {deleteState.error && (
                   <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                    <p className="text-red-600 text-sm">{deleteState.error}</p>
+                    <p className="text-red-600 text-sm"><Tr>{deleteState.error}</Tr></p>
                   </div>
                 )}
                 <div className="flex gap-3">
@@ -192,7 +195,7 @@ export default function SecurityPage() {
                     onClick={() => setShowDeleteConfirm(false)}
                     disabled={isDeletePending}
                   >
-                    Cancel
+                    <Tr>Cancel</Tr>
                   </Button>
             <Button
               type="submit"
@@ -203,12 +206,12 @@ export default function SecurityPage() {
               {isDeletePending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Deleting...
+                  <Tr>Deleting...</Tr>
                 </>
               ) : (
                 <>
                   <Trash2 className="mr-2 h-4 w-4" />
-                        Permanently Delete Account
+                        <Tr>Permanently Delete Account</Tr>
                 </>
               )}
             </Button>

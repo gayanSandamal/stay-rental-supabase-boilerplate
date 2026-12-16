@@ -10,6 +10,9 @@ import { AlertDialog } from '@/components/alert-dialog';
 import { useFeatureFlag } from '@/lib/hooks/use-feature-flags';
 import { getWhatsAppSupportNumber } from '@/lib/site-config';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 type ContactNumber = {
@@ -34,6 +37,7 @@ export function ContactNumberSelector({
   businessAccountId,
   listingId,
 }: ContactNumberSelectorProps) {
+  const tr = useTr();
   const [showAddForm, setShowAddForm] = useState(false);
   const [newPhoneNumber, setNewPhoneNumber] = useState('');
   const [newIsWhatsApp, setNewIsWhatsApp] = useState(false);
@@ -105,7 +109,7 @@ export function ContactNumberSelector({
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to add contact number');
+        throw new Error(error.error || tr('Failed to add contact number'));
       }
 
       const result = await response.json();
@@ -118,10 +122,11 @@ export function ContactNumberSelector({
       // there was no mechanism behind that on either side.
       setSuccessMessage(
         verificationEnabled
-          ? `${result.contactNumber.phoneNumber} was added.\n\n` +
-              'Tap "Verify on WhatsApp" next to it to get the Verified badge — it opens ' +
-              'WhatsApp with a code already typed, and you just press send from that phone.'
-          : `${result.contactNumber.phoneNumber} was added.`
+          ? tr(
+              '{phone} was added. Tap "Verify on WhatsApp" next to it to get the Verified badge — it opens WhatsApp with a code already typed, and you just press send from that phone.',
+              { phone: result.contactNumber.phoneNumber }
+            )
+          : tr('{phone} was added.', { phone: result.contactNumber.phoneNumber })
       );
       setShowSuccessDialog(true);
 
@@ -134,7 +139,7 @@ export function ContactNumberSelector({
       // Refresh contact numbers list
       mutate();
     } catch (error: any) {
-      setErrorMessage(error.message || 'Failed to add contact number');
+      setErrorMessage(error.message || tr('Failed to add contact number'));
       setShowErrorDialog(true);
     } finally {
       setIsSubmitting(false);
@@ -157,7 +162,7 @@ export function ContactNumberSelector({
         method: 'POST',
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Could not start verification');
+      if (!response.ok) throw new Error(result.error || tr('Could not start verification'));
 
       if (result.alreadyVerified) {
         handoff?.close();
@@ -173,15 +178,15 @@ export function ContactNumberSelector({
       }
 
       setSuccessMessage(
-        `WhatsApp should now be open with a code ready to send.\n\n` +
-          `Press send from ${contactNumber.phoneNumber} — that is what proves the number is yours. ` +
-          `You'll get a confirmation back in the chat.\n\n` +
-          `If WhatsApp didn't open, message ${result.code} to our support number from that phone.`
+        tr(
+          "WhatsApp should now be open with a code ready to send. Press send from {phone} — that is what proves the number is yours. You'll get a confirmation back in the chat. If WhatsApp didn't open, message {code} to our support number from that phone.",
+          { phone: contactNumber.phoneNumber, code: result.code }
+        )
       );
       setShowSuccessDialog(true);
     } catch (error: any) {
       handoff?.close();
-      setErrorMessage(error.message || 'Could not start verification');
+      setErrorMessage(error.message || tr('Could not start verification'));
       setShowErrorDialog(true);
     } finally {
       setVerifyingId(null);
@@ -197,7 +202,7 @@ export function ContactNumberSelector({
       });
 
       if (!response.ok) {
-        throw new Error('Failed to update contact number');
+        throw new Error(tr('Failed to update contact number'));
       }
 
       mutate();
@@ -210,7 +215,7 @@ export function ContactNumberSelector({
     <div className="space-y-4">
       {contactNumbers.length === 0 && !showAddForm && (
         <div className="text-sm text-gray-500 p-4 border border-gray-200 rounded-lg">
-          No contact numbers available. Add one below.
+          <Tr>No contact numbers available. Add one below.</Tr>
         </div>
       )}
 
@@ -244,7 +249,7 @@ export function ContactNumberSelector({
                     {contactNumber.verified && (
                       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded">
                         <BadgeCheck className="h-3 w-3" />
-                        Verified
+                        <Tr>Verified</Tr>
                       </span>
                     )}
                   </div>
@@ -273,9 +278,11 @@ export function ContactNumberSelector({
                         className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 disabled:opacity-50"
                       >
                         <ShieldCheck className="h-3.5 w-3.5" />
-                        {verifyingId === contactNumber.id
-                          ? 'Opening WhatsApp…'
-                          : 'Verify on WhatsApp'}
+                        <Tr>
+                          {verifyingId === contactNumber.id
+                            ? 'Opening WhatsApp…'
+                            : 'Verify on WhatsApp'}
+                        </Tr>
                       </button>
                     )}
                   </div>
@@ -294,12 +301,12 @@ export function ContactNumberSelector({
           className="w-full"
         >
           <Plus className="h-4 w-4 mr-2" />
-          Add New Contact Number
+          <Tr>Add New Contact Number</Tr>
         </Button>
       ) : (
         <div className="p-4 border border-gray-200 rounded-lg space-y-3">
           <div>
-            <Label htmlFor="new-phone" className="block mb-2">Phone Number</Label>
+            <Label htmlFor="new-phone" className="block mb-2"><Tr>Phone Number</Tr></Label>
             <Input
               id="new-phone"
               type="tel"
@@ -309,11 +316,11 @@ export function ContactNumberSelector({
             />
           </div>
           <div>
-            <Label htmlFor="new-label" className="block mb-2">Label (Optional)</Label>
+            <Label htmlFor="new-label" className="block mb-2"><Tr>Label (Optional)</Tr></Label>
             <Input
               id="new-label"
               type="text"
-              placeholder="e.g., Primary, Office, Mobile"
+              placeholder={tr('e.g., Primary, Office, Mobile')}
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
             />
@@ -328,7 +335,7 @@ export function ContactNumberSelector({
             />
             <Label htmlFor="new-whatsapp" className="flex items-center gap-1">
               <MessageCircle className="h-4 w-4" />
-              Available on WhatsApp
+              <Tr>Available on WhatsApp</Tr>
             </Label>
           </div>
           <div className="flex gap-2">
@@ -338,7 +345,7 @@ export function ContactNumberSelector({
               disabled={!newPhoneNumber.trim() || isSubmitting}
               className="flex-1"
             >
-              {isSubmitting ? 'Adding...' : 'Add'}
+              <Tr>{isSubmitting ? 'Adding...' : 'Add'}</Tr>
             </Button>
             <Button
               type="button"
@@ -358,14 +365,14 @@ export function ContactNumberSelector({
 
       {value.length === 0 && (
         <p className="text-sm text-red-500">
-          Please select at least one contact number
+          <Tr>Please select at least one contact number</Tr>
         </p>
       )}
 
       <AlertDialog
         open={showSuccessDialog}
         onOpenChange={setShowSuccessDialog}
-        title="Contact Number Added"
+        title={msg('Contact Number Added')}
         message={successMessage}
         variant="success"
       />
@@ -373,7 +380,7 @@ export function ContactNumberSelector({
       <AlertDialog
         open={showErrorDialog}
         onOpenChange={setShowErrorDialog}
-        title="Error"
+        title={msg('Error')}
         message={errorMessage}
         variant="error"
       />

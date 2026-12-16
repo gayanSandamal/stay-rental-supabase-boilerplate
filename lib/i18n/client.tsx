@@ -132,13 +132,19 @@ export function Tr({
   children,
   vars,
   classes,
+  svg,
 }: {
   children: string;
   vars?: Vars;
   classes?: Record<string, string>;
+  /** Inside an SVG <text>: wrap in <tspan>, since an HTML <span> does not render there. */
+  svg?: boolean;
 }) {
   const locale = useLocale();
   const text = translate(locale, children, vars);
+  if (svg) {
+    return locale === DEFAULT_LOCALE ? <>{text}</> : <tspan lang={LOCALE_META[locale].htmlLang}>{text}</tspan>;
+  }
   const body = classes
     ? parseRich(text).map((seg, i) =>
         seg.tag ? (
@@ -201,4 +207,9 @@ export function LocalDate({
   ) : (
     <span suppressHydrationWarning>{text}</span>
   );
+}
+
+/** Renders its children only while the page is read in `locale`. */
+export function OnlyIn({ locale, children }: { locale: Locale; children: React.ReactNode }) {
+  return useLocale() === locale ? <>{children}</> : null;
 }

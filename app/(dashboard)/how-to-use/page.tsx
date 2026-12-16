@@ -49,6 +49,9 @@ import {
 } from './step-illustrations';
 import type { ComponentType, ReactNode } from 'react';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
 export const metadata: Metadata = {
@@ -91,41 +94,41 @@ type Step = {
 
 const RENTER_STEPS: Step[] = [
   {
-    title: 'Search with the filters that matter here',
+    title: msg('Search with the filters that matter here'),
     description:
-      'Start from the homepage or Browse Listings. Narrow by city or district, property type, bedrooms and monthly rent — then by the things that actually decide a Sri Lankan rental: power backup, water source and fiber internet.',
+      msg('Start from the homepage or Browse Listings. Narrow by city or district, property type, bedrooms and monthly rent — then by the things that actually decide a Sri Lankan rental: power backup, water source and fiber internet.'),
     icon: Search,
     optional: false,
     illustration: SearchHousesIllustration,
   },
   {
-    title: 'Read the whole listing before you call',
+    title: msg('Read the whole listing before you call'),
     description:
-      'Open any card for the full set: photos, monthly rent in LKR, the deposit in months, the notice period, and the power, water and fiber details. Every listing is checked before it appears here.',
+      msg('Open any card for the full set: photos, monthly rent in LKR, the deposit in months, the notice period, and the power, water and fiber details. Every listing is checked before it appears here.'),
     icon: Eye,
     optional: false,
     illustration: ViewDetailsIllustration,
   },
   {
-    title: 'Call or WhatsApp the owner yourself',
+    title: msg('Call or WhatsApp the owner yourself'),
     description:
-      'The numbers on a listing belong to the owner or their agent and are verified over WhatsApp before they are shown. Tap Call or WhatsApp and arrange the viewing directly — no account and nothing to pay.',
+      msg('The numbers on a listing belong to the owner or their agent and are verified over WhatsApp before they are shown. Tap Call or WhatsApp and arrange the viewing directly — no account and nothing to pay.'),
     icon: Phone,
     optional: false,
     illustration: ContactLandlordIllustration,
   },
   {
-    title: 'Save the search and let us watch it',
+    title: msg('Save the search and let us watch it'),
     description:
-      'A free account saves up to 3 searches. We email you when a new listing matches one of them, so you are not refreshing the page every evening.',
+      msg('A free account saves up to 3 searches. We email you when a new listing matches one of them, so you are not refreshing the page every evening.'),
     icon: Bell,
     optional: true,
     illustration: SaveAlertsIllustration,
   },
   {
-    title: 'Go Premium for early access',
+    title: msg('Go Premium for early access'),
     description:
-      'Upgrade for a 24-hour head start on new listings, exclusive listings, and unlimited saved alerts.',
+      msg('Upgrade for a 24-hour head start on new listings, exclusive listings, and unlimited saved alerts.'),
     icon: Zap,
     optional: true,
     illustration: PremiumIllustration,
@@ -135,21 +138,21 @@ const RENTER_STEPS: Step[] = [
 
 const LANDLORD_STEPS: Step[] = [
   {
-    title: 'Create your free account',
+    title: msg('Create your free account'),
     description:
-      'Sign up from List Your Property with an email and password. Listing is free and unlimited — no listing fee, no subscription, and no commission when you find a tenant.',
+      msg('Sign up from List Your Property with an email and password. Listing is free and unlimited — no listing fee, no subscription, and no commission when you find a tenant.'),
     icon: FileText,
     optional: false,
     illustration: CreateAccountIllustration,
   },
   {
-    title: 'Add your property in 60 seconds',
+    title: msg('Add your property in 60 seconds'),
     description:
-      'The short form asks six things: title, city, address, bedrooms, monthly rent and your phone number. The full form adds photos, deposit, notice period, power backup, water source and fiber — and you can come back and fill it in later.',
+      msg('The short form asks six things: title, city, address, bedrooms, monthly rent and your phone number. The full form adds photos, deposit, notice period, power backup, water source and fiber — and you can come back and fill it in later.'),
     whenOff: {
-      title: 'Add your property',
+      title: msg('Add your property'),
       description:
-        'Go to Dashboard → Listings → New Listing and fill in the property details: location, rent, deposit, notice period, power backup, water source, fiber, photos and your contact numbers.',
+        msg('Go to Dashboard → Listings → New Listing and fill in the property details: location, rent, deposit, notice period, power backup, water source, fiber, photos and your contact numbers.'),
     },
     icon: Building2,
     optional: false,
@@ -157,38 +160,38 @@ const LANDLORD_STEPS: Step[] = [
     requires: 'quickList',
   },
   {
-    title: 'Or send it to us on WhatsApp',
+    title: msg('Or send it to us on WhatsApp'),
     // Not a hypothetical: this is the intake pipeline, and it creates a real
     // landlord account for the sender rather than parking the listing under
     // an ops account. See docs/deep-dive-whatsapp-intake-pipeline.md.
     description:
-      'No forms at all. WhatsApp us six photos and the address — our team prepares, verifies and publishes the listing for you, and you get your own account and edit links back over the same chat.',
+      msg('No forms at all. WhatsApp us six photos and the address — our team prepares, verifies and publishes the listing for you, and you get your own account and edit links back over the same chat.'),
     icon: MessageCircle,
     optional: true,
     illustration: WhatsAppIntakeIllustration,
     requires: 'whatsappConcierge',
   },
   {
-    title: 'We verify it, then publish it',
+    title: msg('We verify it, then publish it'),
     // "and may visit the property" removed — no property visit has ever
     // happened. What actually runs: WhatsApp OTP on the contact number,
     // automated text and image checks, then an ops review.
     description:
-      'We confirm your contact number over WhatsApp, run automated text and image checks on what you sent, and review it before it goes live. Only verified numbers are ever shown to tenants.',
+      msg('We confirm your contact number over WhatsApp, run automated text and image checks on what you sent, and review it before it goes live. Only verified numbers are ever shown to tenants.'),
     icon: Shield,
     optional: false,
     illustration: VerificationIllustration,
   },
   {
-    title: 'Tenants contact you directly',
+    title: msg('Tenants contact you directly'),
     description:
-      'Your phone and WhatsApp sit on the listing itself. Renters call or message you to arrange viewings — we never sit between you, and we take no cut of the rent.',
+      msg('Your phone and WhatsApp sit on the listing itself. Renters call or message you to arrange viewings — we never sit between you, and we take no cut of the rent.'),
     icon: Phone,
     optional: false,
     illustration: TenantsContactIllustration,
   },
   {
-    title: 'Watch how it is doing',
+    title: msg('Watch how it is doing'),
     // This step used to instruct landlords to "renew when your listing expires
     // (30 days)" and "mark as rented when you find a tenant". Neither is
     // possible for a landlord today: the only renewal path is `bulk-renew`,
@@ -203,26 +206,26 @@ const LANDLORD_STEPS: Step[] = [
     // and they are a floor rather than an exact figure — do not promise more
     // precision than lib/analytics says it has.
     description:
-      'Your dashboard carries a 30-day view graph, a 7-day total and how many people tapped Call or WhatsApp — on every plan, including free. Listings run for 3 months; contact us if you need yours extended or taken down.',
+      msg('Your dashboard carries a 30-day view graph, a 7-day total and how many people tapped Call or WhatsApp — on every plan, including free. Listings run for 3 months; contact us if you need yours extended or taken down.'),
     icon: Eye,
     optional: false,
     illustration: ManageListingIllustration,
   },
   {
-    title: 'We share it on our own channels',
+    title: msg('We share it on our own channels'),
     // Consent is asked per listing over WhatsApp and is genuinely optional, so
     // the copy has to read as an offer, not as something already happening.
     description:
-      'If you say yes — we ask over WhatsApp, once per listing — your property also goes out on Easy Rent\u2019s own social accounts, in front of renters who never opened the site.',
+      msg('If you say yes — we ask over WhatsApp, once per listing — your property also goes out on Easy Rent’s own social accounts, in front of renters who never opened the site.'),
     icon: Share2,
     optional: true,
     illustration: SocialReachIllustration,
     requires: 'social',
   },
   {
-    title: 'Boost visibility',
+    title: msg('Boost visibility'),
     description:
-      'Boost (LKR 250/7 days), Featured (LKR 500/7 days), or Urgent (LKR 150/7 days) add-ons help your listing stand out. Contact support after payment to activate.',
+      msg('Boost (LKR 250/7 days), Featured (LKR 500/7 days), or Urgent (LKR 150/7 days) add-ons help your listing stand out. Contact support after payment to activate.'),
     icon: Zap,
     optional: true,
     illustration: BoostVisibilityIllustration,
@@ -373,18 +376,17 @@ export default async function HowToUsePage() {
               <FreeBadge label={fullyFree ? FREE_BADGE : FREE_BADGE_PAID} variant="dark" />
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-teal-500/25 text-teal-200 border border-teal-400/35 backdrop-blur-sm">
                 <BookOpen className="h-3.5 w-3.5" />
-                Step-by-Step Guides
+                <Tr>Step-by-Step Guides</Tr>
               </span>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.08] tracking-tight mb-5">
-              How to Use{' '}
-              <span className="gradient-text">Easy Rent</span>
+              <Tr classes={{ g: 'gradient-text' }}>{'How to Use <g>Easy Rent</g>'}</Tr>
             </h1>
             <p className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed mb-4">
-              Simple guides for renters and landlords. Connect directly with owners and agents.
+              <Tr>Simple guides for renters and landlords. Connect directly with owners and agents.</Tr>
             </p>
             <p className="text-base text-teal-200/90 max-w-xl mx-auto font-medium mb-12">
-              {fullyFree ? FREE_PROMISE : FREE_PROMISE_PAID}
+              <Tr>{fullyFree ? FREE_PROMISE : FREE_PROMISE_PAID}</Tr>
             </p>
 
             {/* ── Animated SVG platform illustration ── */}
@@ -405,7 +407,7 @@ export default async function HowToUsePage() {
                   <circle cx="82" cy="42" r="11" stroke="#5ECCC8" strokeWidth="2" fill="rgba(94,204,200,0.1)" />
                   <line x1="90" y1="51" x2="97" y2="59" stroke="#5ECCC8" strokeWidth="2.5" strokeLinecap="round" />
                 </g>
-                <text x="56" y="118" textAnchor="middle" fill="#5ECCC8" fontSize="10" fontWeight="600" fontFamily="system-ui,sans-serif">Renter</text>
+                <text x="56" y="118" textAnchor="middle" fill="#5ECCC8" fontSize="10" fontWeight="600" fontFamily="system-ui,sans-serif"><Tr svg>Renter</Tr></text>
 
                 {/* Center platform node */}
                 <circle cx="260" cy="58" r="28" fill="rgba(15,92,90,0.3)" stroke="#3A9E98" strokeWidth="1.5" />
@@ -436,7 +438,7 @@ export default async function HowToUsePage() {
                     style={{ animation: 'htx-check-draw 0.6s ease 0.8s forwards', strokeDashoffset: 30 }}
                   />
                 </g>
-                <text x="464" y="118" textAnchor="middle" fill="#F59E0B" fontSize="10" fontWeight="600" fontFamily="system-ui,sans-serif">Landlord</text>
+                <text x="464" y="118" textAnchor="middle" fill="#F59E0B" fontSize="10" fontWeight="600" fontFamily="system-ui,sans-serif"><Tr svg>Landlord</Tr></text>
 
                 {/* Connecting paths + traveling dots */}
                 <path id="path-r" d="M100 62 Q160 58 228 58" stroke="#3A9E98" strokeWidth="1.5"
@@ -468,8 +470,8 @@ export default async function HowToUsePage() {
                   <Home className="h-6 w-6 text-teal-300" />
                 </div>
                 <div>
-                  <span className="block text-sm font-bold text-teal-200">For Renters</span>
-                  <span className="block text-xs text-slate-400 mt-0.5 group-hover:text-teal-300 transition-colors">Find your home →</span>
+                  <span className="block text-sm font-bold text-teal-200"><Tr>For Renters</Tr></span>
+                  <span className="block text-xs text-slate-400 mt-0.5 group-hover:text-teal-300 transition-colors"><Tr>Find your home →</Tr></span>
                 </div>
               </Link>
               <Link
@@ -480,8 +482,8 @@ export default async function HowToUsePage() {
                   <Building2 className="h-6 w-6 text-amber-300" />
                 </div>
                 <div>
-                  <span className="block text-sm font-bold text-amber-200">For Landlords</span>
-                  <span className="block text-xs text-slate-400 mt-0.5 group-hover:text-amber-300 transition-colors">List your property →</span>
+                  <span className="block text-sm font-bold text-amber-200"><Tr>For Landlords</Tr></span>
+                  <span className="block text-xs text-slate-400 mt-0.5 group-hover:text-amber-300 transition-colors"><Tr>List your property →</Tr></span>
                 </div>
               </Link>
             </div>
@@ -503,14 +505,13 @@ export default async function HowToUsePage() {
             <ScrollReveal>
               <div className="text-center mb-16">
                 <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-teal-800 bg-teal-50 border border-teal-200 rounded-full uppercase mb-4">
-                  Quick Guides
+                  <Tr>Quick Guides</Tr>
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-                  Two Simple{' '}
-                  <span className="gradient-text">Journeys</span>
+                  <Tr classes={{ g: 'gradient-text' }}>{'Two Simple <g>Journeys</g>'}</Tr>
                 </h2>
                 <p className="mt-4 text-lg text-slate-600 max-w-xl mx-auto">
-                  Pick your path and follow the steps below.
+                  <Tr>Pick your path and follow the steps below.</Tr>
                 </p>
               </div>
             </ScrollReveal>
@@ -530,22 +531,22 @@ export default async function HowToUsePage() {
                         <Home className="h-6 w-6 text-white" />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold text-white">For Renters</h2>
-                        <p className="text-sm text-teal-100/80">Find a rental, contact the owner directly</p>
+                        <h2 className="text-xl font-bold text-white"><Tr>For Renters</Tr></h2>
+                        <p className="text-sm text-teal-100/80"><Tr>Find a rental, contact the owner directly</Tr></p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {[
-                        { Icon: Search, label: 'Search' },
-                        { Icon: Eye, label: 'View' },
-                        { Icon: Phone, label: 'Contact' },
-                        { Icon: Home, label: 'Move in' },
+                        { Icon: Search, label: msg('Search') },
+                        { Icon: Eye, label: msg('View') },
+                        { Icon: Phone, label: msg('Contact') },
+                        { Icon: Home, label: msg('Move in') },
                       ].map((item, i) => (
                         <div key={item.label} className="flex items-center gap-1.5">
                           {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-teal-300/60 shrink-0" />}
                           <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-white/15 backdrop-blur-sm">
                             <item.Icon className="h-3.5 w-3.5 text-teal-100" />
-                            <span className="text-xs font-semibold text-teal-100">{item.label}</span>
+                            <span className="text-xs font-semibold text-teal-100"><Tr>{item.label}</Tr></span>
                           </div>
                         </div>
                       ))}
@@ -587,16 +588,16 @@ export default async function HowToUsePage() {
                               style={{ '--d': `${parseFloat(delay) + 0.05}s` } as React.CSSProperties}
                             >
                               <div className="flex items-center gap-2 flex-wrap mb-1">
-                                <h3 className="font-semibold text-slate-900 text-[15px]">{title}</h3>
+                                <h3 className="font-semibold text-slate-900 text-[15px]"><Tr>{title}</Tr></h3>
                                 {step.optional && (
                                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-600 border border-teal-200">
-                                    Optional
+                                    <Tr>Optional</Tr>
                                   </span>
                                 )}
                               </div>
                               <div className="flex items-start gap-3">
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
+                                  <p className="text-sm text-slate-600 leading-relaxed"><Tr>{description}</Tr></p>
                                 </div>
                                 {/* Animated illustration */}
                                 <div
@@ -617,7 +618,7 @@ export default async function HowToUsePage() {
                         href="/listings"
                         className="inline-flex items-center gap-2 btn-primary-gradient px-5 py-3 rounded-xl text-white font-semibold text-sm shadow-md shadow-teal-800/20 hover:gap-3 transition-all"
                       >
-                        Browse Listings
+                        <Tr>Browse Listings</Tr>
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </div>
@@ -638,23 +639,23 @@ export default async function HowToUsePage() {
                         <Building2 className="h-6 w-6 text-white" />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold text-white">For Landlords</h2>
-                        <p className="text-sm text-amber-100/80">List free in 60 seconds, we verify, tenants call you</p>
+                        <h2 className="text-xl font-bold text-white"><Tr>For Landlords</Tr></h2>
+                        <p className="text-sm text-amber-100/80"><Tr>List free in 60 seconds, we verify, tenants call you</Tr></p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {[
-                        { Icon: FileText, label: 'Sign up' },
-                        { Icon: Building2, label: 'Add' },
-                        { Icon: Shield, label: 'Verify' },
-                        { Icon: Phone, label: 'Get calls' },
-                        { Icon: Eye, label: 'Track' },
+                        { Icon: FileText, label: msg('Sign up') },
+                        { Icon: Building2, label: msg('Add') },
+                        { Icon: Shield, label: msg('Verify') },
+                        { Icon: Phone, label: msg('Get calls') },
+                        { Icon: Eye, label: msg('Track') },
                       ].map((item, i) => (
                         <div key={item.label} className="flex items-center gap-1.5">
                           {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-amber-200/60 shrink-0" />}
                           <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-white/15 backdrop-blur-sm">
                             <item.Icon className="h-3.5 w-3.5 text-amber-100" />
-                            <span className="text-xs font-semibold text-amber-100">{item.label}</span>
+                            <span className="text-xs font-semibold text-amber-100"><Tr>{item.label}</Tr></span>
                           </div>
                         </div>
                       ))}
@@ -696,16 +697,16 @@ export default async function HowToUsePage() {
                               style={{ '--d': `${parseFloat(delay) + 0.05}s` } as React.CSSProperties}
                             >
                               <div className="flex items-center gap-2 flex-wrap mb-1">
-                                <h3 className="font-semibold text-slate-900 text-[15px]">{title}</h3>
+                                <h3 className="font-semibold text-slate-900 text-[15px]"><Tr>{title}</Tr></h3>
                                 {step.optional && (
                                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-600 border border-amber-200">
-                                    Optional
+                                    <Tr>Optional</Tr>
                                   </span>
                                 )}
                               </div>
                               <div className="flex items-start gap-3">
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
+                                  <p className="text-sm text-slate-600 leading-relaxed"><Tr>{description}</Tr></p>
                                 </div>
                                 {/* Animated illustration */}
                                 <div
@@ -726,7 +727,7 @@ export default async function HowToUsePage() {
                         href="/list-your-property"
                         className="inline-flex items-center gap-2 btn-amber-gradient px-5 py-3 rounded-xl text-white font-semibold text-sm shadow-md shadow-amber-800/20 hover:gap-3 transition-all"
                       >
-                        List Your Property
+                        <Tr>List Your Property</Tr>
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </div>
@@ -743,10 +744,10 @@ export default async function HowToUsePage() {
             <ScrollReveal>
               <div className="text-center mb-10">
                 <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-slate-600 bg-slate-100 border border-slate-200 rounded-full uppercase mb-3">
-                  Get Started
+                  <Tr>Get Started</Tr>
                 </span>
-                <h3 className="text-2xl font-bold text-slate-900">Jump right in</h3>
-                <p className="mt-2 text-slate-500 text-sm">Go directly to where you need to be</p>
+                <h3 className="text-2xl font-bold text-slate-900"><Tr>Jump right in</Tr></h3>
+                <p className="mt-2 text-slate-500 text-sm"><Tr>Go directly to where you need to be</Tr></p>
               </div>
             </ScrollReveal>
             <ScrollReveal>
@@ -758,8 +759,8 @@ export default async function HowToUsePage() {
                   <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <Search className="h-5 w-5 text-white" />
                   </div>
-                  <span className="font-semibold text-sm text-teal-900">Browse Listings</span>
-                  <span className="text-xs text-teal-600/70">Find rentals now</span>
+                  <span className="font-semibold text-sm text-teal-900"><Tr>Browse Listings</Tr></span>
+                  <span className="text-xs text-teal-600/70"><Tr>Find rentals now</Tr></span>
                 </Link>
                 <Link
                   href="/list-your-property"
@@ -768,8 +769,8 @@ export default async function HowToUsePage() {
                   <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <Building2 className="h-5 w-5 text-white" />
                   </div>
-                  <span className="font-semibold text-sm text-amber-900">List Property</span>
-                  <span className="text-xs text-amber-600/70">100% free to list</span>
+                  <span className="font-semibold text-sm text-amber-900"><Tr>List Property</Tr></span>
+                  <span className="text-xs text-amber-600/70"><Tr>100% free to list</Tr></span>
                 </Link>
                 {/* Account cards are for visitors without one. Signed in, both
                     are dead ends — offer the dashboard instead. */}
@@ -781,8 +782,8 @@ export default async function HowToUsePage() {
                     <div className="w-10 h-10 rounded-xl bg-slate-700 group-hover:bg-teal-700 flex items-center justify-center group-hover:scale-110 transition-all">
                       <LayoutDashboard className="h-5 w-5 text-white" />
                     </div>
-                    <span className="font-semibold text-sm text-slate-800">My Dashboard</span>
-                    <span className="text-xs text-slate-500">Manage your listings</span>
+                    <span className="font-semibold text-sm text-slate-800"><Tr>My Dashboard</Tr></span>
+                    <span className="text-xs text-slate-500"><Tr>Manage your listings</Tr></span>
                   </Link>
                 ) : (
                   <>
@@ -793,8 +794,8 @@ export default async function HowToUsePage() {
                       <div className="w-10 h-10 rounded-xl bg-slate-700 group-hover:bg-teal-700 flex items-center justify-center group-hover:scale-110 transition-all">
                         <UserPlus className="h-5 w-5 text-white" />
                       </div>
-                      <span className="font-semibold text-sm text-slate-800">Create Account</span>
-                      <span className="text-xs text-slate-500">Free of charge</span>
+                      <span className="font-semibold text-sm text-slate-800"><Tr>Create Account</Tr></span>
+                      <span className="text-xs text-slate-500"><Tr>Free of charge</Tr></span>
                     </Link>
                     <Link
                       href="/sign-in"
@@ -803,8 +804,8 @@ export default async function HowToUsePage() {
                       <div className="w-10 h-10 rounded-xl bg-slate-200 group-hover:bg-slate-300 flex items-center justify-center group-hover:scale-110 transition-all">
                         <LogIn className="h-5 w-5 text-slate-600" />
                       </div>
-                      <span className="font-semibold text-sm text-slate-800">Sign In</span>
-                      <span className="text-xs text-slate-500">Existing users</span>
+                      <span className="font-semibold text-sm text-slate-800"><Tr>Sign In</Tr></span>
+                      <span className="text-xs text-slate-500"><Tr>Existing users</Tr></span>
                     </Link>
                   </>
                 )}
@@ -815,8 +816,8 @@ export default async function HowToUsePage() {
                   <div className="w-10 h-10 rounded-xl bg-slate-200 group-hover:bg-teal-600 flex items-center justify-center group-hover:scale-110 transition-all">
                     <MessageCircle className="h-5 w-5 text-slate-600 group-hover:text-white transition-colors" />
                   </div>
-                  <span className="font-semibold text-sm text-slate-800">Contact Support</span>
-                  <span className="text-xs text-slate-500">We&apos;re here to help</span>
+                  <span className="font-semibold text-sm text-slate-800"><Tr>Contact Support</Tr></span>
+                  <span className="text-xs text-slate-500"><Tr>We&apos;re here to help</Tr></span>
                 </a>
               </div>
             </ScrollReveal>

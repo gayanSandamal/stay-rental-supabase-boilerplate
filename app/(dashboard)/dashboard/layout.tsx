@@ -6,6 +6,9 @@ import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Home, List, Settings, Menu, Shield, Bell, BarChart3, Building2, Plug } from 'lucide-react';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 export default function DashboardLayout({
   children
 }: {
@@ -15,17 +18,17 @@ export default function DashboardLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const navItems = [
-    { href: '/dashboard', icon: Home, label: 'Overview' },
-    { href: '/dashboard/listings', icon: List, label: 'Listings' },
-    { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
+    { href: '/dashboard', icon: Home, label: msg('Overview') },
+    { href: '/dashboard/listings', icon: List, label: msg('Listings') },
+    { href: '/dashboard/analytics', icon: BarChart3, label: msg('Analytics') },
     // Broker pivot (gated behind enableSelfServeBusinessAccounts) — always
     // shown; the page itself renders a short explainer when the flag is off,
     // same pattern as every other flag-gated dashboard surface.
-    { href: '/dashboard/business-account', icon: Building2, label: 'Business Account' },
-    { href: '/dashboard/saved-searches', icon: Bell, label: 'Saved Alerts' },
-    { href: '/dashboard/connected-apps', icon: Plug, label: 'Connected apps' },
-    { href: '/dashboard/general', icon: Settings, label: 'Settings' },
-    { href: '/dashboard/security', icon: Shield, label: 'Security' },
+    { href: '/dashboard/business-account', icon: Building2, label: msg('Business Account') },
+    { href: '/dashboard/saved-searches', icon: Bell, label: msg('Saved Alerts') },
+    { href: '/dashboard/connected-apps', icon: Plug, label: msg('Connected apps') },
+    { href: '/dashboard/general', icon: Settings, label: msg('Settings') },
+    { href: '/dashboard/security', icon: Shield, label: msg('Security') },
   ];
 
   return (
@@ -33,7 +36,7 @@ export default function DashboardLayout({
       {/* Mobile header */}
       <div className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 p-4">
         <div className="flex items-center">
-          <span className="font-medium">Dashboard</span>
+          <span className="font-medium"><Tr>Dashboard</Tr></span>
         </div>
         <Button
           className="-mr-3"
@@ -41,7 +44,7 @@ export default function DashboardLayout({
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
         >
           <Menu className="h-6 w-6" />
-          <span className="sr-only">Toggle sidebar</span>
+          <span className="sr-only"><Tr>Toggle sidebar</Tr></span>
         </Button>
       </div>
 
@@ -65,7 +68,7 @@ export default function DashboardLayout({
                   onClick={() => setIsSidebarOpen(false)}
                 >
                   <item.icon className="h-4 w-4" />
-                  {item.label}
+                  <Tr>{item.label}</Tr>
                 </Button>
               </Link>
             ))}
