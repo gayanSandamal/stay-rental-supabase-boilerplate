@@ -37,7 +37,7 @@ const SHOW_DELAY_MS = 700;
 /** Paths where a language question would only be in the way. */
 const EXCLUDED_PREFIXES = ['/back-office', '/oauth', '/auth', '/l/', '/preview', '/mcp'];
 
-function isAutomation(): boolean {
+export function isAutomation(): boolean {
   if (typeof navigator === 'undefined') return true;
   if (navigator.webdriver) return true;
   return /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent);

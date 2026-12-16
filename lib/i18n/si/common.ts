@@ -131,4 +131,15 @@ export const common: Record<string, string> = {
   'Privacy Policy': 'පෞද්ගලිකත්ව ප්‍රතිපත්තිය',
   'Terms of Service': 'සේවා නියමයන්',
   'Renting Safely': 'ආරක්ෂිතව කුලියට ගන්න',
+
+  // ── Cookie banner ───────────────────────────────────────────────────────
+  Cookies: 'කුකීස්',
+  'We use essential cookies to keep you signed in. With your permission, we also use Google Analytics cookies to see how the site is used, so we can improve it.':
+    'ඔබ පිවිසී සිටින බව මතක තබා ගැනීමට අපි අත්‍යවශ්‍ය කුකීස් භාවිතා කරමු. ඔබ අවසර දෙන්නේ නම්, වෙබ් අඩවිය භාවිතා වන ආකාරය දැනගෙන එය දියුණු කිරීමට Google Analytics කුකීස් ද භාවිතා කරමු.',
+  'Cookie details': 'කුකීස් ගැන විස්තර',
+  'Essential only': 'අත්‍යවශ්‍ය ඒවා පමණයි',
+  'Accept analytics': 'විශ්ලේෂණයට එකඟයි',
+  'You currently allow analytics cookies.': 'දැනට ඔබ විශ්ලේෂණ කුකීස් සඳහා අවසර දී ඇත.',
+  'You currently allow essential cookies only.': 'දැනට ඔබ අවසර දී ඇත්තේ අත්‍යවශ්‍ය කුකීස් සඳහා පමණි.',
+  'Cookie settings': 'කුකීස් සැකසුම්',
 };

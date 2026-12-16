@@ -12,6 +12,8 @@ import { cityAliases } from '@/lib/seo/area-names';
 import { Localized, Tr } from '@/lib/i18n/client';
 import { msg } from '@/lib/i18n/msg';
 import { LanguageSwitcher } from '@/components/i18n/language-switcher';
+import { CookieSettingsLink } from '@/components/cookie-settings-link';
+import { gtmContainerId } from '@/lib/analytics/gtm';
 
 const SINHALA_SCRIPT = /[\u0D80-\u0DFF]/;
 
@@ -259,6 +261,10 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
             <Link href="/safety" className="hover:text-slate-300 transition-colors">
               <Tr>{'Renting Safely'}</Tr>
             </Link>
+            {/* Only where the tag (and so the banner) can exist. */}
+            {gtmContainerId() && (
+              <CookieSettingsLink className="hover:text-slate-300 transition-colors" />
+            )}
           </div>
         </div>
       </div>
