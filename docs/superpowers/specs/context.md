@@ -2,7 +2,7 @@
 
 > Handoff for a new session. Paste or point the new thread at this file.
 > Status: **design only. No code written, nothing committed for this feature.**
-> Last updated: 2026-12-16 (WhatsApp paid-only decided).
+> Last updated: 2026-12-16 (WhatsApp paid-only, 3-day trial decided).
 
 ## 1. What the user asked for (their words)
 
@@ -38,15 +38,14 @@ Decided:
   and browsing. Email alerts don't reach WhatsApp-created accounts (their
   address is on `wa.easyrent.lk`, which has no MX record).
 
+- **Free trial: 3 days** of instant WhatsApp alerts (user, 2026-12-16; 7 days
+  was too long). When it ends, send one message offering a pass, then stop.
+
 Still open (ask the user first):
 
-1. **Does the 7-day trial survive?** With WhatsApp paid-only, a trial would be
-   the only free WhatsApp delivery. Proposed: keep it, because the reverse trial
-   is the main conversion lever, and end it with one message offering a pass,
-   then stop. The alternative is no trial at all.
-2. **Chat search:** drop it, or keep it as a free in-chat feature next to the
+1. **Chat search:** drop it, or keep it as a free in-chat feature next to the
    subscription?
-3. **"100% free" positioning conflict.** `lib/free-copy.ts` makes the site say
+2. **"100% free" positioning conflict.** `lib/free-copy.ts` makes the site say
    "100% free of charge" while `enablePricingSection` is off (the default, no
    override in production). Charging renters means either turning that flag on
    (which switches the free copy off and shows the LKR 500 Featured card on the
@@ -56,7 +55,6 @@ Still open (ask the user first):
 Unapproved assumptions (proposed by the assistant, not confirmed):
 
 - Prices LKR 490 (2 weeks) and LKR 990 (1 month).
-- 7-day free instant-alert trial.
 - Pause after 3 unopened digests in a row.
 - The four calls in the superseded chat-search doc: STOP handling, anonymous
   search parity with the website, logging unmet demand, creating an account on
@@ -78,7 +76,7 @@ Unapproved assumptions (proposed by the assistant, not confirmed):
 ### Plans
 - **WhatsApp is paid-only** (decided). Free users get website-only saved
   searches.
-- **Trial (open decision 1):** 7 days of instant alerts, free. When it ends,
+- **Trial (decided):** 3 days of instant alerts, free. When it ends,
   send one message offering a pass, then stop. No free digest follows.
 - **Paid passes, time-limited, no auto-renew:** 2 weeks / 1 month. People rent
   for a search that ends, so a pass matches the job; no auto-renew avoids
@@ -154,9 +152,9 @@ Unapproved assumptions (proposed by the assistant, not confirmed):
 
 ## 6. Next steps
 
-1. Get answers to the open decisions in section 2 (trial, chat search,
-   "100% free" wording).
-2. Confirm prices, trial length and the pause rule.
+1. Get answers to the open decisions in section 2 (chat search, "100% free"
+   wording).
+2. Confirm prices and the pause rule.
 3. Write the spec (data model: subscription/pass table, delivery schedule,
    verification codes; template text; cron sweeper; back-office activation).
 4. Build behind a flag; tests for template contract, schedule, pause, STOP.
