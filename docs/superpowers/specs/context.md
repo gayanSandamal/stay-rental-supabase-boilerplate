@@ -2,7 +2,7 @@
 
 > Handoff for a new session. Paste or point the new thread at this file.
 > Status: **design only. No code written, nothing committed for this feature.**
-> Last updated: 2026-12-16.
+> Last updated: 2026-12-16 (WhatsApp paid-only decided).
 
 ## 1. What the user asked for (their words)
 
@@ -29,11 +29,21 @@ How we got here:
    replaced it with the paid, scheduled subscription quoted above. That earlier
    doc is marked superseded.
 
-## 2. Decisions still open (ask the user first)
+## 2. Decisions
 
-1. **Free tier on WhatsApp?** After the 7-day trial, does a free user get a
-   weekly WhatsApp digest, or are WhatsApp alerts paid-only (free users served on
-   the website only)? *This blocks the build.*
+Decided:
+
+- **WhatsApp delivery is paid-only** (user, 2026-12-16). There is no free
+  WhatsApp digest. Free users are served on the website only: saved searches
+  and browsing. Email alerts don't reach WhatsApp-created accounts (their
+  address is on `wa.easyrent.lk`, which has no MX record).
+
+Still open (ask the user first):
+
+1. **Does the 7-day trial survive?** With WhatsApp paid-only, a trial would be
+   the only free WhatsApp delivery. Proposed: keep it, because the reverse trial
+   is the main conversion lever, and end it with one message offering a pass,
+   then stop. The alternative is no trial at all.
 2. **Chat search:** drop it, or keep it as a free in-chat feature next to the
    subscription?
 3. **"100% free" positioning conflict.** `lib/free-copy.ts` makes the site say
@@ -66,8 +76,10 @@ Unapproved assumptions (proposed by the assistant, not confirmed):
   free-form.
 
 ### Plans
-- **Trial:** 7 days of instant alerts, free. Then a weekly free digest *(open
-  decision 1)*.
+- **WhatsApp is paid-only** (decided). Free users get website-only saved
+  searches.
+- **Trial (open decision 1):** 7 days of instant alerts, free. When it ends,
+  send one message offering a pass, then stop. No free digest follows.
 - **Paid passes, time-limited, no auto-renew:** 2 weeks / 1 month. People rent
   for a search that ends, so a pass matches the job; no auto-renew avoids
   "subscription trap" distrust and suits manual payment.
@@ -142,7 +154,8 @@ Unapproved assumptions (proposed by the assistant, not confirmed):
 
 ## 6. Next steps
 
-1. Get answers to the three open decisions in section 2.
+1. Get answers to the open decisions in section 2 (trial, chat search,
+   "100% free" wording).
 2. Confirm prices, trial length and the pause rule.
 3. Write the spec (data model: subscription/pass table, delivery schedule,
    verification codes; template text; cron sweeper; back-office activation).
