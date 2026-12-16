@@ -2,7 +2,7 @@
 
 > Handoff for a new session. Paste or point the new thread at this file.
 > Status: **design only. No code written, nothing committed for this feature.**
-> Last updated: 2026-12-16 (WhatsApp paid-only, 3-day trial decided).
+> Last updated: 2026-12-16 (WhatsApp paid-only, 3-day trial, free chat search decided).
 
 ## 1. What the user asked for (their words)
 
@@ -41,11 +41,17 @@ Decided:
 - **Free trial: 3 days** of instant WhatsApp alerts (user, 2026-12-16; 7 days
   was too long). When it ends, send one message offering a pass, then stop.
 
+- **WhatsApp chat search stays, free** (user, 2026-12-16). A renter messages
+  what they want and gets matching listings back in the chat. It costs nothing
+  to answer inside the 24-hour window their message opens, and it shows the
+  service working before anyone pays. Design: the superseded chat-search doc
+  (rules first, then one small SiliconFlow call, results from the website's
+  search path), with its "🔔 Alert me" button replaced by an offer of the trial
+  or a pass.
+
 Still open (ask the user first):
 
-1. **Chat search:** drop it, or keep it as a free in-chat feature next to the
-   subscription?
-2. **"100% free" positioning conflict.** `lib/free-copy.ts` makes the site say
+1. **"100% free" positioning conflict.** `lib/free-copy.ts` makes the site say
    "100% free of charge" while `enablePricingSection` is off (the default, no
    override in production). Charging renters means either turning that flag on
    (which switches the free copy off and shows the LKR 500 Featured card on the
@@ -152,8 +158,7 @@ Unapproved assumptions (proposed by the assistant, not confirmed):
 
 ## 6. Next steps
 
-1. Get answers to the open decisions in section 2 (chat search, "100% free"
-   wording).
+1. Get answers to the open decisions in section 2 ("100% free" wording).
 2. Confirm prices and the pause rule.
 3. Write the spec (data model: subscription/pass table, delivery schedule,
    verification codes; template text; cron sweeper; back-office activation).
