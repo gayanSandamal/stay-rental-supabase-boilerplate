@@ -8,7 +8,7 @@ import { db } from '@/lib/db/drizzle';
 import { listings, socialAreaPosts, type SocialAreaPost } from '@/lib/db/schema';
 import { publishablePhotos } from '@/lib/social/images';
 import { AREAS } from './areas';
-import { RECENT_POSTS_WINDOW, type Candidate, type RoundupCard } from './pick';
+import { featureChips, RECENT_POSTS_WINDOW, type Candidate, type FeatureSource, type RoundupCard } from './pick';
 
 const listingColumns = {
   id: true,
@@ -20,6 +20,18 @@ const listingColumns = {
   photosManifest: true,
   publishedAt: true,
   status: true,
+  bathrooms: true,
+  areaSqft: true,
+  priceNegotiable: true,
+  parking: true,
+  parkingSpaces: true,
+  powerBackup: true,
+  hasFiber: true,
+  acUnits: true,
+  isGated: true,
+  hasCCTV: true,
+  petsAllowed: true,
+  waterSource: true,
 } as const;
 
 type ListingRow = {
@@ -31,10 +43,15 @@ type ListingRow = {
   photos: string | null;
   photosManifest: string | null;
   publishedAt: Date | null;
-};
+  bathrooms: number | null;
+  areaSqft: number | null;
+  priceNegotiable: boolean;
+} & FeatureSource;
 
 export interface CandidateWithCover extends Candidate {
   cover: string | null;
+  photoUrls: string[];
+  row: ListingRow;
 }
 
 function toCandidate(row: ListingRow): CandidateWithCover {
@@ -48,6 +65,8 @@ function toCandidate(row: ListingRow): CandidateWithCover {
     photoCount: photos.length,
     publishedAt: row.publishedAt,
     cover: photos[0] ?? null,
+    photoUrls: photos.slice(0, 3),
+    row,
   };
 }
 
@@ -108,6 +127,11 @@ export async function cardsForIds(ids: number[]): Promise<RoundupCard[] | null> 
       bedrooms: c.bedrooms,
       rent: c.rent,
       photoUrl: c.cover,
+      photoUrls: c.photoUrls,
+      bathrooms: c.row.bathrooms,
+      areaSqft: c.row.areaSqft,
+      priceNegotiable: c.row.priceNegotiable,
+      features: featureChips(c.row),
     });
   }
   return cards;

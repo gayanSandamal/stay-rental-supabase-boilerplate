@@ -132,3 +132,15 @@ export function layoutFor(slotKey: string): number {
   // of 3); the extra step per full rotation moves every area on to the next.
   return (i + Math.floor(i / AREAS.length)) % LAYOUT_COUNT;
 }
+
+/** The slot key for a slotIndex — its inverse. */
+export function slotKeyAt(index: number): string {
+  const day = new Date(Math.floor(index / 2) * 86_400_000).toISOString().slice(0, 10);
+  return `${day}-${index % 2 === 0 ? 'am' : 'pm'}`;
+}
+
+/** The `count` slots after this one, in order. */
+export function nextSlotKeys(slotKey: string, count: number): string[] {
+  const i = slotIndex(slotKey);
+  return Array.from({ length: count }, (_, k) => slotKeyAt(i + k + 1));
+}

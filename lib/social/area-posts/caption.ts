@@ -1,5 +1,11 @@
 /**
- * Captions for the area roundup. Pure.
+ * Captions for the area roundup carousel. Pure.
+ *
+ * The carousel is: slide 1 = the collage, slides 2–5 = homes 1–4. Every home
+ * carries the same number on the collage, on its own slide and in the caption,
+ * so "3️⃣" in the text is always the tile marked 3 and the fourth slide.
+ *
+ * Sinhala first, then English (owner's call, 2026-12-17).
  *
  * NEVER a landlord's phone number: every line is composed from structured
  * fields (bedrooms, type, city, rent, id), never from listing text. The only
@@ -10,29 +16,64 @@
  * line. "Listing your property is free" stays, because it is true on every tier.
  */
 
+import { CITIES } from '@/lib/intake/parser/gazetteer';
 import type { RoundupArea } from './areas';
 import { formatRent, homeLabel, listingCode, type RoundupCard } from './pick';
 
 export const EASY_RENT_WHATSAPP = '077 071 1939';
 
 const BASE_TAGS = ['EasyRent', 'HouseForRent', 'SriLanka', 'RentInColombo', 'ගෙවල්කුලියට', 'HouseForRentSriLanka'];
+const NUMBERS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣'];
+const SINHALA = /[඀-෿]/;
+
+export function numberEmoji(i: number): string {
+  return NUMBERS[i] ?? `${i + 1}.`;
+}
 
 function hashtags(area: RoundupArea): string {
   return [...BASE_TAGS, area.tag].map((t) => `#${t}`).join(' ');
 }
 
-function header(area: RoundupArea): string {
-  return `🏡 Homes for rent in ${area.name}\n${area.si} කුලියට නිවාස`;
+/** The town's Sinhala name from the gazetteer, or the English one if it has none. */
+export function sinhalaCity(city: string): string {
+  if (SINHALA.test(city)) return city;
+  const entry = CITIES.find((c) => c.name.toLowerCase() === city.trim().toLowerCase());
+  return entry?.aliases?.find((a) => SINHALA.test(a)) ?? city;
 }
 
-function line(card: RoundupCard): string {
-  return `🔹 ${homeLabel(card)} · ${card.city} · ${formatRent(card.rent)}/month`;
+/** `කාමර 3ක නිවසක්` · `ස්ටුඩියෝ ඇපාර්ට්මන්ට් එකක්`. */
+export function sinhalaHomeLabel(card: Pick<RoundupCard, 'bedrooms' | 'propertyType'>): string {
+  const apartment = card.propertyType.trim().toLowerCase() === 'apartment';
+  if (card.bedrooms <= 0) return apartment ? 'ස්ටුඩියෝ ඇපාර්ට්මන්ට් එකක්' : 'ස්ටුඩියෝ නිවසක්';
+  return apartment ? `කාමර ${card.bedrooms}ක ඇපාර්ට්මන්ට් එකක්` : `කාමර ${card.bedrooms}ක නිවසක්`;
 }
 
-/** "21+ homes" only when it says more than the four in the post. */
-function moreLine(total: number): string | null {
-  return total > 4 ? `${total}+ homes in this area on Easy Rent.` : null;
+function sinhalaRent(card: RoundupCard): string {
+  const rent = `මසකට රු. ${Math.round(card.rent).toLocaleString('en-US')}`;
+  return card.priceNegotiable ? `${rent} (සාකච්ඡා කළ හැක)` : rent;
 }
+
+function englishRent(card: RoundupCard): string {
+  const rent = `${formatRent(card.rent)}/month`;
+  return card.priceNegotiable ? `${rent} (negotiable)` : rent;
+}
+
+function sinhalaLines(cards: RoundupCard[]): string {
+  return cards
+    .map((c, i) => `${numberEmoji(i)} ${sinhalaHomeLabel(c)} · ${sinhalaCity(c.city)} · ${sinhalaRent(c)} · ${listingCode(c.id)}`)
+    .join('\n');
+}
+
+function englishLines(cards: RoundupCard[]): string {
+  return cards
+    .map((c, i) => `${numberEmoji(i)} ${homeLabel(c)} · ${c.city} · ${englishRent(c)} · ${listingCode(c.id)}`)
+    .join('\n');
+}
+
+const SWIPE_SI = '➡️ එක් එක් ගෙදර ඡායාරූප සහ විස්තර බලන්න ස්වයිප් කරන්න. ඡායාරූපයේ ඇති අංකය මෙම ලැයිස්තුවේ අංකයට ගැළපේ.';
+const SWIPE_EN = '➡️ Swipe for each home’s photos and details. The number on each picture matches the list.';
+const FREE_SI = `ඔබේ ගෙදර කුලියට දෙන්නද? Easy Rent එකේ දැන්වීම් පළ කිරීම නොමිලේ. WhatsApp: ${EASY_RENT_WHATSAPP}`;
+const FREE_EN = `Renting out your place? Listing it on Easy Rent is free. WhatsApp: ${EASY_RENT_WHATSAPP}`;
 
 export interface CaptionInput {
   area: RoundupArea;
@@ -44,37 +85,64 @@ export interface CaptionInput {
   areaUrl: string | null;
 }
 
-/** Facebook: links are clickable, so every listing gets its own. */
+function sinhalaBlock(input: CaptionInput, howTo: string): string {
+  return [
+    `🏡 ${input.area.si} ප්‍රදේශයේ කුලියට ගෙවල්`,
+    sinhalaLines(input.cards),
+    `${SWIPE_SI}\n${howTo}`,
+  ].join('\n\n');
+}
+
+function englishBlock(input: CaptionInput, howTo: string): string {
+  return [`🏡 Homes for rent in ${input.area.name}`, englishLines(input.cards), `${SWIPE_EN}\n${howTo}`].join('\n\n');
+}
+
+function moreLines(input: CaptionInput): string | null {
+  if (input.areaTotal <= input.cards.length) return null;
+  return `මෙම ප්‍රදේශයේ ගෙවල් ${input.areaTotal}+ ක් Easy Rent හි ඇත.\n${input.areaTotal}+ homes in this area on Easy Rent.`;
+}
+
+/** Facebook: links are clickable, so each home gets one, labelled with its number. */
 export function facebookCaption(input: CaptionInput): string {
   const base = input.baseUrl.replace(/\/+$/, '');
-  const parts = [
-    header(input.area),
-    input.cards.map((c) => `${line(c)}\n👉 ${base}/listings/${c.id}`).join('\n\n'),
-  ];
   const seeAll = input.areaUrl ?? `${base}/listings`;
-  parts.push(
-    input.areaTotal > 4
-      ? `See all ${input.areaTotal}+ homes in this area: ${seeAll}`
-      : `More homes for rent: ${seeAll}`
-  );
-  parts.push(`Listing your property on Easy Rent is free. WhatsApp us: ${EASY_RENT_WHATSAPP}`);
-  parts.push(hashtags(input.area));
-  return parts.join('\n\n');
+  return [
+    sinhalaBlock(input, '🔗 අංකයට අදාළ ලින්ක් එක පහතින් 👇'),
+    englishBlock(input, '🔗 Each home’s link is below, by number 👇'),
+    input.cards.map((c, i) => `${numberEmoji(i)} ${base}/listings/${c.id}`).join('\n'),
+    [moreLines(input), `👉 ${seeAll}`].filter(Boolean).join('\n'),
+    `${FREE_SI}\n${FREE_EN}`,
+    hashtags(input.area),
+  ].join('\n\n');
 }
 
 /** Instagram: links don't click in captions, so each line carries its EZR code. */
 export function instagramCaption(input: CaptionInput): string {
-  const parts = [
-    header(input.area),
-    input.cards.map((c) => `${line(c)} · ${listingCode(c.id)}`).join('\n'),
-    [
-      '🔗 Link in bio → easyrent.lk, then search the EZR code for photos, details and contact numbers.',
-      moreLine(input.areaTotal),
-    ]
-      .filter(Boolean)
-      .join('\n'),
-    `Listing your property on Easy Rent is free. WhatsApp us: ${EASY_RENT_WHATSAPP}`,
+  return [
+    sinhalaBlock(input, '🔗 Bio එකේ ලින්ක් එකෙන් easyrent.lk වෙත ගොස් EZR අංකය සොයන්න.'),
+    englishBlock(input, '🔗 Link in bio → easyrent.lk, then search the EZR code for photos, details and contact numbers.'),
+    moreLines(input),
+    `${FREE_SI}\n${FREE_EN}`,
     hashtags(input.area),
-  ];
-  return parts.join('\n\n');
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** TikTok: no link in bio promise, just the search instruction. */
+export function tiktokCaption(input: CaptionInput): string {
+  return [
+    sinhalaBlock(input, '🔗 easyrent.lk වෙත ගොස් EZR අංකය සොයන්න.'),
+    englishBlock(input, '🔗 Go to easyrent.lk and search the EZR code for photos, details and contact numbers.'),
+    moreLines(input),
+    `${FREE_SI}\n${FREE_EN}`,
+    hashtags(input.area),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** TikTok's separate title field (90 characters max). */
+export function tiktokTitle(area: RoundupArea): string {
+  return `🏡 ${area.si} කුලියට ගෙවල් | Homes for rent in ${area.name}`.slice(0, 90);
 }
