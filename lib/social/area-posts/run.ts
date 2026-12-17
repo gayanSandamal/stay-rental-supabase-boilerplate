@@ -85,7 +85,7 @@ export function roundupImageUrl(slotKey: string): string {
  * by URL, and a slot can be prepared (and fetched) hours before it posts, so
  * without this a redesign would publish the old pictures.
  */
-export const SLIDE_DESIGN_VERSION = 3;
+export const SLIDE_DESIGN_VERSION = 4;
 
 /** Collage, home 1..count, then the closing slide (count + 1) — the carousel, in order. */
 export function roundupImageUrls(slotKey: string, count: number): string[] {
