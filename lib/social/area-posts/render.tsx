@@ -13,6 +13,7 @@ import { fetchOriginal } from '@/lib/images/store';
 import { loadSharp } from '@/lib/images/process';
 import { SOCIAL_IMAGE_HEIGHT as H, SOCIAL_IMAGE_WIDTH as W } from '@/lib/social/config';
 import type { RoundupArea } from './areas';
+import { headlineFor } from './headline';
 import { formatRent, homeLabel, listingCode, rentRange, type RoundupCard } from './pick';
 
 const TEAL = '#0F5C5A';
@@ -239,13 +240,14 @@ function Tile({ box, card, src, n }: { box: Box; card: RoundupCard; src: string;
 }
 
 export interface RenderInput {
+  slotKey: string;
   area: RoundupArea;
   cards: RoundupCard[];
   layout: number;
 }
 
 /** The finished collage as JPEG bytes. Throws RoundupPhotoError if a photo is gone. */
-export async function renderRoundup({ area, cards, layout }: RenderInput): Promise<Buffer> {
+export async function renderRoundup({ slotKey, area, cards, layout }: RenderInput): Promise<Buffer> {
   const boxes = layoutBoxes(layout);
   if (cards.length < boxes.length) throw new Error(`Need ${boxes.length} listings, got ${cards.length}`);
   const theme = THEMES[layout % THEMES.length];
@@ -255,7 +257,9 @@ export async function renderRoundup({ area, cards, layout }: RenderInput): Promi
   const srcs: string[] = [];
   for (let i = 0; i < boxes.length; i++) srcs.push(await tilePhoto(cards[i].photoUrl, boxes[i].w, boxes[i].h));
 
-  const titleSize = area.name.length > 30 ? 54 : 66;
+  const headline = headlineFor(slotKey, area, cards);
+  const bigSize = headline.big.length <= 18 ? 84 : headline.big.length <= 22 ? 74 : 64;
+  const kickerSize = headline.kicker.length > 52 ? 20 : 24;
   const png = await new ImageResponse(
     (
       <div
@@ -268,24 +272,25 @@ export async function renderRoundup({ area, cards, layout }: RenderInput): Promi
           fontFamily: 'Manrope',
         }}
       >
-        <div style={{ position: 'absolute', left: PAD, top: 48, right: PAD, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', color: theme.accent, fontSize: 24, fontWeight: 700, letterSpacing: 6 }}>
-            EASY RENT · HOMES FOR RENT IN
+        <div style={{ position: 'absolute', left: PAD, top: 44, right: PAD, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', color: theme.title, fontSize: kickerSize, fontWeight: 700, letterSpacing: 2 }}>
+            {headline.kicker}
           </div>
           <div
             style={{
               display: 'flex',
-              color: theme.title,
-              fontSize: titleSize,
+              color: theme.accent,
+              fontSize: bigSize,
               fontWeight: 700,
-              lineHeight: 1.08,
+              lineHeight: 1.05,
               marginTop: 14,
+              letterSpacing: -1,
             }}
           >
-            {area.name}
+            {headline.big}
           </div>
-          <div style={{ display: 'flex', color: theme.sub, fontSize: 32, fontWeight: 500, marginTop: 16 }}>
-            {`${cards.length} homes · ${rentRange(cards)} a month`}
+          <div style={{ display: 'flex', color: theme.sub, fontSize: 30, fontWeight: 500, marginTop: 16 }}>
+            {`${cards.length} homes · ${rentRange(cards)} a month · easyrent.lk`}
           </div>
         </div>
 
@@ -305,7 +310,7 @@ export async function renderRoundup({ area, cards, layout }: RenderInput): Promi
           }}
         >
           <div style={{ display: 'flex', color: theme.footer, fontSize: 25, fontWeight: 500 }}>
-            {`Swipe for homes 1–${cards.length} »  Search the EZR code on easyrent.lk`}
+            {`Swipe » homes 1–${cards.length}, then how to get alerts`}
           </div>
           <div style={{ display: 'flex', color: theme.accent, fontSize: 36, fontWeight: 700 }}>easyrent.lk</div>
         </div>
@@ -478,5 +483,122 @@ export async function renderSlide({ card, n, total }: SlideInput): Promise<Buffe
     { width: W, height: H, fonts: await fonts() }
   ).arrayBuffer();
 
+  return toJpeg(png);
+}
+
+
+// --- the closing slide -----------------------------------------------------
+
+export interface CtaInput {
+  area: RoundupArea;
+  /** Active homes in the area, for "see all N+". */
+  areaTotal: number;
+  /** `easyrent.lk/rentals/<page>` when that page is live, else `easyrent.lk/listings`. */
+  seeAllPath: string;
+}
+
+// The badge is an arrow, not a number: numbers on this carousel mean homes 1–4.
+function CtaRow({ title, body, link }: { title: string; body: string; link: string }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        padding: '34px 30px',
+        borderRadius: 28,
+        backgroundColor: 'rgba(255,255,255,0.08)',
+      }}
+    >
+      <div
+        style={{
+          width: 84,
+          height: 84,
+          borderRadius: 84,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: GOLD,
+          color: STRONG,
+          fontSize: 44,
+          fontWeight: 700,
+          flexShrink: 0,
+        }}
+      >
+        →
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 28, width: W - PAD * 2 - 32 - 60 - 84 - 28 }}>
+        <div style={{ display: 'flex', color: '#FFFFFF', fontSize: 46, fontWeight: 700, lineHeight: 1.15 }}>{title}</div>
+        <div style={{ display: 'flex', color: 'rgba(255,255,255,0.85)', fontSize: 31, fontWeight: 500, marginTop: 10, lineHeight: 1.3 }}>
+          {body}
+        </div>
+        <div style={{ display: 'flex', color: GOLD, fontSize: 38, fontWeight: 700, marginTop: 14 }}>{link}</div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The last slide: where to go next. NO WhatsApp alerts — saved-search alerts
+ * are EMAIL only (a WhatsApp account's address has no MX record, and
+ * savedSearches.whatsappAlerts is read by nothing). See CLAUDE.md, renter
+ * registration.
+ */
+export async function renderCta({ area, areaTotal, seeAllPath }: CtaInput): Promise<Buffer> {
+  const png = await new ImageResponse(
+    (
+      <div
+        style={{
+          width: W,
+          height: H,
+          display: 'flex',
+          flexDirection: 'column',
+          backgroundColor: TEAL,
+          fontFamily: 'Manrope',
+          padding: `${PAD + 30}px ${PAD + 16}px`,
+          position: 'relative',
+        }}
+      >
+        <div style={{ display: 'flex', color: GOLD, fontSize: 26, fontWeight: 700, letterSpacing: 6 }}>EASY RENT</div>
+        <div style={{ display: 'flex', color: '#FFFFFF', fontSize: 92, fontWeight: 700, lineHeight: 1.05, marginTop: 18, letterSpacing: -2 }}>
+          Didn’t find the one?
+        </div>
+        <div style={{ display: 'flex', color: 'rgba(255,255,255,0.85)', fontSize: 34, fontWeight: 500, marginTop: 18 }}>
+          {areaTotal > 4 ? `${areaTotal}+ homes in ${area.name} are waiting.` : `More homes in ${area.name} and nearby.`}
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-around', flexGrow: 1, marginBottom: 70 }}>
+        <CtaRow title="See every home in the area" body="Photos, rent, details and contact numbers." link={seeAllPath} />
+        <CtaRow
+          title="Get alerts for new homes"
+          body="Save a search for your area and we’ll email you when a match is listed."
+          link="easyrent.lk → Save this search"
+        />
+        <CtaRow
+          title="Renting out your place?"
+          body="List it on Easy Rent free. Send the details on WhatsApp."
+          link="WhatsApp 077 071 1939"
+        />
+        </div>
+
+        <div
+          style={{
+            position: 'absolute',
+            left: PAD + 16,
+            right: PAD + 16,
+            bottom: 52,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', color: 'rgba(255,255,255,0.78)', fontSize: 26, fontWeight: 500 }}>
+            Follow us for new homes every morning and evening
+          </div>
+          <div style={{ display: 'flex', color: GOLD, fontSize: 40, fontWeight: 700 }}>easyrent.lk</div>
+        </div>
+      </div>
+    ),
+    { width: W, height: H, fonts: await fonts() }
+  ).arrayBuffer();
   return toJpeg(png);
 }

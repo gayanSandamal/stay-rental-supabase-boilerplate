@@ -19,6 +19,7 @@ import {
 } from '@/lib/social/area-posts/caption';
 import { featureChips, homeLabel, rankCandidates, rentRange, type Candidate } from '@/lib/social/area-posts/pick';
 import { factsLine, layoutBoxes, slidePhotoBoxes } from '@/lib/social/area-posts/render';
+import { headlineFor, headlineHooks } from '@/lib/social/area-posts/headline';
 
 const area = (slug: string) => AREAS.find((a) => a.slug === slug)!;
 
@@ -113,6 +114,7 @@ describe('picking listings', () => {
 
 describe('captions', () => {
   const input: CaptionInput = {
+    slotKey: '2026-12-18-am',
     area: area('maharagama'),
     cards: [223, 229, 236, 191].map((id, i) => ({
       id,
@@ -161,6 +163,7 @@ describe('captions', () => {
 
 describe('bilingual, numbered captions', () => {
   const base: Omit<CaptionInput, 'cards'> = {
+    slotKey: '2026-12-17-pm',
     area: area('nugegoda'),
     areaTotal: 9,
     baseUrl: 'https://easyrent.lk',
@@ -176,10 +179,11 @@ describe('bilingual, numbered captions', () => {
 
   it('puts Sinhala first, then English', () => {
     for (const text of [facebookCaption(input), instagramCaption(input), tiktokCaption(input)]) {
-      const si = text.indexOf('ප්‍රදේශයේ කුලියට ගෙවල්');
-      const en = text.indexOf('Homes for rent in Nugegoda');
-      expect(si).toBeGreaterThanOrEqual(0);
-      expect(en).toBeGreaterThan(si);
+      const heads = text.split('\n').filter((l) => l.startsWith('🏡 '));
+      expect(heads).toHaveLength(2);
+      expect(heads[0]).toMatch(/[\u0D80-\u0DFF]/);
+      expect(heads[1]).toContain('Nugegoda & Kohuwala');
+      expect(heads[1]).not.toMatch(/[\u0D80-\u0DFF]/);
     }
   });
 
@@ -207,6 +211,79 @@ describe('bilingual, numbered captions', () => {
   it('gives the rent range for the cover', () => {
     expect(rentRange(cards)).toBe('LKR 45,000 – 150,000');
     expect(rentRange([cards[0]])).toBe('LKR 85,000');
+  });
+});
+
+describe('cover headline', () => {
+  const mk = (rents: number[], beds: number[], type = 'house') =>
+    rents.map((rent, i) => ({
+      id: i + 1,
+      city: 'Nugegoda',
+      propertyType: type,
+      bedrooms: beds[i],
+      rent,
+      photoUrl: '',
+      photoUrls: [],
+      bathrooms: null,
+      areaSqft: null,
+      priceNegotiable: false,
+      features: [],
+    }));
+  const a = area('nugegoda');
+
+  it('only makes claims true of the four homes shown', () => {
+    const cards = mk([80_500, 120_000, 185_000, 299_999], [3, 4, 3, 5]);
+    const hooks = headlineHooks('2026-12-18-pm', a, cards);
+    const big = hooks.map((h) => h.big);
+    expect(big).toContain('From Rs. 80,000/month'); // floored: 80,500 >= 80,000
+    expect(big).toContain('Up to Rs. 300,000/month'); // ceiled: 299,999 <= 300,000
+    expect(big).toContain('4 homes to rent tonight');
+    expect(big).toContain('3+ bedrooms, all 4');
+    expect(hooks[0].kicker).toBe('HOUSES FOR RENT IN NUGEGODA & KOHUWALA');
+  });
+
+  it('drops the bedroom hook when one home is smaller, and says Homes when not all are houses', () => {
+    const cards = mk([60_000, 70_000, 80_000, 90_000], [2, 3, 3, 3]);
+    cards[1].propertyType = 'apartment';
+    const hooks = headlineHooks('2026-12-18-am', a, cards);
+    expect(hooks.map((h) => h.big)).not.toContain('2+ bedrooms, all 4');
+    expect(hooks.some((h) => /bedroom/.test(h.big))).toBe(false);
+    expect(hooks[0].kicker.startsWith('HOMES FOR RENT')).toBe(true);
+    expect(hooks.find((h) => /today/.test(h.big))).toBeTruthy();
+  });
+
+  it('leads differently on consecutive visits to the same area', () => {
+    const cards = mk([80_000, 120_000, 185_000, 300_000], [3, 4, 3, 5]);
+    // Nugegoda comes round every 6 slots.
+    const visits = ['2026-12-17-pm', '2026-12-20-pm', '2026-12-23-pm', '2026-12-26-pm'];
+    const leads = visits.map((s) => headlineFor(s, a, cards).big);
+    expect(new Set(leads).size).toBe(leads.length);
+  });
+
+  it('stays short enough for one line, has Sinhala, and keeps to the copy rules', () => {
+    for (const slug of AREAS.map((x) => x.slug)) {
+      for (const h of headlineHooks('2026-12-18-pm', area(slug), mk([45_000, 99_000, 150_000, 1_250_000], [3, 3, 4, 6]))) {
+        expect(h.big.length).toBeLessThanOrEqual(25);
+        expect(h.si).toMatch(/[\u0D80-\u0DFF]/);
+        expect(`${h.big} ${h.en} ${h.kicker}`).not.toMatch(/affordable|budget|cheap|commission|broker|direct from owner|100% free|\bnew\b/i);
+      }
+    }
+  });
+});
+
+describe('captions promise only what exists', () => {
+  it('offers email alerts, never WhatsApp alerts', () => {
+    const cards = [1, 2, 3, 4].map((id) => ({
+      id, city: 'Malabe', propertyType: 'house', bedrooms: 3, rent: 90_000,
+      photoUrl: '', photoUrls: [], bathrooms: null, areaSqft: null, priceNegotiable: false, features: [],
+    }));
+    const input: CaptionInput = { slotKey: '2026-12-18-pm', area: area('malabe'), cards, areaTotal: 8, baseUrl: 'https://easyrent.lk', areaUrl: null };
+    for (const text of [facebookCaption(input), instagramCaption(input), tiktokCaption(input)]) {
+      expect(text).toContain('email you');
+      expect(text).toContain('ඊමේල්');
+      expect(text).not.toMatch(/whatsapp (alert|notif)/i);
+      expect(text).toContain('last slide');
+    }
   });
 });
 

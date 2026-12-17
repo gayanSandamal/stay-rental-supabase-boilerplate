@@ -2,7 +2,8 @@
  * One slot of the area roundup, public:
  *
  *   <slot>.jpg     the collage (slide 1), homes numbered 1–4
- *   <slot>-<n>.jpg home n on its own slide (slides 2–5)
+ *   <slot>-<n>.jpg home n on its own slide (slides 2–5); n = 5 is the
+ *                  closing slide (see more, email alerts, list free)
  *   <slot>.json    the slide URLs and every caption — what the TikTok laptop
  *                  task reads so it posts exactly what Facebook/Instagram get
  *
@@ -17,7 +18,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isSlotKey, AREAS } from '@/lib/social/area-posts/areas';
 import { facebookCaption, instagramCaption, tiktokCaption, tiktokTitle } from '@/lib/social/area-posts/caption';
 import { cardsForIds, findSlot, parseIds } from '@/lib/social/area-posts/data';
-import { renderRoundup, renderSlide, RoundupPhotoError } from '@/lib/social/area-posts/render';
+import { renderCta, renderRoundup, renderSlide, RoundupPhotoError } from '@/lib/social/area-posts/render';
+import { headlineFor } from '@/lib/social/area-posts/headline';
 import { ImageToolchainUnavailableError } from '@/lib/images/process';
 
 export const dynamic = 'force-dynamic';
@@ -41,16 +43,17 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
   const cards = await cardsForIds(parseIds(row.listingIds));
   if (!cards) return notFound();
-  if (n > cards.length || (n > 0 && ext.toLowerCase() === 'json')) return notFound();
+  if (n > cards.length + 1 || (n > 0 && ext.toLowerCase() === 'json')) return notFound();
 
   if (ext.toLowerCase() === 'json') {
     const { captionInputFor, roundupImageUrls } = await import('@/lib/social/area-posts/run');
-    const input = await captionInputFor(area, cards);
+    const input = await captionInputFor(slotKey, area, cards);
     return NextResponse.json(
       {
         slotKey,
         status: row.status,
         area: { slug: area.slug, name: area.name, si: area.si },
+        headline: headlineFor(slotKey, area, cards),
         listings: cards.map((c, i) => ({ n: i + 1, id: c.id, code: `EZR${c.id}` })),
         slides: roundupImageUrls(slotKey, cards.length),
         captions: {
@@ -65,10 +68,15 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   }
 
   try {
-    const jpeg =
-      n === 0
-        ? await renderRoundup({ area, cards, layout: row.layout })
-        : await renderSlide({ card: cards[n - 1], n, total: cards.length });
+    let jpeg: Buffer;
+    if (n === 0) jpeg = await renderRoundup({ slotKey, area, cards, layout: row.layout });
+    else if (n <= cards.length) jpeg = await renderSlide({ card: cards[n - 1], n, total: cards.length });
+    else {
+      const { captionInputFor } = await import('@/lib/social/area-posts/run');
+      const input = await captionInputFor(slotKey, area, cards);
+      const seeAllPath = (input.areaUrl ?? `${input.baseUrl.replace(/\/+$/, '')}/listings`).replace(/^https?:\/\/(www\.)?/, '');
+      jpeg = await renderCta({ area, areaTotal: input.areaTotal, seeAllPath });
+    }
     return new NextResponse(new Uint8Array(jpeg), {
       status: 200,
       headers: {

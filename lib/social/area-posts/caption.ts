@@ -1,7 +1,8 @@
 /**
  * Captions for the area roundup carousel. Pure.
  *
- * The carousel is: slide 1 = the collage, slides 2–5 = homes 1–4. Every home
+ * The carousel is: slide 1 = the collage, slides 2–5 = homes 1–4, then a
+ * closing slide (see more, email alerts, list free). Every home
  * carries the same number on the collage, on its own slide and in the caption,
  * so "3️⃣" in the text is always the tile marked 3 and the fourth slide.
  *
@@ -18,6 +19,7 @@
 
 import { CITIES } from '@/lib/intake/parser/gazetteer';
 import type { RoundupArea } from './areas';
+import { headlineFor } from './headline';
 import { formatRent, homeLabel, listingCode, type RoundupCard } from './pick';
 
 export const EASY_RENT_WHATSAPP = '077 071 1939';
@@ -70,12 +72,19 @@ function englishLines(cards: RoundupCard[]): string {
     .join('\n');
 }
 
-const SWIPE_SI = '➡️ එක් එක් ගෙදර ඡායාරූප සහ විස්තර බලන්න ස්වයිප් කරන්න. ඡායාරූපයේ ඇති අංකය මෙම ලැයිස්තුවේ අංකයට ගැළපේ.';
-const SWIPE_EN = '➡️ Swipe for each home’s photos and details. The number on each picture matches the list.';
-const FREE_SI = `ඔබේ ගෙදර කුලියට දෙන්නද? Easy Rent එකේ දැන්වීම් පළ කිරීම නොමිලේ. WhatsApp: ${EASY_RENT_WHATSAPP}`;
-const FREE_EN = `Renting out your place? Listing it on Easy Rent is free. WhatsApp: ${EASY_RENT_WHATSAPP}`;
+const swipeSi = (n: number) =>
+  `➡️ ස්වයිප් කරලා ගෙවල් 1–${n} එකින් එක බලන්න. ඡායාරූපයේ ඇති අංකය මෙම ලැයිස්තුවේ අංකයට ගැළපේ. අවසාන ස්ලයිඩයේ තවත් ගෙවල් සොයන හැටි තියෙනවා.`;
+const swipeEn = (n: number) =>
+  `➡️ Swipe through homes 1–${n}; the number on each picture matches the list. The last slide shows how to find more.`;
+// Saved-search alerts are EMAIL only — never promise WhatsApp alerts (CLAUDE.md, renter registration).
+const ALERTS_SI = '🔔 easyrent.lk හි ඔබේ ප්‍රදේශයට සෙවුමක් සේව් කරන්න. අලුත් ගෙයක් දැම්මම අපි ඊමේල් එකක් එවනවා.';
+const ALERTS_EN = '🔔 Save a search for your area on easyrent.lk and we’ll email you when a new home is listed.';
+const FREE_SI = `🏠 ඔබේ ගෙදර කුලියට දෙන්නද? Easy Rent එකේ දැන්වීම් පළ කිරීම නොමිලේ. WhatsApp: ${EASY_RENT_WHATSAPP}`;
+const FREE_EN = `🏠 Renting out your place? Listing it on Easy Rent is free. WhatsApp: ${EASY_RENT_WHATSAPP}`;
 
 export interface CaptionInput {
+  /** The slot — picks the headline hook. */
+  slotKey: string;
   area: RoundupArea;
   cards: RoundupCard[];
   /** Active listings in the area — the "see all N+" figure. */
@@ -86,16 +95,16 @@ export interface CaptionInput {
 }
 
 function sinhalaBlock(input: CaptionInput, howTo: string): string {
-  return [
-    `🏡 ${input.area.si} ප්‍රදේශයේ කුලියට ගෙවල්`,
-    sinhalaLines(input.cards),
-    `${SWIPE_SI}\n${howTo}`,
-  ].join('\n\n');
+  const h = headlineFor(input.slotKey, input.area, input.cards);
+  return [`🏡 ${h.si}`, sinhalaLines(input.cards), `${swipeSi(input.cards.length)}\n${howTo}`].join('\n\n');
 }
 
 function englishBlock(input: CaptionInput, howTo: string): string {
-  return [`🏡 Homes for rent in ${input.area.name}`, englishLines(input.cards), `${SWIPE_EN}\n${howTo}`].join('\n\n');
+  const h = headlineFor(input.slotKey, input.area, input.cards);
+  return [`🏡 ${h.en}`, englishLines(input.cards), `${swipeEn(input.cards.length)}\n${howTo}`].join('\n\n');
 }
+
+const closing = () => `${ALERTS_SI}\n${ALERTS_EN}\n\n${FREE_SI}\n${FREE_EN}`;
 
 function moreLines(input: CaptionInput): string | null {
   if (input.areaTotal <= input.cards.length) return null;
@@ -111,7 +120,7 @@ export function facebookCaption(input: CaptionInput): string {
     englishBlock(input, '🔗 Each home’s link is below, by number 👇'),
     input.cards.map((c, i) => `${numberEmoji(i)} ${base}/listings/${c.id}`).join('\n'),
     [moreLines(input), `👉 ${seeAll}`].filter(Boolean).join('\n'),
-    `${FREE_SI}\n${FREE_EN}`,
+    closing(),
     hashtags(input.area),
   ].join('\n\n');
 }
@@ -122,7 +131,7 @@ export function instagramCaption(input: CaptionInput): string {
     sinhalaBlock(input, '🔗 Bio එකේ ලින්ක් එකෙන් easyrent.lk වෙත ගොස් EZR අංකය සොයන්න.'),
     englishBlock(input, '🔗 Link in bio → easyrent.lk, then search the EZR code for photos, details and contact numbers.'),
     moreLines(input),
-    `${FREE_SI}\n${FREE_EN}`,
+    closing(),
     hashtags(input.area),
   ]
     .filter(Boolean)
@@ -135,7 +144,7 @@ export function tiktokCaption(input: CaptionInput): string {
     sinhalaBlock(input, '🔗 easyrent.lk වෙත ගොස් EZR අංකය සොයන්න.'),
     englishBlock(input, '🔗 Go to easyrent.lk and search the EZR code for photos, details and contact numbers.'),
     moreLines(input),
-    `${FREE_SI}\n${FREE_EN}`,
+    closing(),
     hashtags(input.area),
   ]
     .filter(Boolean)
