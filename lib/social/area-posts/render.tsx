@@ -13,7 +13,7 @@ import { fetchOriginal } from '@/lib/images/store';
 import { loadSharp } from '@/lib/images/process';
 import { SOCIAL_IMAGE_HEIGHT as H, SOCIAL_IMAGE_WIDTH as W } from '@/lib/social/config';
 import type { RoundupArea } from './areas';
-import { bigLine, headlineFor } from './headline';
+import { headlineFor, type Headline } from './headline';
 import { formatRent, homeLabel, listingCode, rentRange, type RoundupCard } from './pick';
 
 const TEAL = '#0F5C5A';
@@ -24,9 +24,9 @@ const INK = '#1F2933';
 
 const PAD = 44;
 // The header holds a headline of up to three lines that always names the area.
-const GRID_TOP = 340;
+const GRID_TOP = 352;
 export const GRID_W = W - PAD * 2; // 992
-export const GRID_H = 870;
+export const GRID_H = 858;
 const GAP = 16;
 
 interface Box {
@@ -141,6 +141,78 @@ async function tilePhoto(url: string, w: number, h: number): Promise<string> {
     .jpeg({ quality: 82 })
     .toBuffer();
   return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+}
+
+// --- the headline ----------------------------------------------------------
+
+export interface HeadlineToken {
+  w: string;
+  /** The area: drawn in the highlight. */
+  hi: boolean;
+  /** No space before it (punctuation). */
+  tight: boolean;
+}
+
+/**
+ * The big line as unbreakable pieces. The area is ONE piece, so its highlight
+ * never splits across lines; "Rs." stays with its figure ("Rs. 60,000/month");
+ * punctuation is its own tight piece so a comma sits outside the highlight.
+ */
+export function headlineTokens(h: Pick<Headline, 'before' | 'area' | 'after'>): HeadlineToken[] {
+  const out: HeadlineToken[] = [];
+  const plain = (text: string) => {
+    const words = text.split(' ').filter(Boolean);
+    for (let i = 0; i < words.length; i++) {
+      let w = words[i];
+      // "from"/"under" + "Rs." + figure travel together: a price is one piece.
+      if (/^(from|under)$/i.test(w) && /^rs\.?$/i.test(words[i + 1] ?? '') && words[i + 2]) {
+        w = `${w} ${words[i + 1]} ${words[i + 2]}`;
+        i += 2;
+      } else if (/^rs\.?$/i.test(w) && words[i + 1]) w = `${w} ${words[++i]}`;
+      const m = /^([,.;:!?]+)(.*)$/.exec(w);
+      if (m) {
+        out.push({ w: m[1], hi: false, tight: true });
+        if (m[2]) out.push({ w: m[2], hi: false, tight: false });
+      } else out.push({ w, hi: false, tight: false });
+    }
+  };
+  plain(h.before);
+  out.push({ w: h.area, hi: true, tight: false });
+  plain(h.after);
+  return out;
+}
+
+const HEADLINE_WIDTH = W - PAD * 2;
+/** Measured 2026-12-18: Manrope bold headline text runs ~0.465em per character; 0.5 errs wide, which only shrinks the font. */
+const CHAR_EM = 0.5;
+
+/** Lines the tokens wrap to at `size`, wrapping the way the flex row does. */
+export function headlineLines(tokens: HeadlineToken[], size: number): number {
+  const gap = Math.round(size * 0.26);
+  const width = (t: HeadlineToken) => t.w.length * size * CHAR_EM + (t.hi ? 24 : 0);
+  let lines = 1;
+  let x = 0;
+  for (const t of tokens) {
+    const w = width(t);
+    if (x > 0 && !t.tight && x + gap + w > HEADLINE_WIDTH) {
+      lines++;
+      x = w;
+    } else x += (x > 0 && !t.tight ? gap : 0) + w;
+  }
+  return lines;
+}
+
+/**
+ * The largest size that keeps the headline to two lines. The area and the
+ * price are unbreakable pieces, so a long pair ("…in Nugegoda & Kohuwala from
+ * Rs. 150,000/month") cannot be two lines at a readable size; it gets three at
+ * 60px rather than two at a size nobody reads on a phone. The header has room
+ * for three.
+ */
+export function headlineSize(tokens: HeadlineToken[]): number {
+  for (const size of [80, 72, 66, 60]) if (headlineLines(tokens, size) <= 2) return size;
+  for (const size of [60, 56]) if (headlineLines(tokens, size) <= 3) return size;
+  return 52;
 }
 
 // --- the picture -----------------------------------------------------------
@@ -259,20 +331,8 @@ export async function renderRoundup({ slotKey, area, cards, layout }: RenderInpu
   for (let i = 0; i < boxes.length; i++) srcs.push(await tilePhoto(cards[i].photoUrl, boxes[i].w, boxes[i].h));
 
   const headline = headlineFor(slotKey, area, cards);
-  const len = bigLine(headline).length;
-  const bigSize = len <= 40 ? 80 : len <= 52 ? 70 : 62;
-  // One box per word so the area's words can take the highlight and still
-  // wrap like ordinary text. Punctuation sticks to the word before it.
-  const words: { w: string; hi: boolean }[] = [];
-  const push = (text: string, hi: boolean) => {
-    for (const w of text.split(' ').filter(Boolean)) {
-      if (/^[,.;:!?]/.test(w) && words.length) words[words.length - 1].w += w;
-      else words.push({ w, hi });
-    }
-  };
-  push(headline.before, false);
-  push(headline.area, true);
-  push(headline.after, false);
+  const words = headlineTokens(headline);
+  const bigSize = headlineSize(words);
   const gap = Math.round(bigSize * 0.26);
   // On the light theme a teal word next to dark-teal words is no highlight at
   // all, so the area gets a gold marker there; dark themes colour it gold.
@@ -305,26 +365,20 @@ export async function renderRoundup({ slotKey, area, cards, layout }: RenderInpu
             }}
           >
             {words.map(({ w, hi }, i) => {
-              const nextHi = words[i + 1]?.hi ?? false;
+              // Punctuation hugs the word before it, outside any highlight.
+              const marginRight = words[i + 1]?.tight ? 0 : gap;
               if (hi && marker) {
                 return (
                   <div
                     key={i}
-                    style={{
-                      display: 'flex',
-                      color: STRONG,
-                      backgroundColor: GOLD,
-                      // Touching boxes make one continuous marker across the area's words.
-                      padding: `0 ${nextHi ? Math.round(gap / 2) : 10}px 0 ${i > 0 && words[i - 1].hi ? Math.round(gap / 2) : 10}px`,
-                      marginRight: nextHi ? 0 : gap,
-                    }}
+                    style={{ display: 'flex', color: STRONG, backgroundColor: GOLD, padding: '0 12px', marginRight }}
                   >
                     {w}
                   </div>
                 );
               }
               return (
-                <div key={i} style={{ display: 'flex', color: hi ? theme.accent : theme.title, marginRight: gap }}>
+                <div key={i} style={{ display: 'flex', color: hi ? theme.accent : theme.title, marginRight }}>
                   {w}
                 </div>
               );

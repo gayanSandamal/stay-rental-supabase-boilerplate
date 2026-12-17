@@ -11,7 +11,8 @@ import { isSlotKey, slotKeyFor } from '@/lib/social/area-posts/areas';
  * is derived from the clock, so the retry lands on the same slot; a slot that
  * already posted returns `skipped`. `?slot=YYYY-MM-DD-am|pm` overrides it for
  * a manual run (still behind CRON_SECRET). `&prepare=1` only picks that
- * slot's listings (status 'prepared') and publishes nothing.
+ * slot's listings (status 'prepared') and publishes nothing; `&force=1` re-picks
+ * a slot that is still 'prepared' and has published nothing.
  *
  * Responds 500 when a slot fails, so `pnpm cron:setup-supabase --status`
  * shows it.
@@ -41,7 +42,8 @@ export async function GET(request: NextRequest) {
   try {
     const { runAreaRoundup, prepareSlot } = await import('@/lib/social/area-posts/run');
     if (request.nextUrl.searchParams.get('prepare') === '1') {
-      return NextResponse.json({ ok: true, slotKey, prepared: await prepareSlot(slotKey) });
+      const force = request.nextUrl.searchParams.get('force') === '1';
+      return NextResponse.json({ ok: true, slotKey, prepared: await prepareSlot(slotKey, { force, deadline: Date.now() + 100_000 }) });
     }
     const outcome = await runAreaRoundup(slotKey);
     return NextResponse.json({ ok: outcome.status !== 'failed', ...outcome }, {

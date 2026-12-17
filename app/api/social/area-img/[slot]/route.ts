@@ -17,7 +17,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isSlotKey, AREAS } from '@/lib/social/area-posts/areas';
 import { facebookCaption, instagramCaption, tiktokCaption, tiktokTitle } from '@/lib/social/area-posts/caption';
-import { cardsForIds, findSlot, parseIds } from '@/lib/social/area-posts/data';
+import { cardsForIds, findSlot, parseIds, parsePicks } from '@/lib/social/area-posts/data';
 import { renderCta, renderRoundup, renderSlide, RoundupPhotoError } from '@/lib/social/area-posts/render';
 import { bigLine, headlineFor } from '@/lib/social/area-posts/headline';
 import { ImageToolchainUnavailableError } from '@/lib/images/process';
@@ -41,7 +41,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const area = row && AREAS.find((a) => a.slug === row.areaSlug);
   if (!row || !area) return notFound();
 
-  const cards = await cardsForIds(parseIds(row.listingIds));
+  const cards = await cardsForIds(parseIds(row.listingIds), parsePicks(row.photoPicks));
   if (!cards) return notFound();
   if (n > cards.length + 1 || (n > 0 && ext.toLowerCase() === 'json')) return notFound();
 
