@@ -8,9 +8,9 @@
  * reuses the slot's original listings so Facebook and Instagram always show
  * the same collage.
  *
- * Each post is a CAROUSEL: the collage (homes numbered 1–4), then one slide
- * per home with its price and facts, in the same order as the caption's
- * numbered lines.
+ * Each post is a CAROUSEL: the collage (homes numbered 1–4, with a headline),
+ * then one slide per home with its price and facts, in the same order as the
+ * caption's numbered lines, then a closing slide (see more, alerts, list free).
  *
  * Slots are PREPARED ahead: every run also picks the listings for the next
  * PREPARE_AHEAD slots (status 'prepared'), so the TikTok laptop task, which
@@ -79,9 +79,20 @@ export function roundupImageUrl(slotKey: string): string {
   return `${imgBase()}/${slotKey}.jpg`;
 }
 
-/** Collage first, then home 1..count — the carousel, in order. */
+/**
+ * Bumped whenever the slides' design changes. The images are cached for a day
+ * by URL, and a slot can be prepared (and fetched) hours before it posts, so
+ * without this a redesign would publish the old pictures.
+ */
+export const SLIDE_DESIGN_VERSION = 2;
+
+/** Collage, home 1..count, then the closing slide (count + 1) — the carousel, in order. */
 export function roundupImageUrls(slotKey: string, count: number): string[] {
-  return [roundupImageUrl(slotKey), ...Array.from({ length: count }, (_, i) => `${imgBase()}/${slotKey}-${i + 1}.jpg`)];
+  const v = `?v=${SLIDE_DESIGN_VERSION}`;
+  return [
+    `${roundupImageUrl(slotKey)}${v}`,
+    ...Array.from({ length: count + 1 }, (_, i) => `${imgBase()}/${slotKey}-${i + 1}.jpg${v}`),
+  ];
 }
 
 interface Selection {
@@ -192,7 +203,7 @@ async function claim(slotKey: string, existing: SocialAreaPost | null, fresh: Se
 async function warmImages(urls: string[]): Promise<string | null> {
   // Sequential: each render decodes up to three full-size photos.
   for (const url of urls) {
-    const name = url.slice(url.lastIndexOf('/') + 1);
+    const name = url.slice(url.lastIndexOf('/') + 1).replace(/\?.*$/, '');
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(45_000) });
       if (!res.ok) return `${name} returned HTTP ${res.status}`;
@@ -228,8 +239,8 @@ export async function runAreaRoundup(slotKey: string): Promise<RoundupOutcome> {
 }
 
 /** Everything the caption needs beyond the cards. Shared with the .json manifest. */
-export async function captionInputFor(area: RoundupArea, cards: RoundupCard[]): Promise<CaptionInput> {
-  return { area, cards, areaTotal: await areaTotal(area), baseUrl: baseUrl(), areaUrl: await areaPageUrl(area) };
+export async function captionInputFor(slotKey: string, area: RoundupArea, cards: RoundupCard[]): Promise<CaptionInput> {
+  return { slotKey, area, cards, areaTotal: await areaTotal(area), baseUrl: baseUrl(), areaUrl: await areaPageUrl(area) };
 }
 
 async function runSlot(slotKey: string): Promise<RoundupOutcome> {
@@ -278,7 +289,7 @@ async function runSlot(slotKey: string): Promise<RoundupOutcome> {
   const warmError = await warmImages(imageUrls);
   if (warmError) return fail(warmError);
 
-  const captionInput = await captionInputFor(area, cards);
+  const captionInput = await captionInputFor(slotKey, area, cards);
   const landing = captionInput.areaUrl ?? `${baseUrl().replace(/\/+$/, '')}/listings`;
 
   const platforms: Partial<Record<Platform, PlatformResult>> = {};
