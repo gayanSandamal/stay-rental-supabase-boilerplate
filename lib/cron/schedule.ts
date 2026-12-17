@@ -97,6 +97,15 @@ export const CRON_JOBS: CronJob[] = [
     // credential readout have no single queue worth mirroring.
     wakeWhen: { flag: 'enableSocialAutoPublish' },
   },
+  {
+    path: '/api/cron/area-social-posts',
+    // 06:30 and 17:30 Colombo (UTC+5:30), the commute peaks, when people
+    // scroll on the train and bus. :30 retries a slot that failed or
+    // half-posted; a slot that already posted returns at once.
+    schedule: '0,30 1,12 * * *',
+    runner: 'supabase',
+    wakeWhen: { flag: 'enableAreaSocialPosts' },
+  },
   { path: '/api/cron/expire-listings', schedule: '*/15 * * * *', runner: 'supabase' },
   {
     path: '/api/cron/refresh-suggestions',

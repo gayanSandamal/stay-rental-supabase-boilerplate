@@ -1,0 +1,114 @@
+/**
+ * Database reads for the area roundup. Strictly sequential queries — the pool
+ * is `max: 1` behind the transaction pooler (see commit a3ac4f9).
+ */
+
+import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { db } from '@/lib/db/drizzle';
+import { listings, socialAreaPosts, type SocialAreaPost } from '@/lib/db/schema';
+import { publishablePhotos } from '@/lib/social/images';
+import { AREAS } from './areas';
+import { RECENT_POSTS_WINDOW, type Candidate, type RoundupCard } from './pick';
+
+const listingColumns = {
+  id: true,
+  city: true,
+  propertyType: true,
+  bedrooms: true,
+  rentPerMonth: true,
+  photos: true,
+  photosManifest: true,
+  publishedAt: true,
+  status: true,
+} as const;
+
+type ListingRow = {
+  id: number;
+  city: string;
+  propertyType: string | null;
+  bedrooms: number;
+  rentPerMonth: string | null;
+  photos: string | null;
+  photosManifest: string | null;
+  publishedAt: Date | null;
+};
+
+export interface CandidateWithCover extends Candidate {
+  cover: string | null;
+}
+
+function toCandidate(row: ListingRow): CandidateWithCover {
+  const photos = publishablePhotos(row);
+  return {
+    id: row.id,
+    city: row.city,
+    propertyType: row.propertyType,
+    bedrooms: row.bedrooms,
+    rent: row.rentPerMonth === null ? null : Number(row.rentPerMonth),
+    photoCount: photos.length,
+    publishedAt: row.publishedAt,
+    cover: photos[0] ?? null,
+  };
+}
+
+/** Every ACTIVE listing in any roundup town, whatever its type or rent. */
+export async function loadAreaCandidates(): Promise<CandidateWithCover[]> {
+  const towns = [...new Set(AREAS.flatMap((a) => a.cities.map((c) => c.toLowerCase())))];
+  const rows = await db.query.listings.findMany({
+    where: and(eq(listings.status, 'active'), inArray(sql`lower(${listings.city})`, towns)),
+    columns: listingColumns,
+  });
+  return rows.map(toCandidate);
+}
+
+/** Listing ids shown in the last few roundups, excluding this slot's own row. */
+export async function recentlyShownIds(slotKey: string): Promise<Set<number>> {
+  const rows = await db
+    .select({ listingIds: socialAreaPosts.listingIds })
+    .from(socialAreaPosts)
+    .where(ne(socialAreaPosts.slotKey, slotKey))
+    .orderBy(desc(socialAreaPosts.createdAt))
+    .limit(RECENT_POSTS_WINDOW);
+  return new Set(rows.flatMap((r) => parseIds(r.listingIds)));
+}
+
+export function parseIds(raw: string): number[] {
+  try {
+    const v = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter((n): n is number => Number.isInteger(n)) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function findSlot(slotKey: string): Promise<SocialAreaPost | null> {
+  const row = await db.query.socialAreaPosts.findFirst({ where: eq(socialAreaPosts.slotKey, slotKey) });
+  return row ?? null;
+}
+
+/**
+ * Tiles for these listings, in the given order — or null if any is no longer
+ * active or has lost its photos. A collage never shows a home that is gone.
+ */
+export async function cardsForIds(ids: number[]): Promise<RoundupCard[] | null> {
+  if (!ids.length) return null;
+  const rows = await db.query.listings.findMany({
+    where: and(inArray(listings.id, ids), eq(listings.status, 'active')),
+    columns: listingColumns,
+  });
+  const byId = new Map(rows.map((r) => [r.id, toCandidate(r)]));
+  const cards: RoundupCard[] = [];
+  for (const id of ids) {
+    const c = byId.get(id);
+    if (!c?.cover || c.rent === null) return null;
+    cards.push({
+      id: c.id,
+      city: c.city,
+      propertyType: c.propertyType ?? 'house',
+      bedrooms: c.bedrooms,
+      rent: c.rent,
+      photoUrl: c.cover,
+    });
+  }
+  return cards;
+}

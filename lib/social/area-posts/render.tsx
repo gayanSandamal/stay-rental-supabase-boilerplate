@@ -1,0 +1,292 @@
+/**
+ * The roundup collage: four listings on one 1080×1350 (4:5) JPEG.
+ *
+ * Drawn with next/og (satori) because it ships its own text renderer — sharp's
+ * SVG text depends on system fonts, which a Vercel function does not have.
+ * satori cannot decode WebP, and our derived photos are WebP, so every photo is
+ * cropped to its tile with sharp first and handed over as a JPEG data URL.
+ * The PNG satori produces is re-encoded as JPEG: Instagram accepts nothing else.
+ */
+
+import { ImageResponse } from 'next/og';
+import { fetchOriginal } from '@/lib/images/store';
+import { loadSharp } from '@/lib/images/process';
+import { SOCIAL_IMAGE_HEIGHT as H, SOCIAL_IMAGE_WIDTH as W } from '@/lib/social/config';
+import type { RoundupArea } from './areas';
+import { formatRent, homeLabel, listingCode, type RoundupCard } from './pick';
+
+const TEAL = '#0F5C5A';
+const STRONG = '#0A4240';
+const GOLD = '#F2B530';
+const PAPER = '#F6F3EC';
+const INK = '#1F2933';
+
+const PAD = 44;
+const GRID_TOP = 300;
+const GRID_W = W - PAD * 2; // 992
+const GRID_H = 910;
+const GAP = 16;
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  hero: boolean;
+}
+
+/** Tile geometry per layout, relative to the grid's top-left. Four boxes each. */
+export function layoutBoxes(layout: number): Box[] {
+  switch (layout % 3) {
+    case 0: {
+      // One wide hero, three below.
+      const heroH = 520;
+      const w = Math.floor((GRID_W - GAP * 2) / 3);
+      const h = GRID_H - heroH - GAP;
+      return [
+        { x: 0, y: 0, w: GRID_W, h: heroH, hero: true },
+        ...[0, 1, 2].map((i) => ({ x: i * (w + GAP), y: heroH + GAP, w, h, hero: false })),
+      ];
+    }
+    case 1: {
+      // Even 2×2.
+      const w = Math.floor((GRID_W - GAP) / 2);
+      const h = Math.floor((GRID_H - GAP) / 2);
+      return [0, 1, 2, 3].map((i) => ({
+        x: (i % 2) * (w + GAP),
+        y: Math.floor(i / 2) * (h + GAP),
+        w,
+        h,
+        hero: false,
+      }));
+    }
+    default: {
+      // Tall hero on the left, three stacked on the right.
+      const heroW = 600;
+      const w = GRID_W - heroW - GAP;
+      const h = Math.floor((GRID_H - GAP * 2) / 3);
+      return [
+        { x: 0, y: 0, w: heroW, h: GRID_H, hero: true },
+        ...[0, 1, 2].map((i) => ({ x: heroW + GAP, y: i * (h + GAP), w, h, hero: false })),
+      ];
+    }
+  }
+}
+
+const THEMES = [
+  { bg: TEAL, title: '#FFFFFF', sub: 'rgba(255,255,255,0.82)', footer: 'rgba(255,255,255,0.78)', accent: GOLD },
+  // Gold on paper is unreadable, so the light theme takes teal for its accents.
+  { bg: PAPER, title: STRONG, sub: INK, footer: INK, accent: TEAL },
+  { bg: STRONG, title: '#FFFFFF', sub: 'rgba(255,255,255,0.82)', footer: 'rgba(255,255,255,0.78)', accent: GOLD },
+];
+
+// --- fonts -----------------------------------------------------------------
+
+type Font = { name: string; data: ArrayBuffer; weight: 500 | 700; style: 'normal' };
+const fontCache = new Map<string, Promise<ArrayBuffer | null>>();
+
+/**
+ * A static Manrope instance from Google Fonts (the site's own typeface).
+ * Asked with no User-Agent, the CSS API answers with TrueType, which satori
+ * reads; browsers get WOFF2, which it cannot. Null on any failure — the image
+ * then falls back to next/og's bundled Noto Sans rather than failing the post.
+ */
+function loadManrope(weight: 500 | 700): Promise<ArrayBuffer | null> {
+  const key = String(weight);
+  let pending = fontCache.get(key);
+  if (!pending) {
+    pending = (async () => {
+      try {
+        const css = await fetch(`https://fonts.googleapis.com/css2?family=Manrope:wght@${weight}`, {
+          signal: AbortSignal.timeout(8_000),
+        }).then((r) => (r.ok ? r.text() : ''));
+        const url = /src:\s*url\(([^)]+)\)\s*format\('(?:truetype|opentype)'\)/.exec(css)?.[1];
+        if (!url) return null;
+        const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+        return res.ok ? await res.arrayBuffer() : null;
+      } catch {
+        return null;
+      }
+    })();
+    fontCache.set(key, pending);
+    // Don't pin a failure for the life of the instance.
+    pending.then((v) => v ?? fontCache.delete(key));
+  }
+  return pending;
+}
+
+async function fonts(): Promise<Font[]> {
+  const [regular, bold] = await Promise.all([loadManrope(500), loadManrope(700)]);
+  const out: Font[] = [];
+  if (regular) out.push({ name: 'Manrope', data: regular, weight: 500, style: 'normal' });
+  if (bold) out.push({ name: 'Manrope', data: bold, weight: 700, style: 'normal' });
+  return out;
+}
+
+// --- photos ----------------------------------------------------------------
+
+export class RoundupPhotoError extends Error {}
+
+/** Crop a listing photo to its tile and return it as a JPEG data URL. */
+async function tilePhoto(url: string, w: number, h: number): Promise<string> {
+  const original = await fetchOriginal(url);
+  if (!original) throw new RoundupPhotoError(`Photo unavailable: ${url.slice(0, 120)}`);
+  const sharp = await loadSharp();
+  const jpeg = await sharp(original.buffer)
+    .rotate()
+    // `attention` keeps the busiest region — usually the house, not the sky.
+    .resize(w, h, { fit: 'cover', position: 'attention' })
+    .jpeg({ quality: 82 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+}
+
+// --- the picture -----------------------------------------------------------
+
+function Tile({ box, card, src }: { box: Box; card: RoundupCard; src: string }) {
+  const price = box.hero ? 46 : 30;
+  const sub = box.hero ? 26 : 20;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: PAD + box.x,
+        top: GRID_TOP + box.y,
+        width: box.w,
+        height: box.h,
+        display: 'flex',
+        borderRadius: 22,
+        overflow: 'hidden',
+        backgroundColor: STRONG,
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+      <img src={src} width={box.w} height={box.h} style={{ position: 'absolute', left: 0, top: 0 }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          bottom: 0,
+          width: box.w,
+          height: Math.round(box.h * 0.55),
+          display: 'flex',
+          backgroundImage: 'linear-gradient(to bottom, rgba(5,31,30,0), rgba(5,31,30,0.88))',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: 16,
+          top: 16,
+          display: 'flex',
+          padding: box.hero ? '8px 16px' : '6px 12px',
+          borderRadius: 999,
+          backgroundColor: GOLD,
+          color: STRONG,
+          fontSize: box.hero ? 24 : 18,
+          fontWeight: 700,
+          letterSpacing: 1,
+        }}
+      >
+        {listingCode(card.id)}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          left: box.hero ? 28 : 18,
+          right: box.hero ? 28 : 18,
+          bottom: box.hero ? 26 : 16,
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <div style={{ display: 'flex', color: '#FFFFFF', fontSize: price, fontWeight: 700, lineHeight: 1.1 }}>
+          {`${formatRent(card.rent)}/mo`}
+        </div>
+        <div style={{ display: 'flex', color: 'rgba(255,255,255,0.9)', fontSize: sub, fontWeight: 500, marginTop: 4 }}>
+          {`${homeLabel(card)} · ${card.city}`}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface RenderInput {
+  area: RoundupArea;
+  cards: RoundupCard[];
+  layout: number;
+}
+
+/** The finished collage as JPEG bytes. Throws RoundupPhotoError if a photo is gone. */
+export async function renderRoundup({ area, cards, layout }: RenderInput): Promise<Buffer> {
+  const boxes = layoutBoxes(layout);
+  if (cards.length < boxes.length) throw new Error(`Need ${boxes.length} listings, got ${cards.length}`);
+  const theme = THEMES[layout % THEMES.length];
+
+  // Sequential on purpose: four originals of up to 8 MB each, decoded at once,
+  // is the memory spike a 1 GB function can do without.
+  const srcs: string[] = [];
+  for (let i = 0; i < boxes.length; i++) srcs.push(await tilePhoto(cards[i].photoUrl, boxes[i].w, boxes[i].h));
+
+  const titleSize = area.name.length > 30 ? 54 : 66;
+  const png = await new ImageResponse(
+    (
+      <div
+        style={{
+          width: W,
+          height: H,
+          display: 'flex',
+          position: 'relative',
+          backgroundColor: theme.bg,
+          fontFamily: 'Manrope',
+        }}
+      >
+        <div style={{ position: 'absolute', left: PAD, top: 48, right: PAD, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', color: theme.accent, fontSize: 24, fontWeight: 700, letterSpacing: 6 }}>
+            EASY RENT · HOMES FOR RENT
+          </div>
+          <div style={{ display: 'flex', color: theme.sub, fontSize: 34, fontWeight: 500, marginTop: 18 }}>
+            Homes for rent in
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              color: theme.title,
+              fontSize: titleSize,
+              fontWeight: 700,
+              lineHeight: 1.08,
+              marginTop: 4,
+            }}
+          >
+            {area.name}
+          </div>
+        </div>
+
+        {boxes.map((box, i) => (
+          <Tile key={cards[i].id} box={box} card={cards[i]} src={srcs[i]} />
+        ))}
+
+        <div
+          style={{
+            position: 'absolute',
+            left: PAD,
+            right: PAD,
+            bottom: 40,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', color: theme.footer, fontSize: 25, fontWeight: 500 }}>
+            Search the EZR code on easyrent.lk
+          </div>
+          <div style={{ display: 'flex', color: theme.accent, fontSize: 36, fontWeight: 700 }}>easyrent.lk</div>
+        </div>
+      </div>
+    ),
+    { width: W, height: H, fonts: await fonts() }
+  ).arrayBuffer();
+
+  const sharp = await loadSharp();
+  return sharp(Buffer.from(png)).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+}
