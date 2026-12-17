@@ -12,16 +12,19 @@ import {
   sanitizeSearchTerm,
 } from '@/lib/analytics/gtm';
 import { FILTER_KEYS } from '@/lib/listings/filter-params';
+import { CONSENT_DEFAULT_SCRIPT } from '@/lib/analytics/consent';
+import { ConsentBanner } from '@/components/consent-banner';
 
 /**
  * Loads the GTM container. Renders nothing when `NEXT_PUBLIC_GTM_ID` is unset
  * or malformed (previews, local dev) and on a fresh load of the back office.
  *
  * Consent Mode v2 defaults are set BEFORE the container loads: analytics
- * storage is granted, every advertising signal is denied. We run no ads, so
- * there is no reason to let a future tag in the container start building ad
- * profiles of renters by default — enabling that should be a deliberate change
- * here, alongside a consent banner.
+ * storage follows the visitor's answer to <ConsentBanner /> and is DENIED
+ * until they accept (GA then sets no cookies and sends cookieless pings —
+ * see lib/analytics/consent.ts). Every advertising signal is denied for
+ * everyone: we run no ads, and enabling that would be a deliberate change
+ * here plus a new question in the banner.
  *
  * Page views: the Google tag sends the first one itself on load; every later
  * one is `spa_page_view` from RouteEvents below (history-based page views are
@@ -38,9 +41,10 @@ export function GoogleTagManager() {
   return (
     <>
     <RouteEvents />
+    <ConsentBanner />
     <Script id="gtm-loader" strategy="afterInteractive">
       {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+${CONSENT_DEFAULT_SCRIPT}
 (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${id}');`}
     </Script>
     </>

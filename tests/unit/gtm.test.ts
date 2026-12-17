@@ -81,17 +81,15 @@ describe('GoogleTagManager component', () => {
   const source = readFileSync(join(process.cwd(), 'components/google-tag-manager.tsx'), 'utf-8');
 
   it('sets consent defaults in the same script that loads gtm.js, before it', () => {
-    const consent = source.indexOf("gtag('consent','default'");
+    const consent = source.indexOf('${CONSENT_DEFAULT_SCRIPT}');
     const loader = source.indexOf('gtm.js?id=');
     expect(consent).toBeGreaterThan(-1);
     expect(loader).toBeGreaterThan(consent);
     expect(source.match(/<Script /g)).toHaveLength(1);
   });
 
-  it('denies every advertising signal by default', () => {
-    for (const k of ['ad_storage', 'ad_user_data', 'ad_personalization']) {
-      expect(source).toContain(`${k}:'denied'`);
-    }
+  it('renders the consent banner wherever it loads the tag', () => {
+    expect(source).toContain('<ConsentBanner />');
   });
 });
 
