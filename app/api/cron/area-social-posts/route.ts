@@ -1,0 +1,53 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { isFeatureEnabled } from '@/lib/feature-flags';
+import { loadFeatureFlags } from '@/lib/feature-flags-store';
+import { isSlotKey, slotKeyFor } from '@/lib/social/area-posts/areas';
+
+/**
+ * Twice-daily area roundup to the Facebook Page and Instagram.
+ *
+ * pg_cron calls this at 01:00 and 12:00 UTC (06:30 and 17:30 in Colombo) to
+ * post, and again at :30 to retry a slot that failed or half-posted. The slot
+ * is derived from the clock, so the retry lands on the same slot; a slot that
+ * already posted returns `skipped`. `?slot=YYYY-MM-DD-am|pm` overrides it for
+ * a manual run (still behind CRON_SECRET).
+ *
+ * Responds 500 when a slot fails, so `pnpm cron:setup-supabase --status`
+ * shows it.
+ */
+export const dynamic = 'force-dynamic';
+// Instagram polls each container for up to 20s, and the collage render is a
+// few seconds on a cold instance.
+export const maxDuration = 120;
+
+export async function GET(request: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret || request.headers.get('authorization') !== `Bearer ${cronSecret}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  await loadFeatureFlags();
+  if (!isFeatureEnabled('enableAreaSocialPosts')) {
+    return NextResponse.json({ ok: true, skipped: 'flag off' });
+  }
+
+  const requested = request.nextUrl.searchParams.get('slot');
+  if (requested !== null && !isSlotKey(requested)) {
+    return NextResponse.json({ error: 'slot must look like 2026-12-18-am' }, { status: 400 });
+  }
+  const slotKey = requested ?? slotKeyFor(new Date());
+
+  try {
+    const { runAreaRoundup } = await import('@/lib/social/area-posts/run');
+    const outcome = await runAreaRoundup(slotKey);
+    return NextResponse.json({ ok: outcome.status !== 'failed', ...outcome }, {
+      status: outcome.status === 'failed' ? 500 : 200,
+    });
+  } catch (err) {
+    console.error('[cron/area-social-posts] failed', err);
+    return NextResponse.json(
+      { ok: false, slotKey, error: err instanceof Error ? err.message : 'area roundup failed' },
+      { status: 500 }
+    );
+  }
+}
