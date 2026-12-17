@@ -22,7 +22,7 @@ export interface Candidate {
   publishedAt: Date | null;
 }
 
-/** What a tile and a caption line need. */
+/** What a tile, a detail slide and a caption line need. */
 export interface RoundupCard {
   id: number;
   city: string;
@@ -31,6 +31,49 @@ export interface RoundupCard {
   rent: number;
   /** Public URL of the cover photo (the listing's first publishable photo). */
   photoUrl: string;
+  /** Up to three publishable photos, cover first — the detail slide shows them all. */
+  photoUrls: string[];
+  bathrooms: number | null;
+  areaSqft: number | null;
+  priceNegotiable: boolean;
+  /** Short, positive-only facts ("Parking", "Solar backup"). See featureChips. */
+  features: string[];
+}
+
+/** The listing fields featureChips reads. */
+export interface FeatureSource {
+  parking: boolean | null;
+  parkingSpaces: number | null;
+  powerBackup: string | null;
+  hasFiber: boolean | null;
+  acUnits: number | null;
+  isGated: boolean | null;
+  hasCCTV: boolean | null;
+  petsAllowed: boolean | null;
+  waterSource: string | null;
+}
+
+/**
+ * Up to `max` facts worth printing on a slide.
+ *
+ * POSITIVE ONLY. Most of these columns default to false, and an imported
+ * advert never sets them, so `false` means "nobody told us", not "no". Printing
+ * "No parking" on a house whose owner simply didn't mention it would be a lie.
+ */
+export function featureChips(l: FeatureSource, max = 4): string[] {
+  const out: string[] = [];
+  if (l.parking) out.push(l.parkingSpaces && l.parkingSpaces > 1 ? `Parking for ${l.parkingSpaces}` : 'Parking');
+  const backup = norm(l.powerBackup ?? '');
+  if (backup === 'solar') out.push('Solar power');
+  else if (backup === 'generator') out.push('Generator backup');
+  else if (backup === 'ups') out.push('UPS backup');
+  if (l.acUnits && l.acUnits > 0) out.push(l.acUnits === 1 ? '1 A/C' : `${l.acUnits} A/C`);
+  if (l.hasFiber) out.push('Fiber internet');
+  if (l.isGated) out.push('Gated');
+  else if (l.hasCCTV) out.push('CCTV');
+  if (norm(l.waterSource ?? '') === 'mains') out.push('Mains water');
+  if (l.petsAllowed) out.push('Pets OK');
+  return out.slice(0, max);
 }
 
 const norm = (s: string) => s.trim().toLowerCase();
@@ -84,4 +127,12 @@ export function formatRent(rent: number): string {
 
 export function listingCode(id: number): string {
   return `EZR${id}`;
+}
+
+/** `LKR 55,000 – 120,000` across the cards, or one figure when they're all equal. */
+export function rentRange(cards: Pick<RoundupCard, 'rent'>[]): string {
+  const rents = cards.map((c) => c.rent);
+  const lo = Math.min(...rents);
+  const hi = Math.max(...rents);
+  return lo === hi ? formatRent(lo) : `${formatRent(lo)} – ${Math.round(hi).toLocaleString('en-US')}`;
 }

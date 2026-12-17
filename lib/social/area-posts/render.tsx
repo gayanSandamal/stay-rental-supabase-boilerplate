@@ -13,7 +13,7 @@ import { fetchOriginal } from '@/lib/images/store';
 import { loadSharp } from '@/lib/images/process';
 import { SOCIAL_IMAGE_HEIGHT as H, SOCIAL_IMAGE_WIDTH as W } from '@/lib/social/config';
 import type { RoundupArea } from './areas';
-import { formatRent, homeLabel, listingCode, type RoundupCard } from './pick';
+import { formatRent, homeLabel, listingCode, rentRange, type RoundupCard } from './pick';
 
 const TEAL = '#0F5C5A';
 const STRONG = '#0A4240';
@@ -143,7 +143,33 @@ async function tilePhoto(url: string, w: number, h: number): Promise<string> {
 
 // --- the picture -----------------------------------------------------------
 
-function Tile({ box, card, src }: { box: Box; card: RoundupCard; src: string }) {
+/** The home's number, the same on the collage, its own slide and the caption. */
+function NumberBadge({ n, size, left, top }: { n: number; size: number; left: number; top: number }) {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left,
+        top,
+        width: size,
+        height: size,
+        borderRadius: size,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#FFFFFF',
+        border: `${Math.round(size / 14)}px solid ${GOLD}`,
+        color: STRONG,
+        fontSize: Math.round(size * 0.56),
+        fontWeight: 700,
+      }}
+    >
+      {String(n)}
+    </div>
+  );
+}
+
+function Tile({ box, card, src, n }: { box: Box; card: RoundupCard; src: string; n: number }) {
   const price = box.hero ? 46 : 30;
   const sub = box.hero ? 26 : 20;
   return (
@@ -173,10 +199,11 @@ function Tile({ box, card, src }: { box: Box; card: RoundupCard; src: string }) 
           backgroundImage: 'linear-gradient(to bottom, rgba(5,31,30,0), rgba(5,31,30,0.88))',
         }}
       />
+      <NumberBadge n={n} size={box.hero ? 76 : 58} left={14} top={14} />
       <div
         style={{
           position: 'absolute',
-          left: 16,
+          right: 16,
           top: 16,
           display: 'flex',
           padding: box.hero ? '8px 16px' : '6px 12px',
@@ -243,10 +270,7 @@ export async function renderRoundup({ area, cards, layout }: RenderInput): Promi
       >
         <div style={{ position: 'absolute', left: PAD, top: 48, right: PAD, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', color: theme.accent, fontSize: 24, fontWeight: 700, letterSpacing: 6 }}>
-            EASY RENT · HOMES FOR RENT
-          </div>
-          <div style={{ display: 'flex', color: theme.sub, fontSize: 34, fontWeight: 500, marginTop: 18 }}>
-            Homes for rent in
+            EASY RENT · HOMES FOR RENT IN
           </div>
           <div
             style={{
@@ -255,15 +279,18 @@ export async function renderRoundup({ area, cards, layout }: RenderInput): Promi
               fontSize: titleSize,
               fontWeight: 700,
               lineHeight: 1.08,
-              marginTop: 4,
+              marginTop: 14,
             }}
           >
             {area.name}
           </div>
+          <div style={{ display: 'flex', color: theme.sub, fontSize: 32, fontWeight: 500, marginTop: 16 }}>
+            {`${cards.length} homes · ${rentRange(cards)} a month`}
+          </div>
         </div>
 
         {boxes.map((box, i) => (
-          <Tile key={cards[i].id} box={box} card={cards[i]} src={srcs[i]} />
+          <Tile key={cards[i].id} box={box} card={cards[i]} src={srcs[i]} n={i + 1} />
         ))}
 
         <div
@@ -278,7 +305,7 @@ export async function renderRoundup({ area, cards, layout }: RenderInput): Promi
           }}
         >
           <div style={{ display: 'flex', color: theme.footer, fontSize: 25, fontWeight: 500 }}>
-            Search the EZR code on easyrent.lk
+            {`Swipe for homes 1–${cards.length} »  Search the EZR code on easyrent.lk`}
           </div>
           <div style={{ display: 'flex', color: theme.accent, fontSize: 36, fontWeight: 700 }}>easyrent.lk</div>
         </div>
@@ -287,6 +314,169 @@ export async function renderRoundup({ area, cards, layout }: RenderInput): Promi
     { width: W, height: H, fonts: await fonts() }
   ).arrayBuffer();
 
+  return toJpeg(png);
+}
+
+async function toJpeg(png: ArrayBuffer): Promise<Buffer> {
   const sharp = await loadSharp();
   return sharp(Buffer.from(png)).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+}
+
+// --- one slide per home ----------------------------------------------------
+
+const SLIDE_MAIN_H = 740;
+const STRIP_TOP = 756;
+const STRIP_H = 200;
+const STRIP_W = Math.floor((W - PAD * 2 - GAP) / 2); // 488
+
+/** Where the detail slide's photos go: one big, and up to two below it. */
+export function slidePhotoBoxes(photoCount: number): { x: number; y: number; w: number; h: number }[] {
+  if (photoCount < 3) return [{ x: 0, y: 0, w: W, h: SLIDE_MAIN_H + STRIP_H + GAP }];
+  return [
+    { x: 0, y: 0, w: W, h: SLIDE_MAIN_H },
+    { x: PAD, y: STRIP_TOP, w: STRIP_W, h: STRIP_H },
+    { x: PAD + STRIP_W + GAP, y: STRIP_TOP, w: STRIP_W, h: STRIP_H },
+  ];
+}
+
+export interface SlideInput {
+  card: RoundupCard;
+  /** 1-based: the number this home carries on the collage and in the caption. */
+  n: number;
+  total: number;
+}
+
+/** `3 bedrooms · 2 bathrooms · 1,200 sq ft`, leaving out what we don't know. */
+export function factsLine(card: RoundupCard): string {
+  const parts = [card.bedrooms > 0 ? `${card.bedrooms} bedroom${card.bedrooms === 1 ? '' : 's'}` : 'Studio'];
+  if (card.bathrooms && card.bathrooms > 0) parts.push(`${card.bathrooms} bathroom${card.bathrooms === 1 ? '' : 's'}`);
+  if (card.areaSqft && card.areaSqft > 0) parts.push(`${card.areaSqft.toLocaleString('en-US')} sq ft`);
+  return parts.join(' · ');
+}
+
+/** Home `n` of the roundup on its own 1080×1350 slide, with its price and facts. */
+export async function renderSlide({ card, n, total }: SlideInput): Promise<Buffer> {
+  const boxes = slidePhotoBoxes(card.photoUrls.length);
+  const urls = boxes.length === 1 ? [card.photoUrl] : card.photoUrls.slice(0, 3);
+  const srcs: string[] = [];
+  for (let i = 0; i < boxes.length; i++) srcs.push(await tilePhoto(urls[i], boxes[i].w, boxes[i].h));
+
+  const infoTop = boxes.length === 1 ? SLIDE_MAIN_H + STRIP_H + GAP + 30 : STRIP_TOP + STRIP_H + 30;
+  const png = await new ImageResponse(
+    (
+      <div style={{ width: W, height: H, display: 'flex', position: 'relative', backgroundColor: STRONG, fontFamily: 'Manrope' }}>
+        {boxes.map((b, i) => (
+          // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+          <img
+            key={i}
+            src={srcs[i]}
+            width={b.w}
+            height={b.h}
+            style={{ position: 'absolute', left: b.x, top: b.y, borderRadius: i === 0 ? 0 : 18 }}
+          />
+        ))}
+        <NumberBadge n={n} size={124} left={PAD} top={PAD} />
+        <div
+          style={{
+            position: 'absolute',
+            right: PAD,
+            top: PAD + 30,
+            display: 'flex',
+            padding: '10px 20px',
+            borderRadius: 999,
+            backgroundColor: 'rgba(10,66,64,0.85)',
+            color: '#FFFFFF',
+            fontSize: 28,
+            fontWeight: 700,
+          }}
+        >
+          {`Home ${n} of ${total}`}
+        </div>
+
+        <div
+          style={{
+            position: 'absolute',
+            left: PAD,
+            right: PAD,
+            top: infoTop,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ display: 'flex', color: '#FFFFFF', fontSize: 66, fontWeight: 700, lineHeight: 1 }}>
+              {formatRent(card.rent)}
+            </div>
+            <div style={{ display: 'flex', color: 'rgba(255,255,255,0.8)', fontSize: 32, fontWeight: 500, marginLeft: 12, marginTop: 18 }}>
+              / month
+            </div>
+            {card.priceNegotiable ? (
+              <div
+                style={{
+                  display: 'flex',
+                  marginLeft: 20,
+                  marginTop: 8,
+                  padding: '6px 16px',
+                  borderRadius: 999,
+                  border: `2px solid ${GOLD}`,
+                  color: GOLD,
+                  fontSize: 24,
+                  fontWeight: 700,
+                }}
+              >
+                Negotiable
+              </div>
+            ) : null}
+          </div>
+          <div style={{ display: 'flex', color: GOLD, fontSize: 36, fontWeight: 700, marginTop: 18 }}>
+            {`${homeLabel(card)} · ${card.city}`}
+          </div>
+          <div style={{ display: 'flex', color: 'rgba(255,255,255,0.88)', fontSize: 28, fontWeight: 500, marginTop: 10 }}>
+            {factsLine(card)}
+          </div>
+          {card.features.length ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 16 }}>
+              {card.features.map((f) => (
+                <div
+                  key={f}
+                  style={{
+                    display: 'flex',
+                    marginRight: 12,
+                    padding: '6px 16px',
+                    borderRadius: 999,
+                    backgroundColor: 'rgba(255,255,255,0.14)',
+                    color: '#FFFFFF',
+                    fontSize: 24,
+                    fontWeight: 500,
+                  }}
+                >
+                  {f}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div
+          style={{
+            position: 'absolute',
+            left: PAD,
+            right: PAD,
+            bottom: 36,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', color: 'rgba(255,255,255,0.8)', fontSize: 26, fontWeight: 500 }}>
+            {`Search ${listingCode(card.id)} on easyrent.lk`}
+          </div>
+          <div style={{ display: 'flex', color: GOLD, fontSize: 36, fontWeight: 700 }}>easyrent.lk</div>
+        </div>
+      </div>
+    ),
+    { width: W, height: H, fonts: await fonts() }
+  ).arrayBuffer();
+
+  return toJpeg(png);
 }

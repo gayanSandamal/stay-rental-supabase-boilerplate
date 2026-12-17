@@ -4,12 +4,21 @@ import {
   areasInOrderFor,
   isSlotKey,
   layoutFor,
+  nextSlotKeys,
   slotIndex,
   slotKeyFor,
 } from '@/lib/social/area-posts/areas';
-import { facebookCaption, instagramCaption, type CaptionInput } from '@/lib/social/area-posts/caption';
-import { homeLabel, rankCandidates, type Candidate } from '@/lib/social/area-posts/pick';
-import { layoutBoxes } from '@/lib/social/area-posts/render';
+import {
+  facebookCaption,
+  instagramCaption,
+  sinhalaCity,
+  sinhalaHomeLabel,
+  tiktokCaption,
+  tiktokTitle,
+  type CaptionInput,
+} from '@/lib/social/area-posts/caption';
+import { featureChips, homeLabel, rankCandidates, rentRange, type Candidate } from '@/lib/social/area-posts/pick';
+import { factsLine, layoutBoxes, slidePhotoBoxes } from '@/lib/social/area-posts/render';
 
 const area = (slug: string) => AREAS.find((a) => a.slug === slug)!;
 
@@ -105,13 +114,18 @@ describe('picking listings', () => {
 describe('captions', () => {
   const input: CaptionInput = {
     area: area('maharagama'),
-    cards: [223, 229, 236, 191].map((id) => ({
+    cards: [223, 229, 236, 191].map((id, i) => ({
       id,
       city: 'Maharagama',
       propertyType: 'house',
       bedrooms: 3,
-      rent: 95_000,
+      rent: 95_000 + i * 5_000,
       photoUrl: 'https://example.test/x.webp',
+      photoUrls: ['https://example.test/x.webp'],
+      bathrooms: 2,
+      areaSqft: null,
+      priceNegotiable: i === 0,
+      features: [],
     })),
     areaTotal: 21,
     baseUrl: 'https://easyrent.lk',
@@ -121,7 +135,7 @@ describe('captions', () => {
   it('links every listing on Facebook and codes every listing on Instagram', () => {
     const fb = facebookCaption(input);
     for (const id of [223, 229, 236, 191]) expect(fb).toContain(`https://easyrent.lk/listings/${id}`);
-    expect(fb).toContain('See all 21+ homes in this area: https://easyrent.lk/rentals/maharagama');
+    expect(fb).toContain('21+ homes in this area on Easy Rent.\n👉 https://easyrent.lk/rentals/maharagama');
     const ig = instagramCaption(input);
     for (const id of [223, 229, 236, 191]) expect(ig).toContain(`EZR${id}`);
     expect(ig).not.toContain('https://');
@@ -132,16 +146,108 @@ describe('captions', () => {
   });
 
   it('never makes the claims the business cannot stand behind', () => {
-    for (const text of [facebookCaption(input), instagramCaption(input)]) {
+    for (const text of [facebookCaption(input), instagramCaption(input), tiktokCaption(input)]) {
       expect(text).not.toMatch(/commission|broker|direct from owner|100% free|affordable|budget/i);
     }
   });
 
   it("carries no phone number but Easy Rent's own WhatsApp line", () => {
-    for (const text of [facebookCaption(input), instagramCaption(input)]) {
+    for (const text of [facebookCaption(input), instagramCaption(input), tiktokCaption(input)]) {
       const numbers = text.match(/\b0\d{2}[ -]?\d{3}[ -]?\d{4}\b/g) ?? [];
-      expect(numbers).toEqual(['077 071 1939']);
+      expect([...new Set(numbers)]).toEqual(['077 071 1939']);
     }
+  });
+});
+
+describe('bilingual, numbered captions', () => {
+  const base: Omit<CaptionInput, 'cards'> = {
+    area: area('nugegoda'),
+    areaTotal: 9,
+    baseUrl: 'https://easyrent.lk',
+    areaUrl: null,
+  };
+  const cards = [
+    { id: 11, city: 'Nugegoda', propertyType: 'house', bedrooms: 3, rent: 85_000 },
+    { id: 12, city: 'Kohuwala', propertyType: 'apartment', bedrooms: 2, rent: 120_000 },
+    { id: 13, city: 'Mirihana', propertyType: 'house', bedrooms: 0, rent: 45_000 },
+    { id: 14, city: 'Nugegoda', propertyType: 'house', bedrooms: 4, rent: 150_000 },
+  ].map((c) => ({ ...c, photoUrl: '', photoUrls: [], bathrooms: null, areaSqft: null, priceNegotiable: false, features: [] }));
+  const input = { ...base, cards };
+
+  it('puts Sinhala first, then English', () => {
+    for (const text of [facebookCaption(input), instagramCaption(input), tiktokCaption(input)]) {
+      const si = text.indexOf('ප්‍රදේශයේ කුලියට ගෙවල්');
+      const en = text.indexOf('Homes for rent in Nugegoda');
+      expect(si).toBeGreaterThanOrEqual(0);
+      expect(en).toBeGreaterThan(si);
+    }
+  });
+
+  it('numbers every home the same way in both languages and in the links', () => {
+    const fb = facebookCaption(input);
+    cards.forEach((c, i) => {
+      const n = ['1️⃣', '2️⃣', '3️⃣', '4️⃣'][i];
+      // Sinhala line, English line, and the link line all carry the same number and code.
+      const lines = fb.split('\n').filter((l) => l.startsWith(n));
+      expect(lines).toHaveLength(3);
+      expect(lines[0]).toContain(`EZR${c.id}`);
+      expect(lines[1]).toContain(`EZR${c.id}`);
+      expect(lines[2]).toBe(`${n} https://easyrent.lk/listings/${c.id}`);
+    });
+  });
+
+  it('writes natural Sinhala labels and town names', () => {
+    expect(sinhalaHomeLabel({ bedrooms: 3, propertyType: 'house' })).toBe('කාමර 3ක නිවසක්');
+    expect(sinhalaHomeLabel({ bedrooms: 2, propertyType: 'Apartment' })).toBe('කාමර 2ක ඇපාර්ට්මන්ට් එකක්');
+    expect(sinhalaCity('Nugegoda')).toBe('නුගේගොඩ');
+    expect(sinhalaCity('Nowhere Town')).toBe('Nowhere Town');
+    expect(tiktokTitle(area('maharagama')).length).toBeLessThanOrEqual(90);
+  });
+
+  it('gives the rent range for the cover', () => {
+    expect(rentRange(cards)).toBe('LKR 45,000 – 150,000');
+    expect(rentRange([cards[0]])).toBe('LKR 85,000');
+  });
+});
+
+describe('detail slides', () => {
+  it('prints only facts that are true, never a default false as a "no"', () => {
+    const none = {
+      parking: false,
+      parkingSpaces: null,
+      powerBackup: 'none',
+      hasFiber: false,
+      acUnits: 0,
+      isGated: false,
+      hasCCTV: false,
+      petsAllowed: false,
+      waterSource: null,
+    };
+    expect(featureChips(none)).toEqual([]);
+    expect(featureChips({ ...none, parking: true, parkingSpaces: 2, powerBackup: 'solar', acUnits: 3, hasFiber: true, isGated: true }))
+      .toEqual(['Parking for 2', 'Solar power', '3 A/C', 'Fiber internet']);
+  });
+
+  it('leaves unknown facts out of the facts line', () => {
+    const card = { bedrooms: 3, bathrooms: null, areaSqft: null } as Parameters<typeof factsLine>[0];
+    expect(factsLine(card)).toBe('3 bedrooms');
+    expect(factsLine({ ...card, bathrooms: 2, areaSqft: 1200 })).toBe('3 bedrooms · 2 bathrooms · 1,200 sq ft');
+  });
+
+  it('lays out one big photo and two small ones, inside the canvas', () => {
+    for (const count of [1, 2, 3]) {
+      const boxes = slidePhotoBoxes(count);
+      expect(boxes).toHaveLength(count < 3 ? 1 : 3);
+      for (const b of boxes) {
+        expect(b.x + b.w).toBeLessThanOrEqual(1080);
+        expect(b.y + b.h).toBeLessThanOrEqual(1000);
+      }
+    }
+  });
+
+  it('prepares the next two slots in order', () => {
+    expect(nextSlotKeys('2026-12-18-am', 2)).toEqual(['2026-12-18-pm', '2026-12-19-am']);
+    expect(nextSlotKeys('2026-12-31-pm', 2)).toEqual(['2027-01-01-am', '2027-01-01-pm']);
   });
 });
 
