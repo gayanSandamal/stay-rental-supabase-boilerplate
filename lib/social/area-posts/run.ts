@@ -39,7 +39,8 @@ import { isDryRunPost, type SocialAdapter } from '@/lib/social/types';
 import { AREAS, areasInOrderFor, layoutFor, nextSlotKeys, type RoundupArea } from './areas';
 import { facebookCaption, instagramCaption, type CaptionInput } from './caption';
 export { type CaptionInput } from './caption';
-import { cardsForIds, findSlot, loadAreaCandidates, parseIds, recentlyShownIds } from './data';
+import { cardsForIds, findSlot, loadAreaCandidates, parseIds, parsePicks, recentlyShownIds, type PhotoPicks } from './data';
+import { choosePhotos, scorePhotos } from './photo-scenes';
 import { inArea, LISTINGS_PER_POST, rankCandidates, type RoundupCard } from './pick';
 
 /** A claim older than this belongs to a run that died; the next tick may take it. */
@@ -84,7 +85,7 @@ export function roundupImageUrl(slotKey: string): string {
  * by URL, and a slot can be prepared (and fetched) hours before it posts, so
  * without this a redesign would publish the old pictures.
  */
-export const SLIDE_DESIGN_VERSION = 3;
+export const SLIDE_DESIGN_VERSION = 4;
 
 /** Collage, home 1..count, then the closing slide (count + 1) — the carousel, in order. */
 export function roundupImageUrls(slotKey: string, count: number): string[] {
@@ -98,16 +99,43 @@ export function roundupImageUrls(slotKey: string, count: number): string[] {
 interface Selection {
   area: RoundupArea;
   cards: RoundupCard[];
+  picks: PhotoPicks;
 }
 
-/** First area in this slot's rotation order that has four eligible homes. */
-async function selectFresh(slotKey: string): Promise<Selection | null> {
+/** Listings examined per area before giving up on it. */
+const MAX_EXAMINED = 12;
+
+export class OutOfTimeError extends Error {}
+
+/**
+ * First area in this slot's rotation order with four homes that each have a
+ * photo worth leading with (see photo-scenes.ts). A listing whose photos are
+ * all bathrooms, bare rooms or unusable is passed over for the next one.
+ * Throws OutOfTimeError past `deadline`, so a run never times out half-way —
+ * the classifications it made are cached, and the next run finishes the job.
+ */
+async function selectFresh(slotKey: string, deadline = Date.now() + 60_000): Promise<Selection | null> {
   const [candidates, recent] = [await loadAreaCandidates(), await recentlyShownIds(slotKey)];
+  const byId = new Map(candidates.map((c) => [c.id, c]));
   for (const area of areasInOrderFor(slotKey)) {
-    const ranked = rankCandidates(area, candidates, recent).slice(0, LISTINGS_PER_POST);
+    const ranked = rankCandidates(area, candidates, recent);
     if (ranked.length < LISTINGS_PER_POST) continue;
-    const cards = await cardsForIds(ranked.map((c) => c.id));
-    if (cards) return { area, cards };
+    const picks: PhotoPicks = {};
+    const ids: number[] = [];
+    for (const c of ranked.slice(0, MAX_EXAMINED)) {
+      if (ids.length === LISTINGS_PER_POST) break;
+      if (Date.now() > deadline) throw new OutOfTimeError('out of time choosing photos');
+      const photos = byId.get(c.id)?.allPhotos ?? [];
+      const scored = await scorePhotos(photos);
+      // No classifier configured (local dev): the old first-photos behaviour.
+      const chosen = scored === null ? photos.slice(0, 3) : choosePhotos(scored);
+      if (!chosen?.length) continue;
+      picks[String(c.id)] = chosen;
+      ids.push(c.id);
+    }
+    if (ids.length < LISTINGS_PER_POST) continue;
+    const cards = await cardsForIds(ids, picks);
+    if (cards) return { area, cards, picks };
   }
   return null;
 }
@@ -126,18 +154,38 @@ async function areaPageUrl(area: RoundupArea): Promise<string | null> {
 
 /**
  * Pick a future slot's listings without publishing. Idempotent: a slot that
- * already has a row (prepared, posted, anything) is left alone.
+ * already has a row (prepared, posted, anything) is left alone — unless
+ * `force`, which re-picks a slot that is still 'prepared' and has published
+ * nothing (ops: `?prepare=1&force=1`). A slot already on TikTok is NOT
+ * protected by this check; re-pick only before the laptop task has run.
  */
-export async function prepareSlot(slotKey: string): Promise<string> {
-  if (await findSlot(slotKey)) return 'exists';
-  const fresh = await selectFresh(slotKey);
+export async function prepareSlot(slotKey: string, opts: { force?: boolean; deadline?: number } = {}): Promise<string> {
+  const existing = await findSlot(slotKey);
+  if (existing && !opts.force) return 'exists';
+  if (existing && (existing.status !== 'prepared' || existing.facebookPostId || existing.instagramPostId)) {
+    return `not re-picked: status ${existing.status}`;
+  }
+  const fresh = await selectFresh(slotKey, opts.deadline);
   if (!fresh) return 'no eligible area';
+  if (existing) {
+    await db
+      .update(socialAreaPosts)
+      .set({
+        areaSlug: fresh.area.slug,
+        listingIds: JSON.stringify(fresh.cards.map((c) => c.id)),
+        photoPicks: JSON.stringify(fresh.picks),
+        updatedAt: new Date(),
+      })
+      .where(eq(socialAreaPosts.id, existing.id));
+    return `re-picked ${fresh.area.slug} ${JSON.stringify(fresh.cards.map((c) => c.id))}`;
+  }
   const [row] = await db
     .insert(socialAreaPosts)
     .values({
       slotKey,
       areaSlug: fresh.area.slug,
       listingIds: JSON.stringify(fresh.cards.map((c) => c.id)),
+      photoPicks: JSON.stringify(fresh.picks),
       layout: layoutFor(slotKey),
       status: 'prepared',
     })
@@ -149,9 +197,11 @@ export async function prepareSlot(slotKey: string): Promise<string> {
 /** Best-effort: a failure here must never fail the post that is due now. */
 async function prepareAhead(slotKey: string): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
+  // The route allows 120s; keep the photo checks well inside it.
+  const deadline = Date.now() + 50_000;
   for (const key of nextSlotKeys(slotKey, PREPARE_AHEAD)) {
     try {
-      out[key] = await prepareSlot(key);
+      out[key] = await prepareSlot(key, { deadline });
     } catch (err) {
       out[key] = `error: ${err instanceof Error ? err.message : String(err)}`;
     }
@@ -169,6 +219,7 @@ async function claim(slotKey: string, existing: SocialAreaPost | null, fresh: Se
         slotKey,
         areaSlug: fresh.area.slug,
         listingIds: JSON.stringify(fresh.cards.map((c) => c.id)),
+        photoPicks: JSON.stringify(fresh.picks),
         layout: layoutFor(slotKey),
         status: 'claimed',
       })
@@ -247,7 +298,15 @@ async function runSlot(slotKey: string): Promise<RoundupOutcome> {
   const existing = await findSlot(slotKey);
   if (existing?.status === 'posted') return { status: 'skipped', slotKey, reason: 'already posted' };
 
-  const fresh = existing ? null : await selectFresh(slotKey);
+  let fresh: Selection | null = null;
+  if (!existing) {
+    try {
+      fresh = await selectFresh(slotKey);
+    } catch (err) {
+      if (!(err instanceof OutOfTimeError)) throw err;
+      return { status: 'skipped', slotKey, reason: 'out of time choosing photos; the :30 retry continues' };
+    }
+  }
   if (!existing && !fresh) {
     return { status: 'skipped', slotKey, reason: `no area has ${LISTINGS_PER_POST} eligible listings` };
   }
@@ -266,12 +325,15 @@ async function runSlot(slotKey: string): Promise<RoundupOutcome> {
     return { status: 'failed', slotKey, area: row.areaSlug, listingIds, imageUrls, platforms: {}, error };
   };
 
-  let cards = fresh?.cards ?? (await cardsForIds(listingIds));
+  let cards = fresh?.cards ?? (await cardsForIds(listingIds, parsePicks(row.photoPicks)));
   // A slot prepared hours ago may hold a home that has since gone. Nothing has
   // been published from it yet, so pick again instead of losing the slot.
   const untouched = existing?.status === 'prepared' && !row.facebookPostId && !row.instagramPostId;
   if ((!cards || !area) && untouched) {
-    const again = await selectFresh(slotKey);
+    const again = await selectFresh(slotKey).catch((err) => {
+      if (err instanceof OutOfTimeError) return null;
+      throw err;
+    });
     if (again) {
       area = again.area;
       cards = again.cards;
@@ -279,7 +341,12 @@ async function runSlot(slotKey: string): Promise<RoundupOutcome> {
       imageUrls = roundupImageUrls(slotKey, listingIds.length);
       await db
         .update(socialAreaPosts)
-        .set({ areaSlug: area.slug, listingIds: JSON.stringify(listingIds), updatedAt: new Date() })
+        .set({
+          areaSlug: area.slug,
+          listingIds: JSON.stringify(listingIds),
+          photoPicks: JSON.stringify(again.picks),
+          updatedAt: new Date(),
+        })
         .where(eq(socialAreaPosts.id, row.id));
     }
   }

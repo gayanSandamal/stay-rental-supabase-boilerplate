@@ -72,6 +72,7 @@ const MIGRATIONS = [
   '0068_key_money_and_import_phones.sql',
   '0069_import_without_consent_and_optional_rent.sql',
   '0070_social_area_posts.sql',
+  '0071_social_photo_scenes.sql',
 ];
 
 function splitStatements(sql: string): string[] {

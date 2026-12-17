@@ -1121,8 +1121,19 @@ export const socialAreaPosts = pgTable('social_area_posts', {
   instagramPostId: text('instagram_post_id'),
   instagramPermalink: text('instagram_permalink'),
   error: text('error'),
+  /** JSON `{ "<listingId>": [coverUrl, extra1, extra2] }` — the photos this slot shows. Null on old rows. */
+  photoPicks: text('photo_picks'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+/** What scene a listing photo shows, classified once per URL for the area roundup. */
+export const socialPhotoScenes = pgTable('social_photo_scenes', {
+  url: text('url').primaryKey(),
+  scene: text('scene').notNull(),
+  score: integer('score').notNull(),
+  model: text('model').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
 // Audit log table
