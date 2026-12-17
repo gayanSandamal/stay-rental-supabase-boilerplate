@@ -19,7 +19,7 @@ import { isSlotKey, AREAS } from '@/lib/social/area-posts/areas';
 import { facebookCaption, instagramCaption, tiktokCaption, tiktokTitle } from '@/lib/social/area-posts/caption';
 import { cardsForIds, findSlot, parseIds } from '@/lib/social/area-posts/data';
 import { renderCta, renderRoundup, renderSlide, RoundupPhotoError } from '@/lib/social/area-posts/render';
-import { headlineFor } from '@/lib/social/area-posts/headline';
+import { bigLine, headlineFor } from '@/lib/social/area-posts/headline';
 import { ImageToolchainUnavailableError } from '@/lib/images/process';
 
 export const dynamic = 'force-dynamic';
@@ -53,7 +53,10 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         slotKey,
         status: row.status,
         area: { slug: area.slug, name: area.name, si: area.si },
-        headline: headlineFor(slotKey, area, cards),
+        headline: (() => {
+          const h = headlineFor(slotKey, area, cards);
+          return { big: bigLine(h), en: h.en, si: h.si };
+        })(),
         listings: cards.map((c, i) => ({ n: i + 1, id: c.id, code: `EZR${c.id}` })),
         slides: roundupImageUrls(slotKey, cards.length),
         captions: {

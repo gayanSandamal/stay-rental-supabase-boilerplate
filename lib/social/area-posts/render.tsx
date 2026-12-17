@@ -13,7 +13,7 @@ import { fetchOriginal } from '@/lib/images/store';
 import { loadSharp } from '@/lib/images/process';
 import { SOCIAL_IMAGE_HEIGHT as H, SOCIAL_IMAGE_WIDTH as W } from '@/lib/social/config';
 import type { RoundupArea } from './areas';
-import { headlineFor } from './headline';
+import { bigLine, headlineFor } from './headline';
 import { formatRent, homeLabel, listingCode, rentRange, type RoundupCard } from './pick';
 
 const TEAL = '#0F5C5A';
@@ -23,9 +23,10 @@ const PAPER = '#F6F3EC';
 const INK = '#1F2933';
 
 const PAD = 44;
-const GRID_TOP = 300;
-const GRID_W = W - PAD * 2; // 992
-const GRID_H = 910;
+// The header holds a headline of up to three lines that always names the area.
+const GRID_TOP = 340;
+export const GRID_W = W - PAD * 2; // 992
+export const GRID_H = 870;
 const GAP = 16;
 
 interface Box {
@@ -258,8 +259,24 @@ export async function renderRoundup({ slotKey, area, cards, layout }: RenderInpu
   for (let i = 0; i < boxes.length; i++) srcs.push(await tilePhoto(cards[i].photoUrl, boxes[i].w, boxes[i].h));
 
   const headline = headlineFor(slotKey, area, cards);
-  const bigSize = headline.big.length <= 18 ? 84 : headline.big.length <= 22 ? 74 : 64;
-  const kickerSize = headline.kicker.length > 52 ? 20 : 24;
+  const len = bigLine(headline).length;
+  const bigSize = len <= 40 ? 80 : len <= 52 ? 70 : 62;
+  // One box per word so the area's words can take the highlight and still
+  // wrap like ordinary text. Punctuation sticks to the word before it.
+  const words: { w: string; hi: boolean }[] = [];
+  const push = (text: string, hi: boolean) => {
+    for (const w of text.split(' ').filter(Boolean)) {
+      if (/^[,.;:!?]/.test(w) && words.length) words[words.length - 1].w += w;
+      else words.push({ w, hi });
+    }
+  };
+  push(headline.before, false);
+  push(headline.area, true);
+  push(headline.after, false);
+  const gap = Math.round(bigSize * 0.26);
+  // On the light theme a teal word next to dark-teal words is no highlight at
+  // all, so the area gets a gold marker there; dark themes colour it gold.
+  const marker = theme.bg === PAPER;
   const png = await new ImageResponse(
     (
       <div
@@ -272,25 +289,49 @@ export async function renderRoundup({ slotKey, area, cards, layout }: RenderInpu
           fontFamily: 'Manrope',
         }}
       >
-        <div style={{ position: 'absolute', left: PAD, top: 44, right: PAD, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', color: theme.title, fontSize: kickerSize, fontWeight: 700, letterSpacing: 2 }}>
-            {headline.kicker}
+        <div style={{ position: 'absolute', left: PAD, top: 40, right: PAD, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', color: theme.accent, fontSize: 22, fontWeight: 700, letterSpacing: 6 }}>
+            EASY RENT
           </div>
           <div
             style={{
               display: 'flex',
-              color: theme.accent,
+              flexWrap: 'wrap',
               fontSize: bigSize,
               fontWeight: 700,
-              lineHeight: 1.05,
-              marginTop: 14,
+              lineHeight: 1.08,
+              marginTop: 10,
               letterSpacing: -1,
             }}
           >
-            {headline.big}
+            {words.map(({ w, hi }, i) => {
+              const nextHi = words[i + 1]?.hi ?? false;
+              if (hi && marker) {
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      display: 'flex',
+                      color: STRONG,
+                      backgroundColor: GOLD,
+                      // Touching boxes make one continuous marker across the area's words.
+                      padding: `0 ${nextHi ? Math.round(gap / 2) : 10}px 0 ${i > 0 && words[i - 1].hi ? Math.round(gap / 2) : 10}px`,
+                      marginRight: nextHi ? 0 : gap,
+                    }}
+                  >
+                    {w}
+                  </div>
+                );
+              }
+              return (
+                <div key={i} style={{ display: 'flex', color: hi ? theme.accent : theme.title, marginRight: gap }}>
+                  {w}
+                </div>
+              );
+            })}
           </div>
-          <div style={{ display: 'flex', color: theme.sub, fontSize: 30, fontWeight: 500, marginTop: 16 }}>
-            {`${cards.length} homes · ${rentRange(cards)} a month · easyrent.lk`}
+          <div style={{ display: 'flex', color: theme.sub, fontSize: 28, fontWeight: 500, marginTop: 12 }}>
+            {`${rentRange(cards)} a month · easyrent.lk`}
           </div>
         </div>
 

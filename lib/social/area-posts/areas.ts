@@ -15,6 +15,8 @@ export interface RoundupArea {
   page: string;
   /** Headline name. Covers neighbouring towns that share a commute. */
   name: string;
+  /** At most two towns — what the cover's big headline uses. Never empty. */
+  short: string;
   /** Sinhala headline, for the caption's second line. */
   si: string;
   /** `listings.city` values that count as this area (case-insensitive). */
@@ -28,6 +30,7 @@ export const AREAS: RoundupArea[] = [
     slug: 'nugegoda',
     page: 'nugegoda',
     name: 'Nugegoda & Kohuwala',
+    short: 'Nugegoda & Kohuwala',
     si: 'නුගේගොඩ සහ කොහුවල',
     cities: ['Nugegoda', 'Kohuwala', 'Mirihana', 'Kirulapone'],
     tag: 'Nugegoda',
@@ -36,6 +39,7 @@ export const AREAS: RoundupArea[] = [
     slug: 'maharagama',
     page: 'maharagama',
     name: 'Maharagama, Kottawa & Pannipitiya',
+    short: 'Maharagama & Kottawa',
     si: 'මහරගම, කොට්ටාව සහ පන්නිපිටිය',
     cities: ['Maharagama', 'Kottawa', 'Pannipitiya'],
     tag: 'Maharagama',
@@ -44,6 +48,7 @@ export const AREAS: RoundupArea[] = [
     slug: 'malabe',
     page: 'malabe',
     name: 'Malabe, Kaduwela & Athurugiriya',
+    short: 'Malabe & Kaduwela',
     si: 'මාලඹේ, කඩුවෙල සහ අතුරුගිරිය',
     cities: ['Malabe', 'Kaduwela', 'Athurugiriya', 'මාලඹේ'],
     tag: 'Malabe',
@@ -52,6 +57,7 @@ export const AREAS: RoundupArea[] = [
     slug: 'colombo',
     page: 'dehiwala',
     name: 'Colombo to Moratuwa',
+    short: 'Colombo to Moratuwa',
     si: 'කොළඹ සිට මොරටුව දක්වා',
     cities: [
       'Colombo',
@@ -74,6 +80,7 @@ export const AREAS: RoundupArea[] = [
     slug: 'boralesgamuwa',
     page: 'boralesgamuwa',
     name: 'Boralesgamuwa & Piliyandala',
+    short: 'Boralesgamuwa & Piliyandala',
     si: 'බොරලැස්ගමුව සහ පිළියන්දල',
     cities: ['Boralesgamuwa', 'Piliyandala', 'Kesbewa'],
     tag: 'Boralesgamuwa',
@@ -82,6 +89,7 @@ export const AREAS: RoundupArea[] = [
     slug: 'battaramulla',
     page: 'battaramulla',
     name: 'Battaramulla, Rajagiriya & Thalawathugoda',
+    short: 'Battaramulla & Rajagiriya',
     si: 'බත්තරමුල්ල, රාජගිරිය සහ තලවතුගොඩ',
     cities: ['Battaramulla', 'Rajagiriya', 'Thalawathugoda', 'Sri Jayawardenepura Kotte', 'Pita Kotte'],
     tag: 'Battaramulla',

@@ -18,8 +18,8 @@ import {
   type CaptionInput,
 } from '@/lib/social/area-posts/caption';
 import { featureChips, homeLabel, rankCandidates, rentRange, type Candidate } from '@/lib/social/area-posts/pick';
-import { factsLine, layoutBoxes, slidePhotoBoxes } from '@/lib/social/area-posts/render';
-import { headlineFor, headlineHooks } from '@/lib/social/area-posts/headline';
+import { factsLine, GRID_H, GRID_W, layoutBoxes, slidePhotoBoxes } from '@/lib/social/area-posts/render';
+import { bigLine, headlineFor, headlineHooks, roundAbove } from '@/lib/social/area-posts/headline';
 
 const area = (slug: string) => AREAS.find((a) => a.slug === slug)!;
 
@@ -233,39 +233,66 @@ describe('cover headline', () => {
 
   it('only makes claims true of the four homes shown', () => {
     const cards = mk([80_500, 120_000, 185_000, 299_999], [3, 4, 3, 5]);
-    const hooks = headlineHooks('2026-12-18-pm', a, cards);
-    const big = hooks.map((h) => h.big);
-    expect(big).toContain('From Rs. 80,000/month'); // floored: 80,500 >= 80,000
-    expect(big).toContain('Up to Rs. 300,000/month'); // ceiled: 299,999 <= 300,000
-    expect(big).toContain('4 homes to rent tonight');
-    expect(big).toContain('3+ bedrooms, all 4');
-    expect(hooks[0].kicker).toBe('HOUSES FOR RENT IN NUGEGODA & KOHUWALA');
+    const big = headlineHooks('2026-12-18-pm', a, cards).map(bigLine);
+    expect(big).toContain('Houses for rent in Nugegoda & Kohuwala from Rs. 80,000/month'); // floored
+    expect(big).toContain('Houses for rent in Nugegoda & Kohuwala under Rs. 300,000'); // strictly above 299,999
+    expect(big).toContain('Houses for rent in Nugegoda & Kohuwala, picked this evening');
+    expect(big).toContain('3+ bedroom houses for rent in Nugegoda & Kohuwala');
+  });
+
+  it('keeps "under" strictly true at a round figure', () => {
+    expect(roundAbove(80_000)).toBe(90_000);
+    expect(roundAbove(85_000)).toBe(90_000);
+    expect(roundAbove(299_999)).toBe(300_000);
+    expect(roundAbove(300_000)).toBe(325_000);
+    expect(roundAbove(1_250_000)).toBe(1_300_000);
   });
 
   it('drops the bedroom hook when one home is smaller, and says Homes when not all are houses', () => {
     const cards = mk([60_000, 70_000, 80_000, 90_000], [2, 3, 3, 3]);
     cards[1].propertyType = 'apartment';
-    const hooks = headlineHooks('2026-12-18-am', a, cards);
-    expect(hooks.map((h) => h.big)).not.toContain('2+ bedrooms, all 4');
-    expect(hooks.some((h) => /bedroom/.test(h.big))).toBe(false);
-    expect(hooks[0].kicker.startsWith('HOMES FOR RENT')).toBe(true);
-    expect(hooks.find((h) => /today/.test(h.big))).toBeTruthy();
+    const big = headlineHooks('2026-12-18-am', a, cards).map(bigLine);
+    expect(big.some((h) => /bedroom/.test(h))).toBe(false);
+    expect(big.every((h) => h.startsWith('Homes for rent in '))).toBe(true);
+    expect(big).toContain('Homes for rent in Nugegoda & Kohuwala, picked this morning');
+  });
+
+  it('ALWAYS names the area in the big line, highlighted, and in both caption lines', () => {
+    const cards = mk([45_000, 99_000, 150_000, 1_250_000], [3, 3, 4, 6]);
+    for (const x of AREAS) {
+      for (const slot of ['2026-12-18-am', '2026-12-18-pm']) {
+        for (const h of headlineHooks(slot, x, cards)) {
+          expect(h.area).toBe(x.short);
+          expect(h.area.length).toBeGreaterThan(0);
+          expect(bigLine(h)).toContain(x.short);
+          expect(h.en).toContain(x.name);
+          expect(h.si).toContain(x.si);
+        }
+      }
+    }
+  });
+
+  it('shortens an area to at most two towns, and keeps its first town', () => {
+    for (const x of AREAS) {
+      expect(x.short.split(/,| & | to /).length).toBeLessThanOrEqual(2);
+      expect(x.name.startsWith(x.short.split(/,| & | to /)[0])).toBe(true);
+    }
   });
 
   it('leads differently on consecutive visits to the same area', () => {
     const cards = mk([80_000, 120_000, 185_000, 300_000], [3, 4, 3, 5]);
     // Nugegoda comes round every 6 slots.
     const visits = ['2026-12-17-pm', '2026-12-20-pm', '2026-12-23-pm', '2026-12-26-pm'];
-    const leads = visits.map((s) => headlineFor(s, a, cards).big);
+    const leads = visits.map((s) => bigLine(headlineFor(s, a, cards)));
     expect(new Set(leads).size).toBe(leads.length);
   });
 
-  it('stays short enough for one line, has Sinhala, and keeps to the copy rules', () => {
-    for (const slug of AREAS.map((x) => x.slug)) {
-      for (const h of headlineHooks('2026-12-18-pm', area(slug), mk([45_000, 99_000, 150_000, 1_250_000], [3, 3, 4, 6]))) {
-        expect(h.big.length).toBeLessThanOrEqual(25);
+  it('fits three lines at the smallest size, has Sinhala, and keeps to the copy rules', () => {
+    for (const x of AREAS) {
+      for (const h of headlineHooks('2026-12-18-pm', x, mk([45_000, 99_000, 150_000, 1_250_000], [3, 3, 4, 6]))) {
+        expect(bigLine(h).length).toBeLessThanOrEqual(80);
         expect(h.si).toMatch(/[\u0D80-\u0DFF]/);
-        expect(`${h.big} ${h.en} ${h.kicker}`).not.toMatch(/affordable|budget|cheap|commission|broker|direct from owner|100% free|\bnew\b/i);
+        expect(`${bigLine(h)} ${h.en}`).not.toMatch(/affordable|budget|cheap|commission|broker|direct from owner|100% free|\bnew\b/i);
       }
     }
   });
@@ -336,8 +363,8 @@ describe('collage layouts', () => {
       for (const b of boxes) {
         expect(b.x).toBeGreaterThanOrEqual(0);
         expect(b.y).toBeGreaterThanOrEqual(0);
-        expect(b.x + b.w).toBeLessThanOrEqual(992);
-        expect(b.y + b.h).toBeLessThanOrEqual(910);
+        expect(b.x + b.w).toBeLessThanOrEqual(GRID_W);
+        expect(b.y + b.h).toBeLessThanOrEqual(GRID_H);
       }
       for (let i = 0; i < 4; i++)
         for (let j = i + 1; j < 4; j++) {

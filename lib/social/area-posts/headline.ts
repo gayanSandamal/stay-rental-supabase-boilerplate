@@ -1,10 +1,15 @@
 /**
- * The cover slide's attention line, computed from the four homes actually
+ * The cover slide's big headline, computed from the four homes actually
  * shown. Pure.
  *
+ * Shape: "<Houses|Homes> for rent in <AREA> <hook>" — the area is ALWAYS in
+ * the big line (owner, 2026-12-18: "the area should be in the highlight as
+ * bold text"), and the renderer colours it as the highlight. Long areas use
+ * `area.short` (at most two towns), never nothing.
+ *
  * Every hook is a claim about THESE four homes, so a hook is only offered when
- * it is true of them ("3+ bedrooms" needs all four to have 3+). Among the true
- * ones the slot picks, so consecutive posts of the same area lead differently.
+ * it is true of them. Among the true ones the slot picks, so consecutive posts
+ * of the same area lead differently.
  *
  * The image is English only: satori has no complex-script shaping, so Sinhala
  * vowel signs render in the wrong place (checked 2026-12-18). The Sinhala
@@ -20,14 +25,18 @@ import type { RoundupArea } from './areas';
 import type { RoundupCard } from './pick';
 
 export interface Headline {
-  /** Small line above the big one. */
-  kicker: string;
-  /** The big line on the cover. Short: it must fit one line at ~70px. */
-  big: string;
-  /** One-sentence English version for the caption. */
+  /** The big line in three parts; `area` is drawn in the highlight colour. */
+  before: string;
+  area: string;
+  after: string;
+  /** One-sentence English version for the caption (full area name). */
   en: string;
-  /** One-sentence Sinhala version for the caption. */
+  /** One-sentence Sinhala version for the caption (full area name). */
   si: string;
+}
+
+export function bigLine(h: Pick<Headline, 'before' | 'area' | 'after'>): string {
+  return `${h.before}${h.area}${h.after}`;
 }
 
 const rs = (n: number) => `Rs. ${Math.round(n).toLocaleString('en-US')}`;
@@ -37,47 +46,57 @@ const ru = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
 function floorK(n: number) {
   return Math.floor(n / 1000) * 1000;
 }
-/** Highest rent, rounded UP to the thousand so "up to" stays true. */
-function ceilK(n: number) {
-  return Math.ceil(n / 1000) * 1000;
+
+/**
+ * The smallest round figure strictly ABOVE the highest rent, so "under" stays
+ * true: 80,000 → 90,000; 299,999 → 300,000; 300,000 → 325,000.
+ */
+export function roundAbove(n: number): number {
+  const step = n < 100_000 ? 10_000 : n < 500_000 ? 25_000 : 50_000;
+  return (Math.floor(n / step) + 1) * step;
 }
 
 export function headlineHooks(slotKey: string, area: RoundupArea, cards: RoundupCard[]): Headline[] {
   const rents = cards.map((c) => c.rent);
   const lo = floorK(Math.min(...rents));
-  const hi = ceilK(Math.max(...rents));
+  const under = roundAbove(Math.max(...rents));
   const minBeds = Math.min(...cards.map((c) => c.bedrooms));
   const allHouses = cards.every((c) => c.propertyType.trim().toLowerCase() === 'house');
   const kind = allHouses ? 'Houses' : 'Homes';
-  const kicker = `${kind} for rent in ${area.name}`.toUpperCase();
+  const lower = kind.toLowerCase();
   const evening = slotKey.endsWith('-pm');
   const place = `${area.si} ප්‍රදේශයේ`;
+  const lead = `${kind} for rent in `;
 
   const hooks: Headline[] = [
     {
-      kicker,
-      big: `From ${rs(lo)}/month`,
+      before: lead,
+      area: area.short,
+      after: ` under ${rs(under)}`,
+      en: `${kind} for rent in ${area.name} under ${rs(under)} a month`,
+      si: `${place} මසකට ${ru(under)} ට අඩුවෙන් කුලියට ගෙවල්`,
+    },
+    {
+      before: lead,
+      area: area.short,
+      after: ` from ${rs(lo)}/month`,
       en: `${kind} for rent in ${area.name} from ${rs(lo)} a month`,
       si: `${place} මසකට ${ru(lo)} සිට කුලියට ගෙවල්`,
     },
     {
-      kicker,
-      big: `Up to ${rs(hi)}/month`,
-      en: `${kind} for rent in ${area.name} up to ${rs(hi)} a month`,
-      si: `${place} මසකට ${ru(hi)} දක්වා කුලියට ගෙවල්`,
-    },
-    {
-      kicker: `EASY RENT · ${area.name.toUpperCase()}`,
-      big: `${cards.length} homes to rent ${evening ? 'tonight' : 'today'}`,
-      en: `${cards.length} homes to rent in ${area.name}, picked for you ${evening ? 'this evening' : 'this morning'}`,
-      si: `${place} ${evening ? 'අද සවසට' : 'අද උදෑසනට'} තෝරාගත් කුලී ගෙවල් ${cards.length}ක්`,
+      before: lead,
+      area: area.short,
+      after: evening ? ', picked this evening' : ', picked this morning',
+      en: `${kind} for rent in ${area.name}, picked for you ${evening ? 'this evening' : 'this morning'}`,
+      si: `${place} ${evening ? 'අද සවසට' : 'අද උදෑසනට'} තෝරාගත් කුලී ගෙවල්`,
     },
   ];
   if (minBeds >= 3) {
     hooks.push({
-      kicker,
-      big: `${minBeds}+ bedrooms, all ${cards.length}`,
-      en: `${minBeds}+ bedroom ${kind.toLowerCase()} for rent in ${area.name}`,
+      before: `${minBeds}+ bedroom ${lower} for rent in `,
+      area: area.short,
+      after: '',
+      en: `${minBeds}+ bedroom ${lower} for rent in ${area.name}`,
       si: `${place} කාමර ${minBeds}ක් හෝ වැඩි කුලී ගෙවල්`,
     });
   }
