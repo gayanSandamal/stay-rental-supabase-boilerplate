@@ -181,9 +181,8 @@ export const featureFlagDefaults = {
   // migration 0070 is applied and the first slot is checked by hand.
   enableAreaSocialPosts: false,
   // Also send each roundup to the TikTok inbox as a draft, which the owner
-  // finishes and posts from their phone. Needs the `video.upload` scope, and
-  // switching this on is what makes Connect TikTok ask for it: leave OFF until
-  // TikTok has approved that scope, or connecting fails with an invalid scope.
+  // finishes and posts from their phone. OFF until migration 0072 is applied
+  // and TikTok has been reconnected, which is what grants `video.upload`.
   areaPostTikTokDrafts: false,
 
   // Print "Website views / Facebook views / …" on the public listing page, to
@@ -660,7 +659,7 @@ export const featureFlagMeta: Record<FeatureFlag, FeatureFlagMeta> = {
   areaPostTikTokDrafts: {
     label: '— TikTok drafts for area roundups',
     description:
-      'Send each area roundup to the TikTok inbox as a draft at the same times; someone opens the notification in the TikTok app, picks a sound and posts it. In order: get the video.upload permission approved in the TikTok developer portal, switch this on, then press Connect TikTok again in Back Office → Social. Not affected by the TikTok sub-switch above, which is for direct posts.',
+      'Send each area roundup to the TikTok inbox as a draft at the same times; someone opens the notification in the TikTok app, picks a sound and posts it. Press Connect TikTok in Back Office → Social first, so TikTok grants the upload permission. Not affected by the TikTok sub-switch above, which is for direct posts.',
     group: 'Platform',
     appWide: true,
     public: false,

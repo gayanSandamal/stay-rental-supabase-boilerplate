@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { requireBackOfficeAccess } from '@/lib/auth/back-office';
 import { baseUrl, socialConfig } from '@/lib/social/config';
-import { isFeatureEnabled } from '@/lib/feature-flags';
-import { loadFeatureFlags } from '@/lib/feature-flags-store';
-import { TIKTOK_UPLOAD_SCOPE } from '@/lib/social/adapters/tiktok';
 
 /**
  * Start the TikTok OAuth flow for Easy Rent's OWN brand account.
@@ -53,24 +50,19 @@ export async function GET(_request: NextRequest) {
   const authorize = new URL('https://www.tiktok.com/v2/auth/authorize/');
   authorize.searchParams.set('client_key', socialConfig.tiktokClientKey);
   /*
-   * Exactly the scopes this app exercises, and no more.
+   * Exactly the scopes TikTok has approved for this app, and no more: ONE
+   * unapproved scope fails the whole authorisation with `invalid_scope`, so
+   * nobody can connect or reconnect.
    *
-   * `video.upload` is the inbox/draft flow, used only by the area roundup's
-   * TikTok drafts (`sendTikTokDraft`). It is requested only while that flag is
-   * on, because asking for a scope TikTok has not approved for this app fails
-   * the whole authorisation, and would leave nobody able to reconnect.
+   * `video.upload` is the inbox/draft flow (`sendTikTokDraft`).
    *
-   * `video.list` IS exercised, by `metrics()` — it is the only way to read a
-   * post's `view_count`, which the public listing page prints. It is a separate
-   * grant from `video.publish`, so AN ACCOUNT CONNECTED BEFORE THIS LINE
-   * EXISTED DOES NOT HAVE IT: its reads fail with `scope_not_authorized` until
-   * an admin visits Back Office → Social and clicks Connect TikTok again. The
-   * TikTok figure stays unknown (never 0) in the meantime, and the adapter
-   * marks that failure permanent so the sweeper stops asking.
+   * `video.list` is what `metrics()` needs to read view counts, and it is NOT
+   * here because the app was never approved for it. Requesting it broke this
+   * button until 2026-12-22 (checked against the live authorize page). TikTok
+   * view counts stay unknown (never 0) without it. Add it back only once the
+   * developer portal lists it under Scopes.
    */
-  await loadFeatureFlags();
-  const draftScope = isFeatureEnabled('areaPostTikTokDrafts') ? `,${TIKTOK_UPLOAD_SCOPE}` : '';
-  authorize.searchParams.set('scope', `user.info.basic,video.publish,video.list${draftScope}`);
+  authorize.searchParams.set('scope', 'user.info.basic,video.publish,video.upload');
   authorize.searchParams.set('response_type', 'code');
   authorize.searchParams.set('redirect_uri', `${baseUrl()}/api/social/tiktok/callback`);
   authorize.searchParams.set('state', state);
