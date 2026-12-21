@@ -180,6 +180,11 @@ export const featureFlagDefaults = {
   // the Facebook Page and Instagram at 06:30 and 17:30 Colombo time. OFF until
   // migration 0070 is applied and the first slot is checked by hand.
   enableAreaSocialPosts: false,
+  // Also send each roundup to the TikTok inbox as a draft, which the owner
+  // finishes and posts from their phone. Needs the `video.upload` scope, and
+  // switching this on is what makes Connect TikTok ask for it: leave OFF until
+  // TikTok has approved that scope, or connecting fails with an invalid scope.
+  areaPostTikTokDrafts: false,
 
   // Print "Website views / Facebook views / …" on the public listing page, to
   // everyone. ON by default — it is the visible half of the reach a landlord
@@ -648,6 +653,14 @@ export const featureFlagMeta: Record<FeatureFlag, FeatureFlagMeta> = {
     label: 'Area roundup posts',
     description:
       'Twice a day (06:30 and 17:30 Colombo time) post a collage of four homes in one area to the Easy Rent Facebook Page and Instagram, rotating through six Colombo-suburb areas. Respects the Facebook Page and Instagram sub-switches above. Includes listings whose owner has not confirmed them — the roundup is Easy Rent advertising its own marketplace, not posting a landlord\'s advert on their behalf.',
+    group: 'Platform',
+    appWide: true,
+    public: false,
+  },
+  areaPostTikTokDrafts: {
+    label: '— TikTok drafts for area roundups',
+    description:
+      'Send each area roundup to the TikTok inbox as a draft at the same times; someone opens the notification in the TikTok app, picks a sound and posts it. In order: get the video.upload permission approved in the TikTok developer portal, switch this on, then press Connect TikTok again in Back Office → Social. Not affected by the TikTok sub-switch above, which is for direct posts.',
     group: 'Platform',
     appWide: true,
     public: false,

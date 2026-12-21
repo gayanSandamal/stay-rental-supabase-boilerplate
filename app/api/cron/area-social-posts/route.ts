@@ -14,7 +14,10 @@ import { isSlotKey, slotKeyFor } from '@/lib/social/area-posts/areas';
  * slot's listings (status 'prepared') and publishes nothing; `&force=1` re-picks
  * a slot that is still 'prepared' and has published nothing.
  *
- * Responds 500 when a slot fails, so `pnpm cron:setup-supabase --status`
+ * With `areaPostTikTokDrafts` on, the same run also puts the carousel in the
+ * TikTok inbox as a draft for the owner to post from their phone.
+ *
+ * Responds 500 when a slot or its TikTok draft fails, so `pnpm cron:setup-supabase --status`
  * shows it.
  */
 export const dynamic = 'force-dynamic';
@@ -46,9 +49,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ok: true, slotKey, prepared: await prepareSlot(slotKey, { force, deadline: Date.now() + 100_000 }) });
     }
     const outcome = await runAreaRoundup(slotKey);
-    return NextResponse.json({ ok: outcome.status !== 'failed', ...outcome }, {
-      status: outcome.status === 'failed' ? 500 : 200,
-    });
+    const failed = outcome.status === 'failed' || outcome.tiktokDraft?.status === 'failed';
+    return NextResponse.json({ ok: !failed, ...outcome }, { status: failed ? 500 : 200 });
   } catch (err) {
     console.error('[cron/area-social-posts] failed', err);
     return NextResponse.json(

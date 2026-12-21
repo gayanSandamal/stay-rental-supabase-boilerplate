@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { requireBackOfficeAccess } from '@/lib/auth/back-office';
 import { baseUrl, socialConfig } from '@/lib/social/config';
+import { isFeatureEnabled } from '@/lib/feature-flags';
+import { loadFeatureFlags } from '@/lib/feature-flags-store';
+import { TIKTOK_UPLOAD_SCOPE } from '@/lib/social/adapters/tiktok';
 
 /**
  * Start the TikTok OAuth flow for Easy Rent's OWN brand account.
@@ -52,14 +55,10 @@ export async function GET(_request: NextRequest) {
   /*
    * Exactly the scopes this app exercises, and no more.
    *
-   * `video.upload` is deliberately absent. It grants the inbox/draft flow, where
-   * the user finishes posting inside TikTok — and `publish()` only ever sends
-   * `post_mode: 'DIRECT_POST'`, which is what `video.publish` covers (photo
-   * posts included; TikTok names the whole Content Posting API `video.*`).
-   *
-   * Requesting it anyway is not free: app review requires every requested scope
-   * to be demonstrated in the submitted demo video, and one that the code never
-   * calls cannot be. TikTok's own guidance is that unneeded scopes delay review.
+   * `video.upload` is the inbox/draft flow, used only by the area roundup's
+   * TikTok drafts (`sendTikTokDraft`). It is requested only while that flag is
+   * on, because asking for a scope TikTok has not approved for this app fails
+   * the whole authorisation, and would leave nobody able to reconnect.
    *
    * `video.list` IS exercised, by `metrics()` — it is the only way to read a
    * post's `view_count`, which the public listing page prints. It is a separate
@@ -69,7 +68,9 @@ export async function GET(_request: NextRequest) {
    * TikTok figure stays unknown (never 0) in the meantime, and the adapter
    * marks that failure permanent so the sweeper stops asking.
    */
-  authorize.searchParams.set('scope', 'user.info.basic,video.publish,video.list');
+  await loadFeatureFlags();
+  const draftScope = isFeatureEnabled('areaPostTikTokDrafts') ? `,${TIKTOK_UPLOAD_SCOPE}` : '';
+  authorize.searchParams.set('scope', `user.info.basic,video.publish,video.list${draftScope}`);
   authorize.searchParams.set('response_type', 'code');
   authorize.searchParams.set('redirect_uri', `${baseUrl()}/api/social/tiktok/callback`);
   authorize.searchParams.set('state', state);

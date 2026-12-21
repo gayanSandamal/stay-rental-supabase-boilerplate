@@ -34,10 +34,11 @@ import { isFeatureEnabled } from '@/lib/feature-flags';
 import { findEligibleArea } from '@/lib/seo/area-eligibility';
 import { facebookPageAdapter } from '@/lib/social/adapters/facebook-page';
 import { instagramAdapter } from '@/lib/social/adapters/instagram';
+import { sendTikTokDraft } from '@/lib/social/adapters/tiktok';
 import { baseUrl } from '@/lib/social/config';
 import { isDryRunPost, type SocialAdapter } from '@/lib/social/types';
 import { AREAS, areasInOrderFor, layoutFor, nextSlotKeys, type RoundupArea } from './areas';
-import { facebookCaption, instagramCaption, type CaptionInput } from './caption';
+import { facebookCaption, instagramCaption, tiktokCaption, tiktokTitle, type CaptionInput } from './caption';
 export { type CaptionInput } from './caption';
 import { cardsForIds, findSlot, loadAreaCandidates, parseIds, parsePicks, recentlyShownIds, type PhotoPicks } from './data';
 import { choosePhotos, scorePhotos } from './photo-scenes';
@@ -71,7 +72,12 @@ export type RoundupOutcome = (
       platforms: Partial<Record<Platform, PlatformResult>>;
       error?: string;
     }
-) & { prepared?: Record<string, string> };
+) & { prepared?: Record<string, string>; tiktokDraft?: TikTokDraftOutcome };
+
+export type TikTokDraftOutcome =
+  | { status: 'sent' | 'already'; publishId: string; note?: string }
+  | { status: 'skipped'; reason: string }
+  | { status: 'failed'; error: string };
 
 const imgBase = () => `${baseUrl().replace(/\/+$/, '')}/api/social/area-img`;
 
@@ -195,10 +201,11 @@ export async function prepareSlot(slotKey: string, opts: { force?: boolean; dead
 }
 
 /** Best-effort: a failure here must never fail the post that is due now. */
-async function prepareAhead(slotKey: string): Promise<Record<string, string>> {
+async function prepareAhead(slotKey: string, startedAt: number): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
-  // The route allows 120s; keep the photo checks well inside it.
-  const deadline = Date.now() + 50_000;
+  // The route allows 120s; keep the photo checks well inside it, whatever
+  // publishing and the TikTok draft have already used.
+  const deadline = Math.min(Date.now() + 50_000, startedAt + 100_000);
   for (const key of nextSlotKeys(slotKey, PREPARE_AHEAD)) {
     try {
       out[key] = await prepareSlot(key, { deadline });
@@ -284,9 +291,59 @@ async function publishTo(
 }
 
 export async function runAreaRoundup(slotKey: string): Promise<RoundupOutcome> {
+  const startedAt = Date.now();
   const outcome = await runSlot(slotKey);
+  let tiktokDraft: TikTokDraftOutcome | undefined;
+  if (isFeatureEnabled('areaPostTikTokDrafts')) {
+    // Best-effort: Facebook and Instagram are already out.
+    tiktokDraft = await draftToTikTok(slotKey, startedAt).catch((err) => ({
+      status: 'failed' as const,
+      error: err instanceof Error ? err.message : String(err),
+    }));
+    if (tiktokDraft.status === 'failed') console.error('[area-posts] tiktok draft failed', slotKey, tiktokDraft.error);
+  }
   // After the due slot, so its listings count as recently shown.
-  return { ...outcome, prepared: await prepareAhead(slotKey) };
+  const prepared = await prepareAhead(slotKey, startedAt);
+  return { ...outcome, ...(tiktokDraft ? { tiktokDraft } : {}), prepared };
+}
+
+/** A draft takes up to ~45s; past this, leave it for the :30 run. */
+const DRAFT_START_LIMIT_MS = 70_000;
+
+/**
+ * Send a slot that is out on Facebook/Instagram to the TikTok inbox. Runs on
+ * the :30 retry too, where the slot itself is already posted, so a failed
+ * draft gets a second try. A slot with a publish id is never sent again.
+ */
+export async function draftToTikTok(slotKey: string, startedAt = Date.now()): Promise<TikTokDraftOutcome> {
+  const row = await findSlot(slotKey);
+  if (row?.tiktokPublishId) return { status: 'already', publishId: row.tiktokPublishId };
+  if (!row || (row.status !== 'posted' && row.status !== 'partial')) {
+    return { status: 'skipped', reason: `slot is ${row?.status ?? 'missing'}` };
+  }
+  if (Date.now() - startedAt > DRAFT_START_LIMIT_MS) {
+    return { status: 'skipped', reason: 'out of time; the :30 run sends it' };
+  }
+  const area = AREAS.find((a) => a.slug === row.areaSlug);
+  const cards = area ? await cardsForIds(parseIds(row.listingIds), parsePicks(row.photoPicks)) : null;
+  if (!area || !cards) return { status: 'skipped', reason: 'a listing in this slot is no longer active' };
+
+  const res = await sendTikTokDraft({
+    title: tiktokTitle(area),
+    description: tiktokCaption(await captionInputFor(slotKey, area, cards)),
+    imageUrls: roundupImageUrls(slotKey, cards.length),
+  });
+  await db
+    .update(socialAreaPosts)
+    .set(
+      res.ok
+        ? { tiktokPublishId: res.publishId, tiktokDraftSentAt: new Date(), tiktokError: null }
+        : { tiktokError: res.error }
+    )
+    .where(eq(socialAreaPosts.id, row.id));
+  return res.ok
+    ? { status: 'sent', publishId: res.publishId, ...(res.note ? { note: res.note } : {}) }
+    : { status: 'failed', error: res.error };
 }
 
 /** Everything the caption needs beyond the cards. Shared with the .json manifest. */
