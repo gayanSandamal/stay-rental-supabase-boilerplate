@@ -36,6 +36,9 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Refresh when the token has under this long to live. */
 const REFRESH_SKEW_MS = 5 * 60 * 1000;
 
+/** Grants the inbox/draft flow only. Direct posts use `video.publish`. */
+export const TIKTOK_UPLOAD_SCOPE = 'video.upload';
+
 interface TikTokTokens {
   accessToken: string;
   openId: string | null;
@@ -313,6 +316,80 @@ async function publish(input: SocialPostInput): Promise<PublishResult> {
     remotePostId: publishId,
     note: 'Still processing at TikTok when we stopped polling — verify it appeared',
   };
+}
+
+export type DraftResult = { ok: true; publishId: string; note?: string } | { ok: false; error: string };
+
+/** The inbox pulls six photos; a few short polls is enough to see a refusal. */
+const DRAFT_POLL_ATTEMPTS = 4;
+
+/**
+ * Put a photo carousel in the connected account's TikTok inbox
+ * (`post_mode: MEDIA_UPLOAD`). Nothing is published: the owner opens the
+ * notification in the TikTok app, picks a sound and who can see it, and posts.
+ *
+ * This is how Easy Rent's own account gets the roundup without a laptop. The
+ * unaudited app cannot DIRECT_POST publicly, and TikTok's Direct Post
+ * guidelines rule out tools that post to an account the team manages.
+ *
+ * `privacy_level` and `auto_add_music` are DIRECT_POST only, so neither is
+ * sent. TikTok allows 5 unposted drafts per 24 hours, then refuses with
+ * `spam_risk_too_many_pending_share`.
+ */
+export async function sendTikTokDraft(input: {
+  title: string;
+  description: string;
+  imageUrls: string[];
+}): Promise<DraftResult> {
+  // Unlike publish(), no dry run: a slot recorded as sent when nothing was
+  // would never be retried.
+  if (!isTikTokConfigured()) return { ok: false, error: 'TikTok app keys are not configured' };
+
+  const row = await db.query.socialAccounts.findFirst({
+    where: eq(socialAccounts.platform, 'tiktok'),
+    columns: { scope: true },
+  });
+  if (!row) return { ok: false, error: 'TikTok account not connected — link it in Back Office → Social' };
+  if (!(row.scope ?? '').split(/[\s,]+/).includes(TIKTOK_UPLOAD_SCOPE)) {
+    return {
+      ok: false,
+      error: 'TikTok has not granted video.upload — press Connect TikTok again in Back Office → Social',
+    };
+  }
+  const tokens = await currentToken();
+  if (!tokens) return { ok: false, error: 'TikTok account not connected — link it in Back Office → Social' };
+
+  const init = await tiktokPost<{ data?: { publish_id?: string } }>(
+    '/post/publish/content/init/',
+    tokens.accessToken,
+    {
+      post_info: { title: input.title, description: input.description },
+      source_info: { source: 'PULL_FROM_URL', photo_cover_index: 0, photo_images: input.imageUrls },
+      post_mode: 'MEDIA_UPLOAD',
+      media_type: 'PHOTO',
+    }
+  );
+  if (!init.ok) return { ok: false, error: init.error };
+  const publishId = init.data.data?.publish_id;
+  if (!publishId) return { ok: false, error: 'TikTok did not return a publish id' };
+
+  for (let i = 0; i < DRAFT_POLL_ATTEMPTS; i++) {
+    await sleep(TIKTOK_POLL_INTERVAL_MS);
+    const status = await tiktokPost<{ data?: { status?: string; fail_reason?: string } }>(
+      '/post/publish/status/fetch/',
+      tokens.accessToken,
+      { publish_id: publishId }
+    );
+    if (!status.ok) continue;
+    const state = status.data.data?.status;
+    // PUBLISH_COMPLETE here means the owner already posted it.
+    if (state === 'SEND_TO_USER_INBOX' || state === 'PUBLISH_COMPLETE') return { ok: true, publishId };
+    if (state === 'FAILED') {
+      return { ok: false, error: `TikTok rejected it: ${status.data.data?.fail_reason ?? 'no reason given'}` };
+    }
+  }
+  // Keep the id: sending again would put a second copy in the inbox.
+  return { ok: true, publishId, note: 'Still processing at TikTok when we stopped checking' };
 }
 
 async function remove(): Promise<boolean> {

@@ -73,6 +73,7 @@ const MIGRATIONS = [
   '0069_import_without_consent_and_optional_rent.sql',
   '0070_social_area_posts.sql',
   '0071_social_photo_scenes.sql',
+  '0072_social_area_tiktok_drafts.sql',
 ];
 
 function splitStatements(sql: string): string[] {

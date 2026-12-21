@@ -1123,6 +1123,11 @@ export const socialAreaPosts = pgTable('social_area_posts', {
   error: text('error'),
   /** JSON `{ "<listingId>": [coverUrl, extra1, extra2] }` — the photos this slot shows. Null on old rows. */
   photoPicks: text('photo_picks'),
+  /** Set once the carousel is in the account's TikTok inbox. The owner posts it from their phone. */
+  tiktokPublishId: text('tiktok_publish_id'),
+  tiktokDraftSentAt: timestamp('tiktok_draft_sent_at'),
+  /** Why the last draft attempt failed. Null after a success. */
+  tiktokError: text('tiktok_error'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
