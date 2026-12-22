@@ -840,7 +840,7 @@ production** running the same queries.
   with postgres-js's `debug` hook, which puts query parameters into error logs. Raising
   `max` does not fix it either: postgres-js pipelines new queries onto busy connections,
   dead one included.
-- **A query that never answers is cut off at 10s (2026-12-01).** `lib/db/stall-watchdog.ts`
+- **A query that never answers is cut off: reads at 4s then retried, the rest at 10s.** `lib/db/stall-watchdog.ts`
   sits between drizzle and postgres-js: on a stall it replaces the pool, retries a plain
   read once, never retries a write, and logs `[db-watchdog]` with `cause` = `no_reply`
   (socket went quiet) or `event_loop_blocked` (the timer itself fired late). Read that
