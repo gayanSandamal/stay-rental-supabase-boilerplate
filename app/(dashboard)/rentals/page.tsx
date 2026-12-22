@@ -15,13 +15,13 @@ export const revalidate = 30;
 export const metadata: Metadata = {
   title: 'Rentals by Area in Sri Lanka',
   description:
-    'Short and long-term rentals by city and district across Sri Lanka — Colombo, Gampaha, Nugegoda, Dehiwala and more. Every number verified on WhatsApp. Free to search and contact.',
+    'Short and long-term rentals by city and district across Sri Lanka — Colombo, Gampaha, Nugegoda, Dehiwala and more. Contact owners and agents directly, free of charge.',
   alternates: { canonical: `${SITE_URL}/rentals` },
   openGraph: {
     type: 'website',
     title: 'Rentals by Area in Sri Lanka | Easy Rent',
     description:
-      'Short and long-term rentals by city and district across Sri Lanka. Every number verified on WhatsApp.',
+      'Short and long-term rentals by city and district across Sri Lanka. Contact owners and agents directly.',
     url: `${SITE_URL}/rentals`,
     siteName: 'Easy Rent',
     locale: 'en_LK',

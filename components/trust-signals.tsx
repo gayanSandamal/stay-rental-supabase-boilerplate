@@ -60,7 +60,7 @@ const STATS: Stat[] = [
     icon: Phone,
     text: msg('Direct'),
     label: msg('Owner Contact'),
-    sub: msg('Phone & WhatsApp, verified'),
+    sub: msg('By phone or WhatsApp'),
     color: 'text-teal-600',
     bg: 'bg-teal-50',
     border: 'border-teal-100',

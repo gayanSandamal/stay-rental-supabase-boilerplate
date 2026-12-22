@@ -9,12 +9,13 @@ import { ListingsResultsSkeleton } from '../../listings/listings-results-skeleto
 import { AreaResults } from './area-results';
 import { cityAliases } from '@/lib/seo/area-names';
 import { clampDescription, fitTitle } from '@/lib/seo/snippet';
+import { neighbouringAreas } from '@/lib/seo/area-neighbours';
 import { describeArea, formatLkr, getAreaStats } from '@/lib/seo/area-stats';
 import { PageNav } from '@/components/navigation/page-nav';
 import { AREAS, HOME } from '@/lib/navigation/sections';
 
 import { Tr } from '@/lib/i18n/client';
-import { AreaGlanceHeading, AreaHeading, AreaIntro, AreaName, BedroomLabel } from '@/components/area-copy';
+import { AreaGlanceHeading, AreaHeading, AreaHomeTypes, AreaIntro, AreaName, BedroomLabel } from '@/components/area-copy';
 /*
  * `revalidate = 30`, never `force-dynamic`. The eligibility snapshot is already
  * TTL-cached per instance, so force-dynamic would buy no extra freshness while
@@ -61,7 +62,7 @@ export async function generateMetadata({
   const facts = describeArea(where, await getAreaStats(area));
   const description = clampDescription(
     (facts || `${count} in ${where}.`) +
-      ` Every number verified on WhatsApp, every listing reviewed. Free to search and contact.`
+      ` Every listing reviewed. Contact owners and agents directly, free of charge.`
   );
 
   return {
@@ -97,7 +98,7 @@ export default async function AreaPage({
    */
   if (!area) notFound();
 
-  const siblings = (await eligibleAreas()).filter((a) => a.slug !== area.slug).slice(0, 12);
+  const siblings = neighbouringAreas(area, await eligibleAreas());
   const where = area.kind === 'district' ? `${area.name} District` : area.name;
   const aliases = cityAliases(area.name);
   const stats = await getAreaStats(area);
@@ -200,6 +201,10 @@ export default async function AreaPage({
         <Suspense fallback={<ListingsResultsSkeleton />}>
           <AreaResults area={area} />
         </Suspense>
+
+        {stats && stats.homeTypes.length > 0 && (
+          <AreaHomeTypes name={area.name} kind={area.kind} homeTypes={stats.homeTypes} />
+        )}
 
         {siblings.length > 0 && (
           <nav aria-label="Other areas" className="mt-12 border-t border-slate-200 pt-8">

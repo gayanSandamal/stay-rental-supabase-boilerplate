@@ -7,6 +7,7 @@ vi.mock('@/lib/db/drizzle', () => ({ db: {} }));
 import { computeAreaStats, describeArea, type LiveListingRow } from '@/lib/seo/area-stats';
 
 const row = (over: Partial<LiveListingRow>): LiveListingRow => ({
+  title: '2BR House in Nugegoda',
   city: 'Nugegoda',
   district: 'Colombo',
   rent: 80000,
@@ -73,6 +74,33 @@ describe('computeAreaStats', () => {
     expect(computeAreaStats(rows, { kind: 'district', name: 'colombo' })!.listingCount).toBe(2);
     expect(computeAreaStats(rows, { kind: 'city', name: 'maharagama' })!.listingCount).toBe(1);
     expect(computeAreaStats(rows, { kind: 'city', name: 'Kandy' })).toBeNull();
+  });
+});
+
+describe('homeTypes', () => {
+  it('groups by type and bedroom count, only from three listings up, biggest first', () => {
+    const rows = [
+      ...[70000, 80000, 90000].map((rent) => row({ propertyType: 'apartment', bedrooms: 2, rent })),
+      ...[100000, 110000, 120000].map((rent) => row({ bedrooms: 3, rent })),
+      row({ bedrooms: 5 }),
+      row({ propertyType: 'room', bedrooms: 1 }),
+    ];
+    expect(computeAreaStats(rows, NUGEGODA)!.homeTypes).toEqual([
+      { type: 'house', count: 4, medianRent: null, byBedrooms: [{ bedrooms: 3, count: 3, medianRent: 110000 }] },
+      { type: 'apartment', count: 3, medianRent: null, byBedrooms: [{ bedrooms: 2, count: 3, medianRent: 80000 }] },
+    ]);
+  });
+
+  it('gives no rent without three priced listings', () => {
+    const rows = [row({ rent: null }), row({ rent: 80000 }), row({ rent: 90000 })];
+    expect(computeAreaStats(rows, NUGEGODA)!.homeTypes[0].byBedrooms).toEqual([
+      { bedrooms: 2, count: 3, medianRent: null },
+    ]);
+  });
+
+  it('calls an annex stored as a house an annex, like the filter does', () => {
+    const rows = Array.from({ length: 3 }, () => row({ title: '2BR Annex in Nugegoda' }));
+    expect(computeAreaStats(rows, NUGEGODA)!.homeTypes.map((g) => g.type)).toEqual(['annex']);
   });
 });
 

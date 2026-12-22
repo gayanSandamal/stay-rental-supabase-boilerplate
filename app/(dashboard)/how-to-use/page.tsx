@@ -112,7 +112,7 @@ const RENTER_STEPS: Step[] = [
   {
     title: msg('Call or WhatsApp the owner yourself'),
     description:
-      msg('The numbers on a listing belong to the owner or their agent and are verified over WhatsApp before they are shown. Tap Call or WhatsApp and arrange the viewing directly — no account and nothing to pay.'),
+      msg('The numbers on a listing belong to the owner or their agent, and a badge shows when we have verified one. Tap Call or WhatsApp and arrange the viewing directly — no account and nothing to pay.'),
     icon: Phone,
     optional: false,
     illustration: ContactLandlordIllustration,
@@ -172,12 +172,12 @@ const LANDLORD_STEPS: Step[] = [
     requires: 'whatsappConcierge',
   },
   {
-    title: msg('We verify it, then publish it'),
+    title: msg('We review it, then publish it'),
     // "and may visit the property" removed — no property visit has ever
-    // happened. What actually runs: WhatsApp OTP on the contact number,
-    // automated text and image checks, then an ops review.
+    // happened. What actually runs: automated text and image checks, then an
+    // ops review. WhatsApp OTP on the number is optional, so not promised.
     description:
-      msg('We confirm your contact number over WhatsApp, run automated text and image checks on what you sent, and review it before it goes live. Only verified numbers are ever shown to tenants.'),
+      msg('We run automated text and image checks on what you sent, and review it before it goes live. Verify your number over WhatsApp and your listing carries a badge.'),
     icon: Shield,
     optional: false,
     illustration: VerificationIllustration,
