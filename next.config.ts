@@ -200,6 +200,11 @@ const nextConfig: NextConfig = {
     // Next/Supabase inline scripts. `frame-ancestors 'none'` covers clickjacking.
     return [
       {
+        // Versioned file names (app/fonts.css), so they can never go stale.
+        source: '/fonts/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/:path*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },

@@ -58,9 +58,9 @@
 
 @layer utilities {
   body {
-    /* --font-sinhala only supplies glyphs Manrope lacks (unicode-range), so
+    /* Noto Sans Sinhala only supplies glyphs Manrope lacks (unicode-range), so
        Latin text renders exactly as before. */
-    font-family: "Manrope", var(--font-sinhala), "Noto Sans Sinhala", "Iskoola Pota", Arial, Helvetica, sans-serif;
+    font-family: "Manrope", "Manrope Fallback", "Noto Sans Sinhala", "Iskoola Pota", Arial, Helvetica, sans-serif;
   }
 
   /* Sinhala has tall vowel signs above and below the line: the tight display
