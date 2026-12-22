@@ -623,13 +623,13 @@ export const getListingById = cache(async function getListingById(id: number) {
 
 /** Count listings toward plan limit: active + pending (excludes rented, archived, rejected, expired). */
 /**
- * Platform-wide "N listings, M verified" for the homepage trust strip.
+ * Platform-wide count of live listings for the homepage trust strip.
  *
- * ONE aggregate, because the caller needs two integers. TrustSignals used to get
- * them from `getActiveListings({ limit: 1000 })` — up to a thousand full listing
+ * ONE aggregate, because the caller needs one integer. TrustSignals used to get
+ * it from `getActiveListings({ limit: 1000 })` — up to a thousand full listing
  * rows, every column including `description`, `photos` and `photos_manifest`,
- * pulled through the ranking sort and across the wire, so it could call
- * `.filter(...).length` on them. On the homepage, on every render.
+ * pulled through the ranking sort and across the wire, so it could
+ * count them. On the homepage, on every render.
  *
  * The visibility rules are passed in rather than assumed: a free renter must not
  * be counted into exclusive listings they cannot open, and early access has to
@@ -639,7 +639,7 @@ export const getListingById = cache(async function getListingById(id: number) {
 export async function getPublicListingCounts(opts?: {
   excludeExclusive?: boolean;
   hideNewListingsHours?: number;
-}): Promise<{ total: number; verified: number }> {
+}): Promise<{ total: number }> {
   const conditions = [
     eq(listings.status, 'active'),
     or(isNull(listings.expiresAt), gte(listings.expiresAt, new Date())),
@@ -655,14 +655,11 @@ export async function getPublicListingCounts(opts?: {
   ].filter(Boolean);
 
   const [row] = await db
-    .select({
-      total: drizzleCount(),
-      verified: sql<number>`count(*) FILTER (WHERE ${listings.verified})`,
-    })
+    .select({ total: drizzleCount() })
     .from(listings)
     .where(and(...(conditions as any)));
 
-  return { total: Number(row?.total ?? 0), verified: Number(row?.verified ?? 0) };
+  return { total: Number(row?.total ?? 0) };
 }
 
 export async function getActiveListingCountForLandlord(landlordId: number): Promise<number> {

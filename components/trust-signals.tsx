@@ -21,13 +21,20 @@ import { msg } from '@/lib/i18n/msg';
  *   code path ever sets. It advertised a site-inspection service that has never
  *   existed, and would have read 0 forever.
  *
+ * "Checked Listings / Reviewed before going live" was a live count of the
+ * hand-given Verified badge, so it read "3" beside 238 listings and told
+ * renters the other 235 had never been looked at. It is a standing fact now.
+ * Don't swap in a count of listings that passed moderation: an automatic
+ * screen is not proof that a property or its owner is genuine, and a large
+ * number would read as if it were.
+ *
  * "Documents confirmed" is gone for the same reason — what actually happens
  * before a listing goes live is automated moderation plus an ops review.
  */
 type Stat = {
   icon: typeof ShieldCheck;
   /** A live count read from the database. */
-  key?: 'verified' | 'total';
+  key?: 'total';
   /** A standing fact — rendered as-is, never animated like a measurement. */
   text?: string;
   label: string;
@@ -49,9 +56,9 @@ const STATS: Stat[] = [
   },
   {
     icon: CheckCircle2,
-    key: 'verified',
-    label: msg('Checked Listings'),
-    sub: msg('Reviewed before going live'),
+    text: msg('Screened'),
+    label: msg('Photos and Details'),
+    sub: msg('Checked automatically for problems'),
     color: 'text-teal-700',
     bg: 'bg-teal-50',
     border: 'border-teal-100',
@@ -98,8 +105,7 @@ export async function TrustSignals({ children }: { children?: React.ReactNode } 
   const isPremium = isUserPremium(user);
   const fullyFree = isPlatformFullyFree();
   // One aggregate. This was `getActiveListings({ limit: 1000 })` — a thousand
-  // full rows fetched, sorted and shipped so two integers could be counted off
-  // them, on the homepage.
+  // full rows fetched, sorted and shipped just to be counted, on the homepage.
   const counts = await getPublicListingCounts({
     excludeExclusive: !isPremium,
     hideNewListingsHours: newListingHideHours(user),
@@ -130,12 +136,12 @@ export async function TrustSignals({ children }: { children?: React.ReactNode } 
             return (
               <div
                 key={i}
-                className={`flex flex-col items-center text-center p-6 rounded-2xl border ${stat.border} ${stat.bg} card-hover`}
+                className={`flex flex-col items-center text-center p-4 sm:p-6 rounded-2xl border ${stat.border} ${stat.bg} card-hover`}
               >
                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 bg-white shadow-sm">
                   <Icon className={`h-6 w-6 ${stat.color}`} />
                 </div>
-                <div className={`text-3xl font-extrabold ${stat.color} mb-1`}>
+                <div className={`text-2xl sm:text-3xl font-extrabold ${stat.color} mb-1`}>
                   {text ? (
                     // A standing fact, not a measurement — never animate it
                     // like a counter, which is what made a hardcoded "100%"

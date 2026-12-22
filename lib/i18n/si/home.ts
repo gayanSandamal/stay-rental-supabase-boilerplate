@@ -6,8 +6,9 @@ export const home: Record<string, string> = {
   'Contact owners and agents directly': 'හිමිකරුවන් හා නියෝජිතයන් සමඟ කෙලින්ම කතා කරන්න',
   'Active Listings': 'සක්‍රිය දැන්වීම්',
   'Available right now': 'දැන් ලබාගත හැකි',
-  'Checked Listings': 'පරීක්ෂා කළ දැන්වීම්',
-  'Reviewed before going live': 'පළ කිරීමට පෙර පරීක්ෂා කළ',
+  Screened: 'පරීක්ෂා කළ',
+  'Photos and Details': 'ඡායාරූප සහ විස්තර',
+  'Checked automatically for problems': 'ගැටලු තිබේදැයි ස්වයංක්‍රීයව පරීක්ෂා කරනවා',
   Direct: 'කෙලින්ම',
   'Owner Contact': 'හිමිකරු සම්බන්ධතා',
   'By phone or WhatsApp':
