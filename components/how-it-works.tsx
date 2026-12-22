@@ -11,7 +11,7 @@ const STEPS = [
   {
     icon: Search,
     num: '01',
-    title: msg('Browse Verified Listings'),
+    title: msg('Browse Reviewed Listings'),
     description:
       msg('Filter by power backup (for outages), water source, and fiber internet (for remote work) — Sri Lanka-specific features that matter when choosing a home.'),
     gradient: 'from-teal-700 to-teal-900',

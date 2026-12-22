@@ -80,7 +80,7 @@ export const home: Record<string, string> = {
   'Three straightforward steps, no hidden fees. Searching, contacting the owner and moving in are 100% free of charge.':
     'සරල පියවර තුනයි, සැඟවුණු ගාස්තු නැහැ. සෙවීම, හිමිකරු ඇමතීම සහ පදිංචියට යාම 100%ක්ම නොමිලේ.',
   'Start Browsing Now': 'දැන්ම සොයන්න',
-  'Browse Verified Listings': 'තහවුරු කළ දැන්වීම් බලන්න',
+  'Browse Reviewed Listings': 'පරීක්ෂා කළ දැන්වීම් බලන්න',
   'Filter by power backup (for outages), water source, and fiber internet (for remote work) — Sri Lanka-specific features that matter when choosing a home.':
     'විදුලි බැකප් (විදුලිය ඇනහිටීම් සඳහා), ජල ප්‍රභවය සහ ෆයිබර් අන්තර්ජාලය (නිවසේ සිට වැඩට) අනුව පෙරන්න — ලංකාවේ නිවසක් තෝරද්දී වැදගත් වන කරුණු.',
   'Contact the Owner': 'හිමිකරු අමතන්න',
@@ -122,7 +122,7 @@ export const home: Record<string, string> = {
   Bundles: 'පැකේජ',
   forever: 'සැමදාම',
   'Everything you need to find a home': 'නිවසක් සොයාගැනීමට ඔබට අවශ්‍ය සියල්ල',
-  'Browse all verified listings': 'සියලු තහවුරු කළ දැන්වීම් බලන්න',
+  'Browse all reviewed listings': 'පරීක්ෂා කළ සියලු දැන්වීම් බලන්න',
   'View full property details': 'නිවසේ සම්පූර්ණ විස්තර බලන්න',
   'Contact landlords directly': 'හිමිකරුවන් කෙලින්ම අමතන්න',
   'Up to 3 saved alerts': 'සුරැකි දැනුම්දීම් 3ක් දක්වා',

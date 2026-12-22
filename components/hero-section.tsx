@@ -122,7 +122,10 @@ export function HeroSection({
           </span>
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-teal-500/25 text-teal-200 border border-teal-400/35 backdrop-blur-sm">
             <ShieldCheck className="h-3.5 w-3.5" />
-            {tr(foundingMode ? 'Sri Lanka’s Verified Rental Platform — Now Launching' : 'Sri Lanka’s #1 Verified Rental Platform')}
+            {/* "Reviewed", not "Verified": every listing is checked before it goes
+                live, but almost none carry the verified badge. No "#1" either:
+                "#1 Reviewed" would read as a customer-ratings claim. */}
+            {tr(foundingMode ? 'Sri Lanka’s Reviewed Rental Platform — Now Launching' : 'Sri Lanka’s Reviewed Rental Platform')}
           </span>
         </div>
 
