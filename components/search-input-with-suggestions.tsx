@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useSearchSuggestions, type SuggestionItem } from '@/lib/hooks/use-search-suggestions';
-import { MapPin, Building2, Loader2 } from 'lucide-react';
+import { MapPin, Building2, Loader2, Search } from 'lucide-react';
 
 import { Tr, useTr } from '@/lib/i18n/client';
 import { msg } from '@/lib/i18n/msg';
@@ -73,14 +73,13 @@ export function SearchInputWithSuggestions({
         break;
       case 'Enter':
         e.preventDefault();
-        if (noResults) {
-          onChange('');
-          onSubmit('', undefined);
-          setFocused(false);
-        } else if (highlightIndex >= 0 && suggestions[highlightIndex]) {
+        if (highlightIndex >= 0 && suggestions[highlightIndex]) {
           handleSelect(suggestions[highlightIndex]);
         } else {
+          // Whatever was typed, even with no suggestion for it: the results
+          // search titles and descriptions, which suggestions do not.
           onSubmit(value, undefined);
+          setFocused(false);
         }
         break;
       case 'Escape':
@@ -139,7 +138,7 @@ export function SearchInputWithSuggestions({
           id="search-suggestions-list"
           ref={listRef}
           role="listbox"
-          className={`absolute left-0 right-0 top-full z-[9999] mt-1 max-h-64 overflow-auto rounded-xl border shadow-xl ${
+          className={`absolute left-0 right-0 top-full z-[9999] mt-1 max-h-64 overflow-auto rounded-xl border shadow-xl animate-in fade-in slide-in-from-top-1 duration-150 motion-reduce:animate-none ${
             isHero
               ? 'border-white/20 bg-slate-900/95 backdrop-blur-md'
               : 'border-slate-200 bg-white'
@@ -158,16 +157,14 @@ export function SearchInputWithSuggestions({
               }`}
               onMouseDown={(e) => {
                 e.preventDefault();
-                onChange('');
-                onSubmit('', undefined);
+                onSubmit(value, undefined);
                 setFocused(false);
               }}
             >
-              <span className="text-sm">
-                <Tr classes={{ q: 'font-medium' }} vars={{ q: value.trim() }}>{'No results for “<q>{q}</q>”'}</Tr>
-              </span>
-              <span className={`text-xs font-medium ${isHero ? 'text-teal-400' : 'text-teal-600'}`}>
-                <Tr>Click to show all listings</Tr>
+              {/* No matching PLACE. Titles and descriptions may still match. */}
+              <span className="flex items-center gap-3 text-sm">
+                <Search className={`h-4 w-4 shrink-0 ${isHero ? 'text-slate-300' : 'text-slate-400'}`} />
+                <Tr classes={{ q: 'font-medium' }} vars={{ q: value.trim() }}>{'Search all listings for “<q>{q}</q>”'}</Tr>
               </span>
             </li>
           ) : (
