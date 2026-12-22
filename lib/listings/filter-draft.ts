@@ -49,9 +49,18 @@ export function draftToQuery(draft: FilterDraft): string {
   return params.toString();
 }
 
-/** Everything the panel itself controls; the search text belongs to the search box. */
-export function clearDraft(draft: FilterDraft): FilterDraft {
-  return draft.search ? { search: draft.search } : {};
+/** Everything the panel itself controls; the search box and the sort menu keep theirs. */
+export function clearDraft({ search, sortBy }: FilterDraft): FilterDraft {
+  return { ...(search && { search }), ...(sortBy && { sortBy }) };
+}
+
+/** The same search in another order. '' is Recommended: no `sortBy` at all. */
+export function withSort(params: URLSearchParams, sortBy: string): string {
+  const next = new URLSearchParams(params);
+  if (sortBy) next.set('sortBy', sortBy);
+  else next.delete('sortBy');
+  next.delete('page');
+  return next.toString();
 }
 
 /**

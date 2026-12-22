@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { clearDraft, countPicked, draftFromParams, draftToQuery } from '@/lib/listings/filter-draft';
+import { clearDraft, countPicked, draftFromParams, draftToQuery, withSort } from '@/lib/listings/filter-draft';
 import { FILTER_KEYS } from '@/lib/listings/filter-params';
 
 const read = (p: string) =>
@@ -40,12 +40,21 @@ describe('filter draft', () => {
   it('clearing the panel keeps the search box', () => {
     expect(clearDraft({ search: 'kandy', city: 'Galle' })).toEqual({ search: 'kandy' });
   });
+  it('clearing or applying the panel keeps the order chosen beside the results', () => {
+    expect(clearDraft({ sortBy: 'price_asc', city: 'Galle' })).toEqual({ sortBy: 'price_asc' });
+    expect(round('city=Galle&sortBy=price_asc')).toContain('sortBy=price_asc');
+  });
+  it('sorting keeps the filters, and Recommended leaves no sortBy behind', () => {
+    const p = new URLSearchParams('city=Galle&page=3&sortBy=newest');
+    expect(withSort(p, 'price_asc')).toBe('city=Galle&sortBy=price_asc');
+    expect(withSort(p, '')).toBe('city=Galle');
+  });
 });
 
 describe('filter panel', () => {
   const panel = read('components/filter-modal.tsx');
   it('offers every filter except the two that cannot match anything', () => {
-    const missing = FILTER_KEYS.filter((k) => k !== 'search' && !panel.includes(`'${k}'`));
+    const missing = FILTER_KEYS.filter((k) => k !== 'search' && k !== 'sortBy' && !panel.includes(`'${k}'`));
     expect(missing).toEqual(['locationRadius', 'visitedOnly']);
   });
   it('never words an unknown count as zero', () => {

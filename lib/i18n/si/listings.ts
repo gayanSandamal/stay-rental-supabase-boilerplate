@@ -244,10 +244,6 @@ export const listings: Record<string, string> = {
   'Oldest First': 'පැරණිම ඒවා මුලින්',
   'Price: Low to High': 'මිල: අඩු සිට වැඩි',
   'Price: High to Low': 'මිල: වැඩි සිට අඩු',
-  'Area: Largest': 'ප්‍රමාණය: විශාලම',
-  'Area: Smallest': 'ප්‍රමාණය: කුඩාම',
-  'Bedrooms: Most': 'කාමර: වැඩිම',
-  'Bedrooms: Least': 'කාමර: අඩුම',
   'Sort: {value}': 'අනුපිළිවෙළ: {value}',
   'Remove filter: {label}': 'පෙරහන ඉවත් කරන්න: {label}',
 
@@ -332,6 +328,7 @@ export const listings: Record<string, string> = {
   'Visited Properties Only': 'ගොස් බැලූ නිවාස පමණි',
   'Show only properties visited by our team': 'අපේ කණ්ඩායම ගොස් බැලූ නිවාස පමණක් පෙන්වන්න',
   'Sort By': 'අනුපිළිවෙළ',
+  Sort: 'පිළිවෙළ',
   Recommended: 'නිර්දේශිත',
   'Area: Largest First': 'ප්‍රමාණය: විශාලම මුලින්',
   'Area: Smallest First': 'ප්‍රමාණය: කුඩාම මුලින්',
