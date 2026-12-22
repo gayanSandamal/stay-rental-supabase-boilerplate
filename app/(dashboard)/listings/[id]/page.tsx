@@ -51,6 +51,7 @@ import { clampDescription, plainSnippetText } from '@/lib/seo/snippet';
 import Link from 'next/link';
 import { PageNav } from '@/components/navigation/page-nav';
 import { listingTrail } from '@/lib/navigation/sections';
+import { whatsAppChatLink } from '@/lib/whatsapp-link';
 
 import { LocalDate, Tr } from '@/lib/i18n/client';
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
@@ -772,6 +773,9 @@ export default async function ListingDetailPage({
                           {activeContacts.map((lc) => {
                             const contact = lc.contactNumber;
                             if (!contact) return null;
+                            const whatsAppHref = contact.isWhatsApp
+                              ? whatsAppChatLink(contact.phoneNumber)
+                              : null;
                             return (
                               <div key={contact.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                                 <div className="flex items-center gap-2 mb-2">
@@ -799,12 +803,12 @@ export default async function ListingDetailPage({
                                     <Phone className="h-3.5 w-3.5" />
                                     <Tr>Call</Tr>
                                   </ContactLink>
-                                  {contact.isWhatsApp && (
+                                  {whatsAppHref && (
                                     <ContactLink
                                       listingId={listing.id}
                                       channel="whatsapp"
                                       contactNumberId={lc.id}
-                                      href={`https://wa.me/${contact.phoneNumber.replace(/[^0-9+]/g, '')}`}
+                                      href={whatsAppHref}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
