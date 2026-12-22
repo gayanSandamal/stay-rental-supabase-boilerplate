@@ -76,9 +76,9 @@ export const common: Record<string, string> = {
   'Phone & WhatsApp': 'දුරකථනය සහ WhatsApp',
   'Avg. response': 'සාමාන්‍ය ප්‍රතිචාරය',
   'Under 24h': 'පැය 24ක් ඇතුළත',
-  'Sri Lanka’s Verified Rental Platform — Now Launching':
-    'ශ්‍රී ලංකාවේ තහවුරු කළ කුලී නිවාස වෙබ් අඩවිය — දැන් විවෘතයි',
-  'Sri Lanka’s #1 Verified Rental Platform': 'ශ්‍රී ලංකාවේ අංක 1 තහවුරු කළ කුලී නිවාස වෙබ් අඩවිය',
+  'Sri Lanka’s Reviewed Rental Platform — Now Launching':
+    'පරීක්ෂා කළ කුලී නිවාස සඳහා ශ්‍රී ලංකාවේ වෙබ් අඩවිය — දැන් විවෘතයි',
+  'Sri Lanka’s Reviewed Rental Platform': 'පරීක්ෂා කළ කුලී නිවාස සඳහා ශ්‍රී ලංකාවේ වෙබ් අඩවිය',
   'Find Your Perfect': 'ඔබට ගැළපෙන',
   'Rental in Sri Lanka': 'කුලී නිවස සොයාගන්න',
   'Search, browse and contact owners <free>free of charge</free>. Short or long term, by phone or WhatsApp.':

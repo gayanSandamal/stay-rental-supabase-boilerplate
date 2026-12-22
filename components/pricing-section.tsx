@@ -13,7 +13,7 @@ const RENTER_PLANS = [
     period: msg('forever'),
     description: msg('Everything you need to find a home'),
     features: [
-      msg('Browse all verified listings'),
+      msg('Browse all reviewed listings'),
       msg('View full property details'),
       msg('Contact landlords directly'),
       msg('Up to 3 saved alerts'),
