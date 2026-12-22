@@ -1,8 +1,9 @@
 'use client';
 
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { useSearchTransition } from '@/components/search-transition';
 
 import { Tr, useTr } from '@/lib/i18n/client';
 import { msg } from '@/lib/i18n/msg';
@@ -11,7 +12,9 @@ import { TEMPORARY_RENTAL_LABEL } from '@/lib/forms/listing-form-config';
 
 export function ActiveFiltersChips() {
   const searchParams = useSearchParams();
-  const router = useRouter();
+  const { isPending, navigate } = useSearchTransition();
+  /** The chip on its way out, so a tap answers before the results do. */
+  const [leaving, setLeaving] = useState<string | null>(null);
   const tr = useTr();
 
   // Get all active filters with their display values
@@ -32,9 +35,9 @@ export function ActiveFiltersChips() {
         case 'propertyType':
           return tr(cap(value));
         case 'bedrooms':
-          return value === '1' ? tr('1 bedroom') : tr('{n} bedrooms', { n: value });
+          return value === '1' ? tr('1 bedroom') : tr('{n} bedrooms', { n: value === '5' ? '5+' : value });
         case 'bathrooms':
-          return value === '1' ? tr('1 bathroom') : tr('{n} bathrooms', { n: value });
+          return value === '1' ? tr('1 bathroom') : tr('{n} bathrooms', { n: value === '3' ? '3+' : value });
         case 'minPrice':
           return tr('Min: LKR {amount}', { amount: num(value) });
         case 'maxPrice':
@@ -125,11 +128,13 @@ export function ActiveFiltersChips() {
   const removeFilter = (key: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete(key);
-    router.replace(`/listings?${params.toString()}`);
+    setLeaving(key);
+    navigate(`/listings?${params.toString()}`, { replace: true });
   };
 
   const clearAllFilters = () => {
-    router.replace('/listings');
+    setLeaving('*');
+    navigate('/listings', { replace: true });
   };
 
   if (activeFilters.length === 0) {
@@ -137,14 +142,16 @@ export function ActiveFiltersChips() {
   }
 
   return (
-    <div className="flex sm:flex-wrap items-center gap-2 mb-3 sm:mb-6 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+    <div className="flex sm:flex-wrap items-center gap-2 mb-3 sm:mb-6 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
       <span className="hidden sm:inline text-sm text-gray-600 mr-1"><Tr>Filters:</Tr></span>
       {activeFilters.map((filter) => (
         <button
           key={filter.key}
           onClick={() => removeFilter(filter.key)}
           aria-label={tr('Remove filter: {label}', { label: filter.label })}
-          className="inline-flex flex-shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-2 sm:py-1.5 bg-teal-100 text-teal-900 rounded-full text-sm font-medium hover:bg-teal-200 transition-colors"
+          className={`inline-flex flex-shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-2 sm:py-1.5 bg-teal-100 text-teal-900 rounded-full text-sm font-medium hover:bg-teal-200 transition duration-200 animate-in fade-in zoom-in-95 motion-reduce:animate-none ${
+            isPending && (leaving === filter.key || leaving === '*') ? 'scale-95 opacity-30' : ''
+          }`}
         >
           <span>{filter.label}</span>
           <X className="h-3.5 w-3.5" />

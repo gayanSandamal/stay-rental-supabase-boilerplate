@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ListingsResults } from './listings-results';
 import { ListingsResultsSkeleton } from './listings-results-skeleton';
 import { ActiveFiltersChips } from '@/components/active-filters-chips';
+import { ResultsRegion, SearchTransitionProvider } from '@/components/search-transition';
 import { ListingsSearchFilter } from '@/components/listings-search-filter';
 import type { Metadata } from 'next';
 import { listingsIndexability } from '@/lib/seo/indexability';
@@ -143,6 +144,9 @@ export default function ListingsPage(props: {
               </p>
         </div>
 
+        {/* One pending state for the search box, the panel, the chips and the
+            results. A client wrapper, so everything above stays prerendered. */}
+        <SearchTransitionProvider>
         {/* Search + Filters. Pinned under the site header on phones, so refining
             never means scrolling back up past a screen of photos. */}
         <div className="sticky top-16 z-30 -mx-4 px-4 py-2 mb-2 bg-[#F7F4ED] sm:static sm:z-auto sm:mx-0 sm:p-0 sm:mb-6">
@@ -162,9 +166,12 @@ export default function ListingsPage(props: {
         </Suspense>
 
         {/* Everything that needs the DB or the signed-in user. */}
-        <Suspense fallback={<ListingsResultsSkeleton />}>
-          <ListingsResults searchParams={props.searchParams} />
-        </Suspense>
+        <ResultsRegion skeleton={<ListingsResultsSkeleton />}>
+          <Suspense fallback={<ListingsResultsSkeleton />}>
+            <ListingsResults searchParams={props.searchParams} />
+          </Suspense>
+        </ResultsRegion>
+        </SearchTransitionProvider>
       </div>
     </main>
   );

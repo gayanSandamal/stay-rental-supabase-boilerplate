@@ -148,7 +148,7 @@ function Header() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 h-16">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <EasyRentMark
@@ -192,7 +192,7 @@ function Header() {
           </nav>
 
           {/* Right side */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-0.5 sm:gap-3">
             <HeaderSearch className="hidden xl:block w-56" />
             {/* Phones get the switcher inside the menu instead: the header row
                 is already full there. */}

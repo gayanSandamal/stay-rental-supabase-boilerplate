@@ -44,9 +44,8 @@ describe('mobile listings regressions', () => {
       expect(read(f), f).toMatch(/grid grid-cols-1 /);
     }
   });
-  it('Apply Filters submits its own form, not the first on the page', () => {
-    const source = read('components/filter-modal.tsx').replace(/\/\/.*$/gm, '');
-    expect(source).not.toContain("document.querySelector('form')");
-    expect(source).toContain("bodyRef.current?.querySelector('form')");
+  it('Apply never goes looking for a form on the page', () => {
+    // It once found the search box first, so filters silently did nothing.
+    expect(read('components/filter-modal.tsx')).not.toContain('querySelector');
   });
 });
