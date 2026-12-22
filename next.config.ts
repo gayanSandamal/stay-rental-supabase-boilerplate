@@ -121,6 +121,10 @@ const nextConfig: NextConfig = {
     // '[listingId]/[index]' — see the note on the moderate key above. No
     // ./public/brand/**: the proxy only transcodes, it never watermarks.
     '/api/social/img/*/*': [...SHARP_NATIVE_LIBS],
+    // The area roundup thumbnails each candidate photo before the scene
+    // classifier sees it (lib/social/area-posts/photo-scenes.ts). Without this
+    // every photo failed to classify and every listing was skipped.
+    '/api/cron/area-social-posts': [...SHARP_NATIVE_LIBS],
   },
   // Tracing drags the repo's documentation into every function — a 12.6 MB PDF
   // and the screenshot set — and no route reads any of it at runtime. Worth
@@ -195,6 +199,11 @@ const nextConfig: NextConfig = {
     // intentionally omitted — it needs its own testing pass to avoid breaking
     // Next/Supabase inline scripts. `frame-ancestors 'none'` covers clickjacking.
     return [
+      {
+        // Versioned file names (app/fonts.css), so they can never go stale.
+        source: '/fonts/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
       {
         source: '/:path*',
         headers: [

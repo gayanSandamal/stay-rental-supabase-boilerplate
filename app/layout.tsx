@@ -1,6 +1,7 @@
+import './fonts.css';
 import './globals.css';
+import { getSocialProfileUrls } from '@/lib/site-config';
 import type { Metadata, Viewport } from 'next';
-import { Manrope } from 'next/font/google';
 import { getUser } from '@/lib/db/queries';
 import { loadFeatureFlags } from '@/lib/feature-flags-store';
 import { SWRConfig } from 'swr';
@@ -10,6 +11,11 @@ import { publisherDisplayName } from '@/lib/publisher-name';
 import { jsonLdHtml } from '@/lib/seo/jsonld';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { GoogleTagManager } from '@/components/google-tag-manager';
+import { isStaffSession } from '@/lib/analytics/gtm';
+import { LEGAL } from '@/lib/legal';
+import { LOCALE_HEAD_SCRIPT } from '@/lib/i18n/config';
+import { LanguagePicker } from '@/components/i18n/language-picker';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -31,7 +37,7 @@ export const maxDuration = 60;
 
 export const metadata: Metadata = {
   title: {
-    default: 'Easy Rent - 100% Free Verified Rentals in Sri Lanka',
+    default: 'Easy Rent - Free House & Apartment Rentals in Sri Lanka',
     template: '%s | Easy Rent',
   },
   // "Verified landlords, property visits" was false in both halves — no
@@ -44,20 +50,20 @@ export const metadata: Metadata = {
   // is evaluated at build time and the flag snapshot is per-instance). It is
   // safe anyway: it claims free listings and free browsing, both of which stay
   // true on every tier — never "the whole platform is free".
-  description: 'Find mid-to-long-term rentals (1-12+ months) in Sri Lanka — 100% free of charge. Free to browse, free to contact owners, and free to list your property. Verified contact numbers and listings checked before they go live.',
+  description: 'Find houses, apartments and rooms for rent in Sri Lanka — short or long term. Free to browse, contact owners and agents, and list.',
   keywords: ['rental', 'Sri Lanka', 'house rent', 'apartment', 'Colombo', 'mid-term rental', 'long-term rental', 'verified rentals', 'free property listing Sri Lanka', 'list property free', 'free rental listings'],
   openGraph: {
     type: 'website',
     locale: 'en_LK',
     url: baseUrl,
     siteName: 'Easy Rent',
-    title: 'Easy Rent - 100% Free Verified Rentals in Sri Lanka',
-    description: 'Mid-to-long-term rentals in Sri Lanka, 100% free of charge. Free to browse, free to contact the owner, free to list your property — no fees, no commission.',
+    title: 'Easy Rent - Free House & Apartment Rentals in Sri Lanka',
+    description: 'Rentals in Sri Lanka. Free to browse, free to contact owners and agents, free to list your property.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Easy Rent - 100% Free Verified Rentals in Sri Lanka',
-    description: 'Mid-to-long-term rentals in Sri Lanka, 100% free of charge. Free to browse, free to contact, free to list.',
+    title: 'Easy Rent - Free House & Apartment Rentals in Sri Lanka',
+    description: 'Rentals in Sri Lanka. Free to browse, free to contact, free to list.',
   },
   metadataBase: new URL(baseUrl),
   /*
@@ -89,22 +95,22 @@ export const viewport: Viewport = {
   themeColor: '#062C2B',
 };
 
-const manrope = Manrope({ subsets: ['latin'] });
-
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Easy Rent',
-  legalName: 'Easy Rent (Pvt) Ltd',
+  legalName: LEGAL.entityName,
   url: baseUrl,
-  description: 'Sri Lanka\'s trusted platform for verified mid-to-long-term rentals — 100% free of charge to browse, to contact owners, and to list a property.',
+  description: 'Sri Lanka\'s rental platform for short and long-term rentals — free to browse, to contact owners and agents, and to list a property.',
   contactPoint: {
     '@type': 'ContactPoint',
-    email: 'hello@easyrent.lk',
+    email: LEGAL.contactEmail,
     contactType: 'customer service',
     areaServed: 'LK',
   },
-  sameAs: [],
+  // app/icon.png is the 512×512 mark; Google wants a square logo ≥112px.
+  logo: `${baseUrl}/icon.png`,
+  sameAs: getSocialProfileUrls(),
 };
 
 const websiteJsonLd = {
@@ -112,7 +118,7 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: 'Easy Rent',
   url: baseUrl,
-  description: 'Find verified mid-to-long-term rentals in Sri Lanka, 100% free of charge.',
+  description: 'Find rentals in Sri Lanka and contact owners and agents directly. Free to browse and free to list.',
   publisher: {
     '@type': 'Organization',
     name: 'Easy Rent',
@@ -155,8 +161,24 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`bg-[#F7F4ED] dark:bg-[#0d1917] text-[#1F2933] dark:text-[#f0ede5] ${manrope.className}`}
+      className="bg-[#F7F4ED] dark:bg-[#0d1917] text-[#1F2933] dark:text-[#f0ede5]"
+      // LOCALE_HEAD_SCRIPT may set lang="si" before hydration; that difference
+      // is intended, and the shell itself is always the English one.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Only the face every page paints first. See app/fonts.css. */}
+        <link
+          rel="preload"
+          href="/fonts/manrope-v23-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        {/* Sets <html lang> from the language cookie before first paint, so a
+            screen reader and text shaping see Sinhala from the start. */}
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_HEAD_SCRIPT }} />
+      </head>
       <body className="min-h-[100dvh] bg-[#F7F4ED]">
         {/*
           jsonLdHtml, not JSON.stringify: a bare stringify leaves `<` intact
@@ -188,6 +210,11 @@ export default async function RootLayout({
             <ImpersonationBannerSlot />
           </Suspense>
           {children}
+          {/* First-visit language question. Client-only: the server never
+              knows the answer, so the prerendered shell is unchanged. */}
+          <Suspense fallback={null}>
+            <LanguagePicker />
+          </Suspense>
         </SWRConfig>
         {/*
           Speed Insights reports FIELD Core Web Vitals — the only CWV signal
@@ -196,9 +223,28 @@ export default async function RootLayout({
         */}
         <Analytics />
         <SpeedInsights />
+        {/* Renders nothing unless NEXT_PUBLIC_GTM_ID is set (Production only). */}
+        <Suspense fallback={null}>
+          <GoogleTagManagerSlot />
+        </Suspense>
       </body>
     </html>
   );
+}
+
+/**
+ * Loads GTM for everyone except our own staff. Ops and admins spend their day
+ * on the site — browsing public pages to check listings, then clicking into the
+ * back office — and every one of those views would land in the marketplace
+ * numbers. Excluding /back-office by path alone misses both. Impersonation is
+ * staff too, whatever role it is wearing. Below Suspense for the same PPR
+ * reason as the banner slot; getUser() is request-memoized, so this costs no
+ * extra query.
+ */
+async function GoogleTagManagerSlot() {
+  const user = await getUser();
+  if (isStaffSession(user)) return null;
+  return <GoogleTagManager />;
 }
 
 /**

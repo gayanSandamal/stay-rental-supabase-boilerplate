@@ -72,7 +72,7 @@ Next.js 15 (App Router, canary) · React 19 · TypeScript · Drizzle ORM · **Su
 - **Rate limiting**: `lib/rate-limit.ts` — in-memory (per-instance, resets on deploy). Applied to listing creation, contact numbers, uploads, view tracking.
 - **Storage**: Supabase `property-images` bucket (5 MB, JPEG/PNG/WebP/GIF) via `lib/storage.ts` / `/api/upload`. Photos are stored on `listings.photos` as a JSON array string.
 - **Notifications**: in-app center (`notifications` table, `lib/notifications.ts`) + transactional email via Resend (`lib/email.ts`). Without `RESEND_API_KEY`, emails log to console.
-- **Cron** — every `/api/cron/*` route is secured by the `CRON_SECRET` bearer token, and `lib/cron/schedule.ts` is the one table of what runs when and WHO runs it. **Vercel is on the Hobby plan, which rejects every deployment whose `vercel.json` has a cron firing more than once a day** (it blocked all deploys on 2026-11-04). So `vercel.json` keeps only the daily/weekly jobs, and the frequent ones (WhatsApp intake and moderation every 2 min, social every 5, expiry and suggestions every 15, alerts every 6 h) are fired by **Supabase pg_cron + pg_net** calling the same endpoints with the same token. Register/update them with `DATABASE_URL=… CRON_SECRET=… CRON_BASE_URL=https://easyrent.lk pnpm cron:setup-supabase` (`--status` to see runs and HTTP codes; a 401 means Vault's secret ≠ Vercel's). The secret lives in Supabase Vault, never in the job text. A job with `wakeWhen` asks the database first and calls only when its flag is on and there is work (plus once an hour regardless) — see "Function time is the Hobby budget" below. It is deliberately not a numbered migration — `db:migrate-all` replays against local databases, which would then call production. Never put a frequent cron back in `vercel.json`, and never schedule one job on both runners; `tests/unit/cron-schedule.test.ts` enforces both.
+- **Cron** — every `/api/cron/*` route is secured by the `CRON_SECRET` bearer token, and `lib/cron/schedule.ts` is the one table of what runs when and WHO runs it. **Vercel is on the Hobby plan, which rejects every deployment whose `vercel.json` has a cron firing more than once a day** (it blocked all deploys on 2026-11-04). So `vercel.json` keeps only the daily/weekly jobs, and the frequent ones (WhatsApp intake and moderation every 2 min, social every 5, expiry every 15, suggestions hourly, alerts every 6 h) are fired by **Supabase pg_cron + pg_net** calling the same endpoints with the same token. Register/update them with `DATABASE_URL=… CRON_SECRET=… CRON_BASE_URL=https://easyrent.lk pnpm cron:setup-supabase` (`--status` to see runs and HTTP codes; a 401 means Vault's secret ≠ Vercel's). The secret lives in Supabase Vault, never in the job text. A job with `wakeWhen` asks the database first and calls only when its flag is on and there is work (plus once an hour regardless) — see "Function time is the Hobby budget" below. It is deliberately not a numbered migration — `db:migrate-all` replays against local databases, which would then call production. Never put a frequent cron back in `vercel.json`, and never schedule one job on both runners; `tests/unit/cron-schedule.test.ts` enforces both.
 
 ## Database & migrations — IMPORTANT GOTCHA
 
@@ -476,6 +476,17 @@ with a one-tap edit/remove link. Two flags, both OFF: `enableFacebookImport`
   import stays `awaiting_consent` forever, and that is the expected terminal
   state for most of them. The importer is no longer a way to seed the
   marketplace in bulk — it recruits landlords who actively said yes.
+- **One staff-only exception: `waiveImportConsent` (0069, 2026-12-01).** Behind
+  `allowImportWithoutConsent` (ON, product owner's decision) an operator may
+  publish without asking. It stamps `consent_waived_at`, never
+  `consent_granted_at`, and sets `listings.owner_unconfirmed`, which suppresses
+  every verified badge (listing, landlord, WhatsApp, number) and social sharing
+  until the owner edits the listing. The waiver's own UPDATE refuses anyone who
+  declined and anyone the template actually reached, because that template
+  promised silence means no. Don't relax either.
+- **`listings.rent_per_month` is NULLABLE (0069).** NULL is "no stated price".
+  `Number(null)` is 0, so always go through `lib/listings/rent.ts`; a raw format
+  prints "LKR 0". Price filters exclude such listings and sorts put them last.
 - **One yes covers the website AND social**, because `CONSENT_TEMPLATE_TEXT`
   names Facebook, Instagram and TikTok. That is what makes a single reply real
   consent, and why `socialConsentSource` is now `'whatsapp'` and `ownerAsked`
@@ -559,6 +570,11 @@ a live multi-photo post still yielded exactly one. Do not go looking for a
 parser bug; the bytes are not in the response. But three of our own bugs sat on
 top and made the limit look worse than it is:
 
+- **The album IS in the response (2026-12-01).** `og:image` is one photo, but the
+  embedded JSON carries `all_subattachments` (five nodes at most; the sixth comes
+  from `media/set/?set=pcb.<id>`). `lib/imports/facebook/album.ts` takes an album
+  only if it contains the served og:image, caps at 6, and falls back to the single
+  og:image on any failure. This supersedes the one-photo claim above.
 - **The paste must survive every button on the review screen.** The Post-text
   textarea lives in the re-extract `<form>`; Save and Publish submit a
   *different* one, and neither wrote `rawText` — so an operator who pasted the
@@ -663,12 +679,13 @@ not the launch switch).
   once an admin reconnects.
 - **Only `status = 'posted'` rows count.** A pulled post is not on the account
   any more, so its views are not a current fact about the listing.
-- **TikTok view counts need the `video.list` scope, which `video.publish` does
-  not grant.** The connect route now requests it, so **an account connected
-  before 2026-09-11 cannot answer** — its reads fail `scope_not_authorized`
-  until an admin clicks Connect TikTok again in Back Office → Social. The
-  adapter marks that failure `permanent` so the sweeper backs off, and the
-  figure stays "—" rather than 0. Also note `remotePostId` is sometimes a
+- **TikTok view counts need the `video.list` scope, which this app has NOT been
+  approved for.** The connect route used to request it, and one unapproved scope
+  fails the whole authorisation (`invalid_scope`), so nobody could reconnect
+  (found 2026-12-22). It now requests only the approved three. Until the
+  developer portal lists `video.list`, reads fail `scope_not_authorized`, the
+  adapter marks that `permanent` so the sweeper backs off, and the figure stays
+  "—" rather than 0. Also note `remotePostId` is sometimes a
   `publish_id` (when `publish()` stopped polling before TikTok settled), which
   `video/query` cannot match: an empty result is no reading, not zero.
 - **Facebook Groups are absent from `MEASURABLE_PLATFORMS` permanently** — no
@@ -733,6 +750,71 @@ write-up: `docs/mcp-connector.md`.
 - `/mcp` and `/.well-known/` are excluded from the middleware matcher; `mcp` and
   `oauth` are reserved slugs.
 
+## Website language: English / Sinhala (2026-12-15, rewritten 2026-12-16)
+
+The public site and the landlord dashboard can be read in Sinhala. Flag
+`enableSinhalaLanguage` (ON, it is the kill switch). **No migration.** Code:
+`lib/i18n/**`, `components/i18n/**`. Native-review sheet:
+`docs/i18n-sinhala-review.md`.
+
+- **The server never reads the language — on purpose.** The choice is the
+  `er_lang` cookie, read only in the browser. Every page keeps prerendering the
+  same English PPR shell; translated text lives in tiny client leaves from
+  `lib/i18n/client.tsx` that swap after hydration via `useSyncExternalStore`.
+  Reading the cookie in a server component would make that page dynamic and
+  empty its shell (see Performance below). `tests/unit/i18n.test.ts` fails if
+  `LOCALE_COOKIE` shows up in the root layout, homepage or footer.
+- **The English text IS the key (gettext style).** Wrap copy where it is
+  written: `<Tr>Browse Listings</Tr>`; with numbers or names,
+  `<Tr vars={{ n }}>{'{n} active listings'}</Tr>`; with a styled span,
+  `<Tr classes={{ g: 'gradient-text' }}>{'How to Use <g>Easy Rent</g>'}</Tr>`.
+  Attributes, `confirm()`/`alert()` and errors built in the browser use
+  `const tr = useTr(); tr('…', vars)`. Strings defined in data arrays, configs,
+  `lib/**` or server actions are marked with `msg('…')` from
+  `@/lib/i18n/msg` (an identity function the scanner reads, with no dictionary
+  import, so it costs no bundle) and rendered through `<Tr>{value}</Tr>`. Dates
+  use `<LocalDate value={…} />` (Sinhala month names are built in, because
+  browsers' si-LK data can print the traditional month names), and
+  `<OnlyIn locale="si">` renders something in one language only. Inside an
+  SVG `<text>`, use `<Tr svg>`.
+- **Never translate a fragment.** A sentence with a bold word, a link or a
+  number is ONE message with markup and `{placeholders}` inside it — Sinhala
+  puts the verb last, so English pieces glued together come out in the wrong
+  order. A link next to the sentence is fine; a link in the middle of it is not.
+- **Do not wrap what has no translation** (WhatsApp, LKR amounts, brand and
+  place names, YES/NO/STOP/REMOVE/LINK reply keywords): every Sinhala value must
+  contain Sinhala script (tested).
+- **Adding copy:** wrap it as above, run `pnpm i18n:missing` (lists every string
+  without Sinhala, by file), add the Sinhala to the matching
+  `lib/i18n/si/<area>.ts` following the house glossary in
+  `lib/i18n/si/index.ts`, then `pnpm i18n:review-sheet` to refresh the review
+  doc. The coverage test fails while anything is missing, and a key may live in
+  only one area file. Keep `<tag>` spans and `{placeholders}` identical (tested).
+  Search placeholders stay in Latin script, because listing search matches
+  English place names. `lib/free-copy.ts` must be translated (tested). The
+  "free of charge, never affordable" rule applies in Sinhala too (නොමිලේ, never
+  ලාභ), and the guard also rejects "budget" in English keys.
+- **Cookie, not a `/si/` URL prefix.** Prefixes would move every route under
+  `app/[locale]`, and re-teach the 404 middleware and the root `[slug]`
+  catch-all. So Google indexes English only (page titles and meta descriptions
+  stay English); Sinhala SEO with `hreflang` is a separate, URL-based project.
+- **The first-visit picker is a bottom sheet, never a blocking modal.** A
+  full-screen language wall is the "intrusive interstitial" Google demotes on
+  mobile. It asks in both scripts, pre-selects from `navigator.languages` but
+  never auto-switches, chooses on one tap, and remembers a dismissal as
+  English, so it is asked once. It never renders under automation
+  (`navigator.webdriver`, headless/bot UAs), so e2e runs and Lighthouse see
+  the page they always saw.
+- **Not `users.preferred_language`.** That column steers WhatsApp replies
+  (`enableLocalizedReplies`, an unreviewed draft). A website toggle must not
+  change what a landlord's WhatsApp replies arrive in.
+- **Scope.** Translated: every public page, sign-in and password flows, the
+  landlord dashboard, shared dialogs and banners. English on purpose: Back
+  Office and ops-only screens (staff tools), legal page bodies (the English is
+  binding; a Sinhala note says so), page metadata, API error messages,
+  server-rendered `title=` tooltips, and `/oauth/authorize`. The Sinhala is a
+  draft that still needs a native speaker's review.
+
 ## Performance: where the time actually goes (2026-09-02)
 
 Navigation was slow for three reasons that multiplied, and none of them was slow
@@ -770,6 +852,11 @@ production** running the same queries.
   with postgres-js's `debug` hook, which puts query parameters into error logs. Raising
   `max` does not fix it either: postgres-js pipelines new queries onto busy connections,
   dead one included.
+- **A query that never answers is cut off: reads at 4s then retried, the rest at 10s.** `lib/db/stall-watchdog.ts`
+  sits between drizzle and postgres-js: on a stall it replaces the pool, retries a plain
+  read once, never retries a write, and logs `[db-watchdog]` with `cause` = `no_reply`
+  (socket went quiet) or `event_loop_blocked` (the timer itself fired late). Read that
+  line before theorising about the next hang. It logs SQL text only, never parameters.
 
 ## Function time is the Hobby budget (2026-11-25)
 

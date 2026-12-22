@@ -4,12 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, ArrowRight, ShieldCheck, Zap, Building2, Clock, Sparkles } from 'lucide-react';
 import { SearchInputWithSuggestions } from '@/components/search-input-with-suggestions';
-import {
-  FREE_BADGE,
-  FREE_BADGE_PAID,
-  FREE_PROMISE,
-  FREE_PROMISE_PAID,
-} from '@/lib/free-copy';
+import { Tr, useLocale, useTr } from '@/lib/i18n/client';
 
 const POPULAR = ['Colombo 3', 'Nugegoda', 'Kandy', 'Galle', 'Negombo', 'Battaramulla'];
 
@@ -51,6 +46,8 @@ export function HeroSection({
   fullyFree?: boolean;
 }) {
   const router = useRouter();
+  const tr = useTr();
+  const locale = useLocale();
   const [query, setQuery] = useState('');
 
   const go = (q: string) => {
@@ -86,8 +83,8 @@ export function HeroSection({
       {/* ── Floating glass feature cards (desktop only) ── */}
       <FloatingCard
         icon={ShieldCheck}
-        label="Every listing"
-        value="Contacts verified"
+        label={tr('Every listing')}
+        value={tr('Reviewed')}
         className="top-[22%] left-[6%] animate-float-slow"
         />
       {/* No promise or count we cannot stand behind. "List Free, Forever" was a
@@ -102,14 +99,14 @@ export function HeroSection({
           forever. */}
       <FloatingCard
         icon={fullyFree ? Sparkles : Building2}
-        label={fullyFree ? 'Renters & landlords' : foundingMode ? 'Founding Landlords' : 'Across Sri Lanka'}
-        value={fullyFree ? '100% free' : foundingMode ? 'Free to list' : 'Direct from owners'}
+        label={tr(fullyFree ? 'Renters & landlords' : foundingMode ? 'Founding Landlords' : 'Across Sri Lanka')}
+        value={tr(fullyFree ? '100% free' : foundingMode ? 'Free to list' : 'Direct contact')}
         className="top-[18%] right-[5%] animate-float-reverse"
         />
       <FloatingCard
         icon={Clock}
-        label={foundingMode ? 'Direct contact' : 'Avg. response'}
-        value={foundingMode ? 'Phone & WhatsApp' : 'Under 24h'}
+        label={tr(foundingMode ? 'Direct contact' : 'Avg. response')}
+        value={tr(foundingMode ? 'Phone & WhatsApp' : 'Under 24h')}
         className="bottom-[28%] right-[7%] animate-float-slow [animation-delay:2s]"
       />
 
@@ -120,27 +117,32 @@ export function HeroSection({
         <div className="flex flex-wrap justify-center items-center gap-2.5 mb-6">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40 backdrop-blur-sm uppercase tracking-wide">
             <Sparkles className="h-3.5 w-3.5" />
-            {fullyFree ? FREE_BADGE : FREE_BADGE_PAID}
+            {/* Same strings as FREE_BADGE / FREE_BADGE_PAID in lib/free-copy.ts. */}
+            {tr(fullyFree ? '100% Free of Charge' : 'Free to List')}
           </span>
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-teal-500/25 text-teal-200 border border-teal-400/35 backdrop-blur-sm">
             <ShieldCheck className="h-3.5 w-3.5" />
-            {foundingMode
-              ? 'Sri Lanka’s Verified Rental Platform — Now Launching'
-              : 'Sri Lanka’s #1 Verified Rental Platform'}
+            {tr(foundingMode ? 'Sri Lanka’s Verified Rental Platform — Now Launching' : 'Sri Lanka’s #1 Verified Rental Platform')}
           </span>
         </div>
 
         {/* 2 · Headline */}
         <div className="text-center mb-8">
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white leading-[1.08] tracking-tight">
-            Find Your Perfect
+          {/* Sinhala glyphs are taller and wider than Latin at the same size:
+              one step smaller keeps the headline to the same few lines. */}
+          <h1
+            className={`font-extrabold text-white leading-[1.08] tracking-tight ${
+              locale === 'si' ? 'text-4xl sm:text-5xl lg:text-6xl' : 'text-5xl sm:text-6xl lg:text-7xl'
+            }`}
+          >
+            {tr('Find Your Perfect')}
             <span className="block mt-2">
-              <span className="gradient-text">Rental in Sri Lanka</span>
+              <span className="gradient-text">{tr('Rental in Sri Lanka')}</span>
             </span>
           </h1>
           {fullyFree && (
             <p className="mt-5 text-xl sm:text-2xl font-extrabold text-amber-300 tracking-tight">
-              Totally, 100% free of charge.
+              {tr('Totally, 100% free of charge')}.
             </p>
           )}
         </div>
@@ -148,20 +150,25 @@ export function HeroSection({
         {/* 3 · Subtitle */}
         <p className="text-center text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed mb-6">
           {/* Was "verified landlords, no scams" — no landlord has ever been
-              KYC-verified (there is no document or ID upload anywhere). What is
-              verified is the CONTACT NUMBER, by WhatsApp OTP.
+              KYC-verified (there is no document or ID upload anywhere).
+              Then "verified contact numbers" — on 2026-12-22 three of 238 live
+              listings had one. The badge on a listing says it where it is true.
 
               Was also "Affordable rentals" — which invites a price comparison
               we do not need to win. Nothing here costs money. */}
-          Search, browse and contact owners{' '}
-          <span className="text-amber-300 font-semibold">free of charge</span>.
-          Mid- to long-term — <span className="text-teal-300 font-semibold">verified</span> contact numbers, straight from the owner.
+          <Tr
+            classes={{
+              free: 'text-amber-300 font-semibold',
+            }}
+          >
+            {'Search, browse and contact owners <free>free of charge</free>. Short or long term, by phone or WhatsApp.'}
+          </Tr>
         </p>
 
         {/* 3b · The promise, spelled out. Renters assume a catch on a free
             platform; naming the three things we do not charge for removes it. */}
         <p className="text-center text-sm sm:text-base text-teal-200/90 max-w-xl mx-auto mb-10 font-medium">
-          {fullyFree ? FREE_PROMISE : FREE_PROMISE_PAID}
+          {tr(fullyFree ? 'No listing fees and no subscription.' : 'Listing is free and unlimited. Pay only if you want extra visibility.')}
         </p>
 
         {/* 4 · Search bar with breathing glow */}
@@ -180,7 +187,7 @@ export function HeroSection({
                       go(value);
                     }
                   }}
-                  placeholder="City, area, district…"
+                  placeholder={tr('City, area, district…')}
                   variant="hero"
                   className="flex-1"
                   inputClassName="flex-1 w-full bg-transparent text-white placeholder-slate-300 text-base outline-none"
@@ -191,7 +198,7 @@ export function HeroSection({
                 className="btn-primary-gradient flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-white font-semibold text-base"
               >
                 <Search className="h-4 w-4" />
-                Search
+                {tr('Search')}
               </button>
             </div>
           </div>
@@ -216,7 +223,7 @@ export function HeroSection({
             onClick={() => router.push('/listings')}
             className="btn-primary-gradient flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold text-sm shadow-lg"
           >
-            Browse All Listings
+            {tr('Browse All Listings')}
             <ArrowRight className="h-4 w-4" />
           </button>
           <button
@@ -224,13 +231,13 @@ export function HeroSection({
             className="btn-saffron-gradient flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold text-sm shadow-lg"
           >
             <Zap className="h-4 w-4" />
-            {fullyFree ? 'List Your Property — Free' : 'List Your Property'}
+            {tr(fullyFree ? 'List Your Property — Free' : 'List Your Property')}
           </button>
           <button
             onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}
             className="px-6 py-3 rounded-xl text-slate-100 font-semibold text-sm border border-white/30 hover:border-white/50 hover:text-white hover:bg-white/10 transition-all duration-200"
           >
-            How It Works
+            {tr('How It Works')}
           </button>
         </div>
       </div>

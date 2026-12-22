@@ -1,6 +1,7 @@
 import { Building2, User, Calendar } from 'lucide-react';
 import { VerificationBadges } from './verification-badges';
 
+import { LocalDate, Tr } from '@/lib/i18n/client';
 interface PublisherInfoProps {
   publisherName: string;
   publisherType: 'individual' | 'business';
@@ -35,8 +36,13 @@ export function PublisherInfo({
   const textSize = size === 'lg' ? 'text-base' : size === 'md' ? 'text-sm' : 'text-xs';
   const dateSize = size === 'lg' ? 'text-sm' : size === 'md' ? 'text-xs' : 'text-xs';
 
+  // "Green Lanka … From Green Lanka" says nothing twice.
+  const showSourceContact =
+    !!sourceContactName &&
+    sourceContactName.trim().toLowerCase() !== publisherName.trim().toLowerCase();
+
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 min-w-0">
       <div className="flex items-center flex-wrap gap-2">
         {publisherType === 'business' ? (
           <Building2 className={`${iconSize} text-teal-800`} />
@@ -49,32 +55,22 @@ export function PublisherInfo({
         <VerificationBadges kycVerified={kycVerified} whatsappVerified={whatsappVerified} />
         {isAgency && (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold">
-            <Building2 className="h-2.5 w-2.5" /> Agency
+            <Building2 className="h-2.5 w-2.5" /> <Tr>Agency</Tr>
           </span>
         )}
       </div>
-      {teamMemberName && (
-        <p className={`${dateSize} text-gray-500 ml-5`}>
-          by {teamMemberName}
-        </p>
-      )}
-      {sourceContactName && (
-        <p className={`${dateSize} text-gray-500 ml-5`}>
-          From {sourceContactName}
-        </p>
-      )}
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-0.5 ml-5 ${dateSize} text-gray-500`}>
+      {teamMemberName && <span><Tr vars={{ name: teamMemberName }}>{'by {name}'}</Tr></span>}
+      {showSourceContact && <span><Tr vars={{ name: sourceContactName }}>{'From {name}'}</Tr></span>}
       {showDate && (
-        <div className={`flex items-center gap-1 ml-5`}>
+        <div className="flex items-center gap-1">
           <Calendar className={`${iconSize} text-gray-400`} />
           <span className={`${dateSize} text-gray-500`}>
-            {new Date(createdAt).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric'
-            })}
+            <LocalDate value={createdAt} />
           </span>
         </div>
       )}
+      </div>
     </div>
   );
 }

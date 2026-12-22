@@ -1,3 +1,4 @@
+import { parseRent } from '@/lib/listings/rent';
 import { z } from 'zod';
 import { and, asc, count, desc, eq, gte, isNull } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
@@ -100,7 +101,7 @@ export const adminListListings = defineTool({
         city: l.city,
         district: l.district,
         bedrooms: l.bedrooms,
-        rentPerMonthLKR: Number(l.rentPerMonth),
+        rentPerMonthLKR: parseRent(l.rentPerMonth),
         photoCount: parsePhotos(l.photos).length,
         createdAt: l.createdAt,
         moderationStatus: l.moderationStatus,

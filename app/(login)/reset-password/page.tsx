@@ -10,12 +10,15 @@ import { resetPassword } from '../actions';
 import type { ActionState } from '@/lib/auth/middleware';
 import { createClient } from '@/lib/supabase/client';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+
 function ResetPasswordForm() {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     resetPassword,
     { error: '', success: '' }
   );
 
+  const tr = useTr();
   const [hasValidSession, setHasValidSession] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -30,7 +33,7 @@ function ResetPasswordForm() {
       <div className="min-h-[100dvh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
         <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
           <Loader2 className="h-12 w-12 text-orange-500 mx-auto animate-spin" />
-          <p className="mt-4 text-sm text-gray-600">Verifying reset link...</p>
+          <p className="mt-4 text-sm text-gray-600"><Tr>Verifying reset link...</Tr></p>
         </div>
       </div>
     );
@@ -41,16 +44,16 @@ function ResetPasswordForm() {
       <div className="min-h-[100dvh] flex flex-col justify-center items-center bg-gray-50 px-4">
         <div className="sm:max-w-md w-full text-center">
           <CircleIcon className="h-12 w-12 text-orange-500 mx-auto" />
-          <h2 className="mt-4 text-2xl font-bold text-gray-900">Invalid reset link</h2>
+          <h2 className="mt-4 text-2xl font-bold text-gray-900"><Tr>Invalid reset link</Tr></h2>
           <p className="mt-2 text-sm text-gray-600">
-            This password reset link is missing or invalid. Please request a new link.
+            <Tr>This password reset link is missing or invalid. Please request a new link.</Tr>
           </p>
           <div className="mt-6">
             <Link
               href="/forgot-password"
               className="text-orange-600 hover:text-orange-700 hover:underline text-sm"
             >
-              Request a new reset link
+              <Tr>Request a new reset link</Tr>
             </Link>
           </div>
         </div>
@@ -67,10 +70,10 @@ function ResetPasswordForm() {
           <CircleIcon className="h-12 w-12 text-orange-500" />
         </div>
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          Choose a new password
+          <Tr>Choose a new password</Tr>
         </h2>
         <p className="mt-2 text-center text-sm text-gray-600">
-          Your new password must be at least 8 characters long.
+          <Tr>Your new password must be at least 8 characters long.</Tr>
         </p>
       </div>
 
@@ -78,7 +81,7 @@ function ResetPasswordForm() {
         <form className="space-y-6" action={formAction}>
           <div>
             <Label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
-              New password
+              <Tr>New password</Tr>
             </Label>
             <div className="mt-1">
               <Input
@@ -90,14 +93,14 @@ function ResetPasswordForm() {
                 minLength={8}
                 maxLength={100}
                 className="appearance-none rounded-full relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm"
-                placeholder="Enter a new password"
+                placeholder={tr('Enter a new password')}
               />
             </div>
           </div>
 
           <div>
             <Label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-              Confirm new password
+              <Tr>Confirm new password</Tr>
             </Label>
             <div className="mt-1">
               <Input
@@ -109,13 +112,13 @@ function ResetPasswordForm() {
                 minLength={8}
                 maxLength={100}
                 className="appearance-none rounded-full relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm"
-                placeholder="Re-enter your new password"
+                placeholder={tr('Re-enter your new password')}
               />
             </div>
           </div>
 
-          {state?.error && <div className="text-red-500 text-sm">{state.error}</div>}
-          {showSuccess && <div className="text-green-600 text-sm">{state.success}</div>}
+          {state?.error && <div className="text-red-500 text-sm"><Tr>{state.error}</Tr></div>}
+          {showSuccess && <div className="text-green-600 text-sm"><Tr>{state.success ?? ''}</Tr></div>}
 
           <div>
             <Button
@@ -126,10 +129,10 @@ function ResetPasswordForm() {
               {pending ? (
                 <>
                   <Loader2 className="animate-spin mr-2 h-4 w-4" />
-                  Updating password...
+                  <Tr>Updating password...</Tr>
                 </>
               ) : (
-                'Update password'
+                <Tr>Update password</Tr>
               )}
             </Button>
           </div>
@@ -137,7 +140,7 @@ function ResetPasswordForm() {
 
         <div className="mt-6 text-center text-sm text-gray-600">
           <Link href="/sign-in" className="text-orange-600 hover:text-orange-700 hover:underline">
-            Back to sign in
+            <Tr>Back to sign in</Tr>
           </Link>
         </div>
       </div>

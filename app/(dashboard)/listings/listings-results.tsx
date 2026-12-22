@@ -99,10 +99,6 @@ export async function ListingsResults({
       {/* Tenant→landlord cross-sell; suppressed while the signed-up banner
           is visible to avoid stacking two banners. */}
       {user?.role === 'tenant' && params.signed_up !== '1' && <LandlordCrossSellBanner />}
-      <p className="text-gray-600 text-sm -mt-4 mb-6">
-        {listings.length}+ {listings.length === 1 ? 'listing' : 'listings'} available across
-        Sri Lanka
-      </p>
       <EnhancedListingsGrid initialListings={listingsWithViews} showPublisher={true} />
     </>
   );

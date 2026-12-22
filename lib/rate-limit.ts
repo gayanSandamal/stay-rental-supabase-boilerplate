@@ -43,6 +43,9 @@ const ROUTE_LIMITS: Record<string, RateLimitConfig> = {
   // all, unlike every other write path here.
   'POST:/sign-in': { maxRequests: 10, windowMs: 60_000 },
   'POST:/sign-up': { maxRequests: 5, windowMs: 60_000 },
+  // The filter panel's live "Show N listings". Debounced and cached in the
+  // browser, so this is well above a renter trying every option.
+  'GET:/api/listings/count': { maxRequests: 90, windowMs: 60_000 },
   'default': { maxRequests: 60, windowMs: 60_000 },
 };
 

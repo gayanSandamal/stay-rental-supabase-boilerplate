@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Share2, Copy, Check, MessageCircle } from 'lucide-react';
 
+import { Tr } from '@/lib/i18n/client';
 interface SocialShareProps {
   url: string;
   title: string;
@@ -58,7 +59,7 @@ export function SocialShare({ url, title }: SocialShareProps) {
     // flex-wrap: five children ≈ 418px min-content — without wrapping this
     // single row forces horizontal overflow on every phone-width viewport.
     <div className="flex flex-wrap items-center gap-3 py-4">
-      <span className="text-sm font-medium text-gray-600">Share:</span>
+      <span className="text-sm font-medium text-gray-600"><Tr>Share:</Tr></span>
       <Button
         variant="outline"
         size="sm"
@@ -85,7 +86,7 @@ export function SocialShare({ url, title }: SocialShareProps) {
         onClick={handleCopy}
       >
         {copied ? <Check className="h-4 w-4 mr-1 text-green-600" /> : <Copy className="h-4 w-4 mr-1" />}
-        {copied ? 'Copied!' : 'Copy Link'}
+        <Tr>{copied ? 'Copied!' : 'Copy Link'}</Tr>
       </Button>
       {canShareNative && (
         <Button
@@ -94,7 +95,7 @@ export function SocialShare({ url, title }: SocialShareProps) {
           onClick={shareNative}
         >
           <Share2 className="h-4 w-4 mr-1" />
-          More
+          <Tr>More</Tr>
         </Button>
       )}
     </div>

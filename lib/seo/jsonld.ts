@@ -16,6 +16,7 @@
  * wastes a renter's phone call.
  */
 
+import { parseRent } from '@/lib/listings/rent';
 import { listingUrl, absoluteUrl, SITE_URL } from './urls';
 import { getFirstListingPhoto } from './photos';
 
@@ -72,7 +73,7 @@ export type ListingLike = {
   bedrooms: number;
   bathrooms?: number | null;
   areaSqft?: number | null;
-  rentPerMonth: string;
+  rentPerMonth: string | null;
   photos?: unknown;
   status?: string | null;
   expiresAt?: Date | null;
@@ -88,6 +89,7 @@ export function isListingAvailable(listing: ListingLike): boolean {
 export function realEstateListing(listing: ListingLike) {
   const photo = getFirstListingPhoto(listing.photos);
   const available = isListingAvailable(listing);
+  const rent = parseRent(listing.rentPerMonth);
 
   return {
     '@context': 'https://schema.org',
@@ -124,9 +126,10 @@ export function realEstateListing(listing: ListingLike) {
           },
         }
       : {}),
-    offers: {
+    // An Offer needs a price, so a listing with none carries no offer.
+    ...(rent === null ? {} : { offers: {
       '@type': 'Offer',
-      price: Number(listing.rentPerMonth),
+      price: rent,
       priceCurrency: 'LKR',
       // Rent is per month — without this the price reads as a sale price.
       unitCode: 'MON',
@@ -134,7 +137,7 @@ export function realEstateListing(listing: ListingLike) {
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',
       url: listingUrl(listing.id),
-    },
+    } }),
   };
 }
 

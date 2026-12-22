@@ -1,3 +1,5 @@
+import { propertyTypeLabel } from '@/lib/listings/property-types';
+import { utilityLabel } from '@/lib/listings/display';
 import { publisherDisplayName } from '@/lib/publisher-name';
 import { getListingById, getUser, getUserWithLandlord } from '@/lib/db/queries';
 import { TEMPORARY_RENTAL_HELP_TEXT } from '@/lib/forms/listing-form-config';
@@ -41,9 +43,17 @@ import {
   LISTING_PLACEHOLDER_IMAGE,
   LISTING_PLACEHOLDER_SIZE,
 } from '@/lib/listings/placeholder';
+import { NEGOTIABLE_LABEL, parseRent, rentLabel } from '@/lib/listings/rent';
 import { jsonLdHtml, breadcrumbList, isListingAvailable } from '@/lib/seo/jsonld';
+import { areaTrailForListing } from '@/lib/seo/area-eligibility';
+import { areaPath } from '@/lib/seo/urls';
+import { clampDescription, plainSnippetText } from '@/lib/seo/snippet';
 import Link from 'next/link';
+import { PageNav } from '@/components/navigation/page-nav';
+import { listingTrail } from '@/lib/navigation/sections';
+import { whatsAppChatLink } from '@/lib/whatsapp-link';
 
+import { LocalDate, Tr } from '@/lib/i18n/client';
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
 export async function generateMetadata({
@@ -70,7 +80,16 @@ export async function generateMetadata({
   const listing = await getListingById(listingId);
   if (!listing || listing.status !== 'active') return HIDDEN;
 
-  const description = `${listing.bedrooms} bed rental in ${listing.city}${listing.district ? `, ${listing.district}` : ''} - LKR ${Number(listing.rentPerMonth).toLocaleString()}/month. ${listing.description?.slice(0, 140) ?? ''}`;
+  // Facts first (they are what a renter scans for), then the landlord's own
+  // words with markdown and emoji stripped, clamped to snippet length. The
+  // district is dropped when it only repeats the city ("Colombo, Colombo").
+  const place =
+    listing.district && listing.district !== listing.city
+      ? `${listing.city}, ${listing.district}`
+      : listing.city;
+  const description = clampDescription(
+    `${listing.bedrooms}-bedroom rental in ${place} – ${rentLabel(listing, '/month')}. ${plainSnippetText(listing.description)}`
+  );
   const listingUrl = `${baseUrl}/listings/${listing.id}`;
   /**
    * A share card with no image previews badly everywhere, so a listing whose
@@ -193,6 +212,7 @@ export default async function ListingDetailPage({
   // (Same rule as lib/listings/publisher-info.ts's resolvePublishers — this
   // page has its own separate inline resolution rather than calling that
   // one, so the fix had to be applied here too.)
+  const rent = parseRent(listing.rentPerMonth);
   let publisherKycVerified = false;
   let publisherWhatsappVerified = false;
 
@@ -233,6 +253,12 @@ export default async function ListingDetailPage({
     }
   }
 
+  // Published without the owner's consent (0069): no badge of any kind.
+  if (listing.ownerUnconfirmed) {
+    publisherKycVerified = false;
+    publisherWhatsappVerified = false;
+  }
+
   const pageBaseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
   const listingUrl = `${pageBaseUrl}/listings/${listing.id}`;
 
@@ -267,9 +293,10 @@ export default async function ListingDetailPage({
     ...(listing.latitude && listing.longitude
       ? { geo: { '@type': 'GeoCoordinates', latitude: listing.latitude, longitude: listing.longitude } }
       : {}),
-    offers: {
+    // An Offer needs a price, so a listing with none carries no offer.
+    ...(rent === null ? {} : { offers: {
       '@type': 'Offer',
-      price: Number(listing.rentPerMonth),
+      price: rent,
       priceCurrency: 'LKR',
       // Rent is monthly. Without a unit the figure reads as a sale price, which
       // for a Colombo apartment is off by two orders of magnitude.
@@ -280,7 +307,7 @@ export default async function ListingDetailPage({
       availability: isListingAvailable(listing)
         ? 'https://schema.org/InStock'
         : 'https://schema.org/SoldOut',
-    },
+    } }),
     numberOfBedrooms: listing.bedrooms,
     numberOfBathroomsTotal: listing.bathrooms ?? undefined,
     floorSize: listing.areaSqft ? { '@type': 'QuantitativeValue', value: listing.areaSqft, unitCode: 'FTK' } : undefined,
@@ -292,9 +319,23 @@ export default async function ListingDetailPage({
    * it — which threw away the whole point of it. Same trail, same order, so the
    * two can never disagree.
    */
+  /*
+   * The trail runs through the listing's area pages (Home › Rentals › Colombo ›
+   * Nugegoda › listing) rather than straight to /listings. Area pages are the
+   * pages that rank for "houses for rent in <town>", and until this change no
+   * listing linked to one — every listing is now an internal link to its town.
+   * Only areas that currently have a page appear (areaTrailForListing).
+   */
+  const areaTrail =
+    listing.status === 'active' ? await areaTrailForListing(listing) : [];
+  const nearestArea = areaTrail[areaTrail.length - 1] ?? null;
+  // One trail feeds both the visible breadcrumb and the JSON-LD, so the two
+  // can never disagree. Only the NEAREST area: city pages sit under Areas.
+  const trail = listingTrail(
+    nearestArea ? { name: nearestArea.name, href: areaPath(nearestArea.name) } : null
+  );
   const breadcrumbJsonLd = breadcrumbList([
-    { name: 'Home', path: '/' },
-    { name: 'Rentals', path: '/listings' },
+    ...trail.map((c) => ({ name: c.name, path: c.href })),
     { name: listing.title, path: `/listings/${listing.id}` },
   ]);
 
@@ -309,23 +350,8 @@ export default async function ListingDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-5">
-        <ol className="flex items-center gap-1 text-sm text-slate-500">
-          <li>
-            <Link href="/" className="hover:text-teal-700 transition-colors">Home</Link>
-          </li>
-          <li><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></li>
-          <li>
-            <Link href="/listings" className="hover:text-teal-700 transition-colors">Listings</Link>
-          </li>
-          <li><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></li>
-          <li className="text-slate-800 font-medium truncate max-w-[240px]">
-            {listing.title}
-          </li>
-        </ol>
-      </nav>
+      <PageNav trail={trail} current={listing.title} />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8 md:pt-5">
 
       {listing.status !== 'active' && (
         <div className={`mb-4 p-4 rounded-lg ${
@@ -346,21 +372,35 @@ export default async function ListingDetailPage({
               ? 'text-red-800'
               : 'text-gray-800'
           }`}>
-            Status: <span className="capitalize">{listing.status}</span>
-            {listing.status === 'pending' && ' - This listing is awaiting approval'}
-            {listing.status === 'rented' && ' - This property has been rented'}
-            {listing.status === 'archived' && ' - This listing has been archived'}
-            {listing.status === 'rejected' && ' - This listing was rejected'}
+            <Tr>
+              {listing.status === 'pending'
+                ? 'Pending — this listing is awaiting approval'
+                : listing.status === 'rented'
+                ? 'Rented — this property has been rented'
+                : listing.status === 'archived'
+                ? 'Archived — this listing has been archived'
+                : listing.status === 'rejected'
+                ? 'Rejected — this listing was rejected'
+                : listing.status === 'expired'
+                ? 'Expired — this listing has expired'
+                : 'This listing is not live'}
+            </Tr>
           </p>
           {listing.status === 'rejected' && listing.rejectionReason && (
             <div className="mt-3 pt-3 border-t border-red-200">
-              <p className="text-xs font-medium text-red-800 mb-1">Rejection Reason:</p>
+              <p className="text-xs font-medium text-red-800 mb-1"><Tr>Rejection Reason:</Tr></p>
               <p className="text-xs text-red-700">{listing.rejectionReason}</p>
             </div>
           )}
         </div>
       )}
-      <div className="grid lg:grid-cols-3 gap-8">
+      {/*
+        grid-cols-1 is minmax(0, 1fr), not `auto`. With no template the single
+        phone column is sized `auto`, which can never be narrower than its
+        content's min-content — and the swipeable thumbnail strip's is ~430px,
+        so on a 375px phone the whole page grew sideways (reported 2026-12-15).
+      */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -372,6 +412,15 @@ export default async function ListingDetailPage({
               {/* district repeats the city for district capitals ("Gampaha, Gampaha") */}
               {listing.district && listing.district !== listing.city && `, ${listing.district}`}
             </div>
+            {nearestArea && (
+              <Link
+                href={areaPath(nearestArea.name)}
+                className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-800 mb-4"
+              >
+                <Tr vars={{ area: nearestArea.name }}>{'More houses & apartments for rent in {area}'}</Tr>
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            )}
           </div>
 
           {/* Property Images */}
@@ -396,7 +445,7 @@ export default async function ListingDetailPage({
 
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Publisher Information</CardTitle>
+              <CardTitle><Tr>Publisher Information</Tr></CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center flex-wrap gap-4 text-sm text-gray-600">
@@ -419,19 +468,14 @@ export default async function ListingDetailPage({
                 </div>
                 <div className="flex items-center text-gray-500">
                   <Calendar className="h-4 w-4 mr-1" />
-                  <span suppressHydrationWarning>
-                    {new Date(listing.createdAt).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    })}
-                  </span>
+                  <LocalDate value={listing.createdAt} />
                 </div>
               </div>
               {listing.sourceContactName && (
                 <p className="mt-2 text-sm text-gray-500">
-                  From {listing.sourceContactName} — listed via the Easy Rent
-                  WhatsApp concierge
+                  <Tr vars={{ name: listing.sourceContactName }}>
+                    {'From {name} — listed via the Easy Rent WhatsApp concierge'}
+                  </Tr>
                 </p>
               )}
             </CardContent>
@@ -440,7 +484,7 @@ export default async function ListingDetailPage({
           {listing.description && (
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle>Description</CardTitle>
+                <CardTitle><Tr>Description</Tr></CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-700 whitespace-pre-line">
@@ -452,21 +496,26 @@ export default async function ListingDetailPage({
 
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Property Details</CardTitle>
+              <CardTitle><Tr>Property Details</Tr></CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="flex items-center">
                   <Home className="h-5 w-5 mr-2 text-gray-600" />
                   <span className="text-gray-700">
-                    Type: {listing.propertyType || 'N/A'}
+                    <Tr>Type</Tr>:{' '}
+                    {listing.propertyType ? (
+                      <Tr>{propertyTypeLabel(listing.propertyType)}</Tr>
+                    ) : (
+                      'N/A'
+                    )}
                   </span>
                 </div>
                 {!!listing.bedrooms && (
                   <div className="flex items-center">
                     <Bed className="h-5 w-5 mr-2 text-gray-600" />
                     <span className="text-gray-700">
-                      {listing.bedrooms} Bedroom{listing.bedrooms > 1 ? 's' : ''}
+                      <Tr vars={{ n: listing.bedrooms }}>{listing.bedrooms > 1 ? '{n} bedrooms' : '1 bedroom'}</Tr>
                     </span>
                   </div>
                 )}
@@ -474,14 +523,14 @@ export default async function ListingDetailPage({
                   <div className="flex items-center">
                     <Bath className="h-5 w-5 mr-2 text-gray-600" />
                     <span className="text-gray-700">
-                      {listing.bathrooms} Bathroom{listing.bathrooms > 1 ? 's' : ''}
+                      <Tr vars={{ n: listing.bathrooms }}>{listing.bathrooms > 1 ? '{n} bathrooms' : '1 bathroom'}</Tr>
                     </span>
                   </div>
                 )}
                 {!!listing.areaSqft && (
                   <div className="flex items-center">
                     <span className="text-gray-700">
-                      Area: {listing.areaSqft} sq ft
+                      <Tr vars={{ n: listing.areaSqft }}>{'Floor area: {n} sq ft'}</Tr>
                     </span>
                   </div>
                 )}
@@ -499,7 +548,7 @@ export default async function ListingDetailPage({
             listing.ventilation) && (
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Sri Lanka-Specific Features</CardTitle>
+              <CardTitle><Tr>Sri Lanka-Specific Features</Tr></CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid md:grid-cols-2 gap-4">
@@ -507,7 +556,7 @@ export default async function ListingDetailPage({
                   <div className="flex items-center">
                     <Zap className="h-5 w-5 mr-2 text-orange-500" />
                     <span className="text-gray-700">
-                      Power Backup: {listing.powerBackup}
+                      <Tr>Power Backup</Tr>: <Tr>{utilityLabel(listing.powerBackup) ?? 'None'}</Tr>
                     </span>
                   </div>
                 )}
@@ -515,8 +564,12 @@ export default async function ListingDetailPage({
                   <div className="flex items-center">
                     <Droplet className="h-5 w-5 mr-2 text-cyan-500" />
                     <span className="text-gray-700">
-                      Water Source: {listing.waterSource}
-                      {!!listing.waterTankSize && ` (${listing.waterTankSize}L tank)`}
+                      <Tr>Water Source</Tr>: <Tr>{utilityLabel(listing.waterSource) ?? 'None'}</Tr>
+                      {!!listing.waterTankSize && (
+                        <>
+                          {' '}(<Tr vars={{ n: listing.waterTankSize }}>{'{n} L tank'}</Tr>)
+                        </>
+                      )}
                     </span>
                   </div>
                 )}
@@ -524,22 +577,23 @@ export default async function ListingDetailPage({
                   <div className="flex items-center">
                     <Wifi className="h-5 w-5 mr-2 text-teal-600" />
                     <span className="text-gray-700">
-                      Fiber Internet Available
+                      <Tr>Fiber Internet Available</Tr>
                       {listing.fiberISPs && ` (${listing.fiberISPs})`}
                     </span>
                   </div>
                 )}
                 {!!listing.acUnits && (
                   <div className="text-gray-700">
-                    AC Units: {listing.acUnits}
+                    <Tr>AC Units</Tr>: {listing.acUnits}
                   </div>
                 )}
                 {!!listing.fans && (
-                  <div className="text-gray-700">Fans: {listing.fans}</div>
+                  <div className="text-gray-700"><Tr>Fans</Tr>: {listing.fans}</div>
                 )}
                 {listing.ventilation && (
                   <div className="text-gray-700">
-                    Ventilation: {listing.ventilation}
+                    <Tr>Ventilation</Tr>:{' '}
+                    <Tr>{listing.ventilation.charAt(0).toUpperCase() + listing.ventilation.slice(1)}</Tr>
                   </div>
                 )}
               </div>
@@ -550,21 +604,21 @@ export default async function ListingDetailPage({
           {(listing.isGated || listing.hasGuard || listing.hasCCTV || listing.hasBurglarBars) && (
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Safety & Security</CardTitle>
+              <CardTitle><Tr>Safety & Security</Tr></CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid md:grid-cols-2 gap-4">
                 {listing.isGated && (
-                  <div className="text-gray-700">✓ Gated Community</div>
+                  <div className="text-gray-700">✓ <Tr>Gated Community</Tr></div>
                 )}
                 {listing.hasGuard && (
-                  <div className="text-gray-700">✓ Security Guard</div>
+                  <div className="text-gray-700">✓ <Tr>Security Guard</Tr></div>
                 )}
                 {listing.hasCCTV && (
                   <div className="text-gray-700">✓ CCTV</div>
                 )}
                 {listing.hasBurglarBars && (
-                  <div className="text-gray-700">✓ Burglar Bars</div>
+                  <div className="text-gray-700">✓ <Tr>Burglar Bars</Tr></div>
                 )}
               </div>
             </CardContent>
@@ -577,19 +631,17 @@ export default async function ListingDetailPage({
                 <div className="flex items-center">
                   <Shield className="h-5 w-5 mr-2 text-green-600" />
                   <span className="text-green-800 font-medium">
-                    Verified Property
+                    <Tr>Verified Property</Tr>
                   </span>
                 </div>
                 {listing.verifiedAt && (
                   <p className="text-sm text-green-700 mt-1" suppressHydrationWarning>
-                    Verified on{' '}
-                    {new Date(listing.verifiedAt).toLocaleDateString()}
+                    <Tr>Verified on</Tr> <LocalDate value={listing.verifiedAt} />
                   </p>
                 )}
                 {listing.visited && listing.visitedAt && (
                   <p className="text-sm text-green-700" suppressHydrationWarning>
-                    Property visited on{' '}
-                    {new Date(listing.visitedAt).toLocaleDateString()}
+                    <Tr>Property visited on</Tr> <LocalDate value={listing.visitedAt} />
                   </p>
                 )}
               </CardContent>
@@ -613,47 +665,59 @@ export default async function ListingDetailPage({
         <div className="lg:col-span-1">
           <Card className="sticky top-4">
             <CardHeader>
-              <CardTitle>Pricing</CardTitle>
+              <CardTitle><Tr>Pricing</Tr></CardTitle>
             </CardHeader>
             <CardContent>
               <div className="mb-6">
                 <div className="text-3xl font-bold text-gray-900 mb-2">
-                  LKR {Number(listing.rentPerMonth).toLocaleString()}
-                  <span className="text-lg font-normal text-gray-600">/month</span>
+                  {rent === null ? (
+                    <Tr>{rentLabel(listing)}</Tr>
+                  ) : (
+                    <>
+                      LKR {rent.toLocaleString('en-US')}
+                      <span className="text-lg font-normal text-gray-600"><Tr>/month</Tr></span>
+                    </>
+                  )}
                 </div>
+                {rent !== null && listing.priceNegotiable && (
+                  <div className="text-sm font-medium text-teal-700 mb-2"><Tr>{NEGOTIABLE_LABEL}</Tr></div>
+                )}
                 {!!listing.keyMoney && (
                   <div className="text-gray-600 mb-2">
-                    Key money: LKR {Number(listing.keyMoney).toLocaleString()}
+                    <Tr vars={{ amount: Number(listing.keyMoney).toLocaleString('en-US') }}>{'Key money: LKR {amount}'}</Tr>
                   </div>
                 )}
                 {!listing.keyMoney && !!listing.depositMonths && (
                   <div className="text-gray-600 mb-2">
-                    Deposit: {listing.depositMonths} months (
-                    {(
-                      Number(listing.rentPerMonth) * listing.depositMonths
-                    ).toLocaleString()}{' '}
-                    LKR)
+                    {rent !== null ? (
+                      <Tr vars={{ n: listing.depositMonths, amount: (rent * listing.depositMonths).toLocaleString('en-US') }}>
+                        {'Deposit: {n} months (LKR {amount})'}
+                      </Tr>
+                    ) : (
+                      <Tr vars={{ n: listing.depositMonths }}>{'Deposit: {n} months'}</Tr>
+                    )}
                   </div>
                 )}
                 {listing.utilitiesIncluded && (
                   <div className="text-sm text-green-600 mb-2">
-                    ✓ Utilities included
+                    ✓ <Tr>Utilities included</Tr>
                   </div>
                 )}
                 {!!listing.serviceCharge && (
                   <div className="text-sm text-gray-600">
-                    Service Charge: LKR{' '}
-                    {Number(listing.serviceCharge).toLocaleString()}/month
+                    <Tr vars={{ amount: Number(listing.serviceCharge).toLocaleString('en-US') }}>
+                      {'Service charge: LKR {amount}/month'}
+                    </Tr>
                   </div>
                 )}
                 {!!listing.noticePeriodDays && (
                   <div className="text-sm text-gray-600 mt-2">
-                    Notice Period: {listing.noticePeriodDays} days
+                    <Tr vars={{ n: listing.noticePeriodDays }}>{'Notice period: {n} days'}</Tr>
                   </div>
                 )}
                 {listing.isTemporary && (
                   <div className="text-sm text-violet-700 mt-2" title={TEMPORARY_RENTAL_HELP_TEXT}>
-                    Temporary rental only
+                    <Tr>Temporary rental only</Tr>
                   </div>
                 )}
               </div>
@@ -664,7 +728,7 @@ export default async function ListingDetailPage({
                 <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
                     <Phone className="h-4 w-4 text-teal-700" />
-                    Contact {publisherType === 'business' ? 'Publisher' : 'Owner'}
+                    <Tr>{publisherType === 'business' ? 'Contact Publisher' : 'Contact Owner'}</Tr>
                   </h4>
 
                   {/* Who is on the other end of the number, at the moment the
@@ -709,13 +773,16 @@ export default async function ListingDetailPage({
                           {activeContacts.map((lc) => {
                             const contact = lc.contactNumber;
                             if (!contact) return null;
+                            const whatsAppHref = contact.isWhatsApp
+                              ? whatsAppChatLink(contact.phoneNumber)
+                              : null;
                             return (
                               <div key={contact.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                                 <div className="flex items-center gap-2 mb-2">
                                   <span className="font-semibold text-sm text-gray-900">{contact.phoneNumber}</span>
-                                  {contact.verified && (
+                                  {contact.verified && !listing.ownerUnconfirmed && (
                                     <span className="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded">
-                                      {VERIFIED_NUMBER_LABEL}
+                                      <Tr>{VERIFIED_NUMBER_LABEL}</Tr>
                                     </span>
                                   )}
                                   {contact.label && (
@@ -734,14 +801,14 @@ export default async function ListingDetailPage({
                                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition-colors"
                                   >
                                     <Phone className="h-3.5 w-3.5" />
-                                    Call
+                                    <Tr>Call</Tr>
                                   </ContactLink>
-                                  {contact.isWhatsApp && (
+                                  {whatsAppHref && (
                                     <ContactLink
                                       listingId={listing.id}
                                       channel="whatsapp"
                                       contactNumberId={lc.id}
-                                      href={`https://wa.me/${contact.phoneNumber.replace(/[^0-9+]/g, '')}`}
+                                      href={whatsAppHref}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
@@ -763,7 +830,7 @@ export default async function ListingDetailPage({
                         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                           <div className="flex items-center gap-2 mb-2">
                             <span className="font-semibold text-sm text-gray-900">{publisherPhone}</span>
-                            <span className="text-xs text-gray-500">· Publisher</span>
+                            <span className="text-xs text-gray-500">· <Tr>Publisher</Tr></span>
                           </div>
                           {/* No listing_contact_numbers row exists on this
                               path, so the event is recorded without one. */}
@@ -774,7 +841,7 @@ export default async function ListingDetailPage({
                             className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition-colors"
                           >
                             <Phone className="h-3.5 w-3.5" />
-                            Call
+                            <Tr>Call</Tr>
                           </ContactLink>
                         </div>
                       );
@@ -782,7 +849,7 @@ export default async function ListingDetailPage({
 
                     return (
                       <p className="text-sm text-gray-500 py-2">
-                        No contact numbers available for this listing.
+                        <Tr>No contact numbers available for this listing.</Tr>
                       </p>
                     );
                   })()}
@@ -792,12 +859,31 @@ export default async function ListingDetailPage({
                     unless enablePropertyGrouping is on AND this property has
                     more than one attached agent. */}
                 <SiblingAgents listingId={listing.id} />
+
+                {/* We never hold the money, so the one warning that prevents
+                    the most common rental scam belongs where the number is. */}
+                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                  <Tr classes={{ b: 'font-bold' }}>
+                    {'<b>Never pay an advance or deposit before you have viewed the property</b> and checked who owns it. Easy Rent does not inspect properties or take payments.'}
+                  </Tr>{' '}
+                  <Link href="/safety" className="font-semibold underline">
+                    <Tr>Renting safely</Tr>
+                  </Link>
+                </p>
                 </>
               )}
               {listing.status !== 'active' && (
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                   <p className="text-sm text-yellow-800">
-                    This listing is currently <span className="font-semibold capitalize">{listing.status}</span>.
+                    <Tr>
+                      {listing.status === 'pending'
+                        ? 'This listing is awaiting approval.'
+                        : listing.status === 'rented'
+                        ? 'This property has been rented.'
+                        : listing.status === 'expired'
+                        ? 'This listing has expired.'
+                        : 'This listing is not live.'}
+                    </Tr>
                   </p>
                 </div>
               )}
@@ -817,7 +903,7 @@ export default async function ListingDetailPage({
           currentListingId={listing.id}
           city={listing.city}
           bedrooms={listing.bedrooms}
-          rentPerMonth={Number(listing.rentPerMonth)}
+          rentPerMonth={rent}
         />
       )}
       </main>

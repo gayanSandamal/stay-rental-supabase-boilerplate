@@ -104,7 +104,7 @@ export async function getSearchSuggestions(
 }
 
 /**
- * Refresh the materialized view. Run periodically (e.g. cron every 15 min)
+ * Refresh the materialized view. Run periodically (e.g. cron hourly)
  * or after bulk listing changes.
  */
 export async function refreshSearchLocationSuggestions(): Promise<void> {

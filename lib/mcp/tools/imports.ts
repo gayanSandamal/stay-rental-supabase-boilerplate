@@ -58,7 +58,6 @@ export function missingForPublish(record: Pick<PostImport, 'ownerPhone'>, parsed
   if (!parsed.title) missing.push('title');
   if (!parsed.city) missing.push('city');
   if (parsed.bedrooms == null) missing.push('bedrooms');
-  if (parsed.rentPerMonth == null) missing.push('rentPerMonth');
   if (!record.ownerPhone) missing.push('ownerPhone');
   return missing;
 }
@@ -150,6 +149,7 @@ export const adminGetImport = defineTool({
         bedrooms: parsed.bedrooms,
         bathrooms: parsed.bathrooms,
         rentPerMonth: parsed.rentPerMonth,
+        priceNegotiable: parsed.priceNegotiable ?? false,
         depositMonths: parsed.depositMonths,
         keyMoney: parsed.keyMoney ?? null,
       },
@@ -180,7 +180,8 @@ export const adminUpdateImport = defineTool({
     district: z.string().max(100).optional(),
     bedrooms: z.number().int().min(1).max(20).optional(),
     bathrooms: z.number().int().min(0).max(20).optional(),
-    rentPerMonth: z.number().int().min(1000).max(100_000_000).optional().describe('Monthly rent in LKR'),
+    rentPerMonth: z.number().int().min(1000).max(100_000_000).nullable().optional().describe('Monthly rent in LKR; null when the advert states no price'),
+    priceNegotiable: z.boolean().optional(),
     depositMonths: z.number().int().min(0).max(24).optional().describe('Deposit in months of rent; replaces key money'),
     keyMoney: z.number().int().min(1).max(1_000_000_000).optional().describe('Key money: a lump sum in LKR, INSTEAD of a deposit'),
     ownerPhoneIsWhatsApp: z.boolean().optional(),
@@ -208,7 +209,7 @@ export const adminUpdateImport = defineTool({
       const v = blank(fields[key]);
       if (v !== undefined) next[key] = v;
     }
-    for (const key of ['propertyType', 'bedrooms', 'bathrooms', 'rentPerMonth', 'depositMonths'] as const) {
+    for (const key of ['propertyType', 'bedrooms', 'bathrooms', 'rentPerMonth', 'priceNegotiable', 'depositMonths'] as const) {
       if (fields[key] !== undefined) (next as any)[key] = fields[key];
     }
 

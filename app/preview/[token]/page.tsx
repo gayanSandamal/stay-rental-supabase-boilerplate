@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 import { resolveConsentToken } from '@/lib/imports/consent';
 import { parsePayload, parsePhotoUrls } from '@/lib/imports/publish';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+import type { ReactNode } from 'react';
 /**
  * "Here is exactly what we are asking to publish."
  *
@@ -32,10 +35,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-function formatRent(value: number | null): string {
-  if (value == null) return 'Rent to be confirmed';
-  return `LKR ${value.toLocaleString('en-LK')} / month`;
+function formatRent(value: number | null): ReactNode {
+  if (value == null) return <Tr>Rent to be confirmed</Tr>;
+  return <Tr vars={{ amount: value.toLocaleString('en-LK') }}>{'LKR {amount} / month'}</Tr>;
 }
+
+const NOT_STATED = <Tr>Not stated</Tr>;
 
 export default async function ConsentPreviewPage({
   params,
@@ -50,27 +55,26 @@ export default async function ConsentPreviewPage({
   const photos = parsePhotoUrls(record.photoUrls);
   const rent = parsed.rentPerMonth == null ? null : Number(parsed.rentPerMonth);
 
-  const facts: Array<[string, string]> = [
-    ['Monthly rent', formatRent(rent)],
-    ['Bedrooms', parsed.bedrooms == null ? 'Not stated' : String(parsed.bedrooms)],
-    ['Bathrooms', parsed.bathrooms == null ? 'Not stated' : String(parsed.bathrooms)],
-    ['Location', [parsed.city, parsed.district].filter(Boolean).join(', ') || 'Not stated'],
+  const facts: Array<[string, ReactNode]> = [
+    [msg('Monthly rent'), formatRent(rent)],
+    [msg('Bedrooms'), parsed.bedrooms == null ? NOT_STATED : String(parsed.bedrooms)],
+    [msg('Bathrooms'), parsed.bathrooms == null ? NOT_STATED : String(parsed.bathrooms)],
+    [msg('Location'), [parsed.city, parsed.district].filter(Boolean).join(', ') || NOT_STATED],
   ];
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-        <p className="font-semibold">This is only a preview — nothing is published.</p>
+        <p className="font-semibold"><Tr>This is only a preview — nothing is published.</Tr></p>
         <p className="mt-1">
-          We found your advert on Facebook and would like to list it on Easy Rent, free of
-          charge. Reply <strong>YES</strong> on WhatsApp and we will publish it. Reply{' '}
-          <strong>NO</strong> and we will delete everything we hold. If you do not reply, we
-          will not publish it.
+          <Tr classes={{ b: 'font-bold' }}>
+            {'We found your advert on Facebook and would like to list it on Easy Rent, free of charge. Reply <b>YES</b> on WhatsApp and we will publish it. Reply <b>NO</b> and we will delete everything we hold. If you do not reply, we will not publish it.'}
+          </Tr>
         </p>
       </div>
 
       <h1 className="mt-6 text-2xl font-bold text-gray-900">
-        {parsed.title || 'Your property'}
+        {parsed.title || <Tr>Your property</Tr>}
       </h1>
       <p className="mt-1 text-lg font-semibold text-gray-800">{formatRent(rent)}</p>
 
@@ -81,7 +85,7 @@ export default async function ConsentPreviewPage({
             <img
               key={url}
               src={url}
-              alt={`Photo ${i + 1} of the property`}
+              alt={`Photo ${i + 1}`}
               className="h-40 w-full rounded-md object-cover"
             />
           ))}
@@ -91,7 +95,7 @@ export default async function ConsentPreviewPage({
       <dl className="mt-6 grid grid-cols-2 gap-4">
         {facts.map(([label, value]) => (
           <div key={label}>
-            <dt className="text-xs uppercase tracking-wide text-gray-500">{label}</dt>
+            <dt className="text-xs uppercase tracking-wide text-gray-500"><Tr>{label}</Tr></dt>
             <dd className="mt-0.5 text-sm font-medium text-gray-900">{value}</dd>
           </div>
         ))}
@@ -104,14 +108,14 @@ export default async function ConsentPreviewPage({
       )}
 
       <div className="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
-        <p className="font-semibold text-gray-900">What listing on Easy Rent means</p>
+        <p className="font-semibold text-gray-900"><Tr>What listing on Easy Rent means</Tr></p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Tenants contact you directly on your own number. We never take a commission.</li>
+          <li><Tr>Tenants contact you directly on your own number.</Tr></li>
           <li>
-            We may also share it on Easy Rent&apos;s Facebook, Instagram and TikTok pages. Your
-            phone number is never shown in those posts.
+            <Tr>We may also share it on Easy Rent’s Facebook, Instagram and TikTok pages. Your
+            phone number is never shown in those posts.</Tr>
           </li>
-          <li>It is completely free, and you can remove it at any time by replying REMOVE.</li>
+          <li><Tr>It is completely free, and you can remove it at any time by replying REMOVE.</Tr></li>
         </ul>
       </div>
     </main>

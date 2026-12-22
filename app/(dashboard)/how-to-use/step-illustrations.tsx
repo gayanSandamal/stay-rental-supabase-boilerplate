@@ -1,3 +1,6 @@
+
+import { Tr } from '@/lib/i18n/client';
+
 /**
  * Animated SVG illustrations for each How-to-Use step.
  * Pure CSS + SVG-native animations — no JS runtime needed (server component safe).
@@ -304,7 +307,7 @@ export function CreateAccountIllustration() {
         <animate attributeName="opacity" values="0;1" dur="0.3s" begin="1.6s" fill="freeze" />
       </rect>
       <text x="40" y="58" textAnchor="middle" fill="white" fontSize="5" fontWeight="700" fontFamily="system-ui,sans-serif" opacity="0">
-        Sign Up
+        <Tr svg>Sign Up</Tr>
         <animate attributeName="opacity" values="0;1" dur="0.3s" begin="1.6s" fill="freeze" />
       </text>
 
@@ -367,7 +370,7 @@ export function AddPropertyIllustration() {
         <animate attributeName="opacity" values="0;1" dur="0.3s" begin="1.7s" fill="freeze" />
       </rect>
       <text x="22" y="56" textAnchor="middle" fill="white" fontSize="4" fontWeight="700" fontFamily="system-ui,sans-serif" opacity="0">
-        LKR/mo
+        <Tr svg>LKR/mo</Tr>
         <animate attributeName="opacity" values="0;1" dur="0.3s" begin="1.7s" fill="freeze" />
       </text>
 
@@ -424,7 +427,7 @@ export function VerificationIllustration() {
         <animate attributeName="opacity" values="0;1" dur="0.3s" begin="1.8s" fill="freeze" />
       </rect>
       <text x="40" y="65" textAnchor="middle" fill="white" fontSize="5" fontWeight="700" fontFamily="system-ui,sans-serif" opacity="0">
-        Verified
+        <Tr svg>Verified</Tr>
         <animate attributeName="opacity" values="0;1" dur="0.3s" begin="1.8s" fill="freeze" />
       </text>
     </svg>
@@ -443,7 +446,7 @@ export function ManageListingIllustration() {
       <rect x="22" y="10" width="20" height="3" rx="1.5" fill="#F59E0B" opacity=".3" />
 
       {/* Status row */}
-      <text x="14" y="28" fill="#78716C" fontSize="4.5" fontFamily="system-ui,sans-serif">Status</text>
+      <text x="14" y="28" fill="#78716C" fontSize="4.5" fontFamily="system-ui,sans-serif"><Tr svg>Status</Tr></text>
       {/* Toggle — animates on/off */}
       <rect x="44" y="22" width="18" height="9" rx="4.5" fill="#D1D5DB">
         <animate attributeName="fill" values="#D1D5DB;#16A34A;#16A34A;#D1D5DB" dur="4s" repeatCount="indefinite" />
@@ -457,18 +460,18 @@ export function ManageListingIllustration() {
         <animate attributeName="fill" values="#DCFCE7;#DCFCE7;#FEF3C7;#DCFCE7" dur="4s" repeatCount="indefinite" />
       </rect>
       <text x="26" y="38" textAnchor="middle" fill="#16A34A" fontSize="4" fontWeight="600" fontFamily="system-ui,sans-serif">
-        Active
+        <Tr svg>Active</Tr>
         <animate attributeName="fill" values="#16A34A;#16A34A;#D97706;#16A34A" dur="4s" repeatCount="indefinite" />
       </text>
 
       {/* Stats row */}
       <rect x="14" y="44" width="14" height="14" rx="3" fill="#FEF3C7" />
       <text x="21" y="50" textAnchor="middle" fill="#F59E0B" fontSize="7" fontWeight="700" fontFamily="system-ui,sans-serif">12</text>
-      <text x="21" y="55.5" textAnchor="middle" fill="#92400E" fontSize="3.5" fontFamily="system-ui,sans-serif">Views</text>
+      <text x="21" y="55.5" textAnchor="middle" fill="#92400E" fontSize="3.5" fontFamily="system-ui,sans-serif"><Tr svg>Views</Tr></text>
 
       <rect x="33" y="44" width="14" height="14" rx="3" fill="#FEF3C7" />
       <text x="40" y="50" textAnchor="middle" fill="#F59E0B" fontSize="7" fontWeight="700" fontFamily="system-ui,sans-serif">5</text>
-      <text x="40" y="55.5" textAnchor="middle" fill="#92400E" fontSize="3.5" fontFamily="system-ui,sans-serif">Calls</text>
+      <text x="40" y="55.5" textAnchor="middle" fill="#92400E" fontSize="3.5" fontFamily="system-ui,sans-serif"><Tr svg>Calls</Tr></text>
 
       {/* Edit pencil icon */}
       <g opacity="0">
@@ -540,13 +543,13 @@ export function TenantsContactIllustration() {
         <animate attributeName="opacity" values="0;.7;0" dur="3s" repeatCount="indefinite" begin="2.5s" />
         <rect x="4" y="22" width="16" height="8" rx="3" fill="#25D366" />
         <path d="M18 28 L21 31 L18 30Z" fill="#25D366" />
-        <text x="12" y="28" textAnchor="middle" fill="white" fontSize="4" fontFamily="system-ui,sans-serif">Hi!</text>
+        <text x="12" y="28" textAnchor="middle" fill="white" fontSize="4" fontFamily="system-ui,sans-serif"><Tr svg>Hi!</Tr></text>
       </g>
       <g opacity="0">
         <animate attributeName="opacity" values="0;.6;0" dur="3s" repeatCount="indefinite" begin="3.5s" />
         <rect x="4" y="38" width="18" height="8" rx="3" fill="#F59E0B" opacity=".8" />
         <path d="M20 44 L23 47 L20 46Z" fill="#F59E0B" opacity=".8" />
-        <text x="13" y="44" textAnchor="middle" fill="white" fontSize="3.5" fontFamily="system-ui,sans-serif">Call?</text>
+        <text x="13" y="44" textAnchor="middle" fill="white" fontSize="3.5" fontFamily="system-ui,sans-serif"><Tr svg>Call?</Tr></text>
       </g>
     </svg>
   );
@@ -593,7 +596,7 @@ export function BoostVisibilityIllustration() {
         <animate attributeName="opacity" values="0;1;1;0" dur="5s" repeatCount="indefinite" />
       </rect>
       <text x="19" y="11" textAnchor="middle" fill="white" fontSize="5" fontWeight="700" fontFamily="system-ui,sans-serif" opacity="0">
-        Featured
+        <Tr svg>Featured</Tr>
         <animate attributeName="opacity" values="0;1;1;0" dur="5s" repeatCount="indefinite" />
       </text>
 
@@ -643,7 +646,7 @@ export function WhatsAppIntakeIllustration() {
         <rect x="14" y="53" width="52" height="10" rx="4" fill="#FEF3C7" stroke="#FCD34D" strokeWidth=".6" />
         <rect x="17" y="56" width="6" height="4.5" rx="1" fill="#F59E0B" opacity=".5" />
         <text x="27" y="60" fill="#92400E" fontSize="4.5" fontWeight="700" fontFamily="system-ui,sans-serif">
-          Listing ready
+          <Tr svg>Listing ready</Tr>
         </text>
       </g>
     </svg>

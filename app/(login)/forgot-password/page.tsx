@@ -10,7 +10,10 @@ import { requestPasswordReset } from '../actions';
 import type { ActionState } from '@/lib/auth/middleware';
 import { WhatsAppSignInLink } from '@/components/whatsapp-signin-link';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+
 export default function ForgotPasswordPage() {
+  const tr = useTr();
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     requestPasswordReset,
     { error: '', success: '' }
@@ -23,11 +26,11 @@ export default function ForgotPasswordPage() {
           <CircleIcon className="h-12 w-12 text-orange-500" />
         </div>
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          Reset your password
+          <Tr>Reset your password</Tr>
         </h2>
         <p className="mt-2 text-center text-sm text-gray-600">
-          Enter the email address associated with your account and we&apos;ll
-          send you a link to reset your password.
+          <Tr>Enter the email address associated with your account and we&apos;ll
+          send you a link to reset your password.</Tr>
         </p>
       </div>
 
@@ -38,7 +41,7 @@ export default function ForgotPasswordPage() {
               htmlFor="email"
               className="block text-sm font-medium text-gray-700"
             >
-              Email
+              <Tr>Email</Tr>
             </Label>
             <div className="mt-1">
               <Input
@@ -50,16 +53,16 @@ export default function ForgotPasswordPage() {
                 required
                 maxLength={255}
                 className="appearance-none rounded-full relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm"
-                placeholder="Enter your email"
+                placeholder={tr('Enter your email')}
               />
             </div>
           </div>
 
           {state?.error && (
-            <div className="text-red-500 text-sm">{state.error}</div>
+            <div className="text-red-500 text-sm"><Tr>{state.error}</Tr></div>
           )}
           {state?.success && !state.error && (
-            <div className="text-green-600 text-sm">{state.success}</div>
+            <div className="text-green-600 text-sm"><Tr>{state.success}</Tr></div>
           )}
 
           <div>
@@ -71,10 +74,10 @@ export default function ForgotPasswordPage() {
               {pending ? (
                 <>
                   <Loader2 className="animate-spin mr-2 h-4 w-4" />
-                  Sending link...
+                  <Tr>Sending link...</Tr>
                 </>
               ) : (
-                'Send reset link'
+                <Tr>Send reset link</Tr>
               )}
             </Button>
           </div>
@@ -89,7 +92,7 @@ export default function ForgotPasswordPage() {
             href="/sign-in"
             className="text-orange-600 hover:text-orange-700 hover:underline"
           >
-            Back to sign in
+            <Tr>Back to sign in</Tr>
           </Link>
         </div>
       </div>

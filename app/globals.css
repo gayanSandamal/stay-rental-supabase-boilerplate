@@ -58,7 +58,37 @@
 
 @layer utilities {
   body {
-    font-family: "Manrope", Arial, Helvetica, sans-serif;
+    /* Noto Sans Sinhala only supplies glyphs Manrope lacks (unicode-range), so
+       Latin text renders exactly as before. */
+    font-family: "Manrope", "Manrope Fallback", "Noto Sans Sinhala", "Iskoola Pota", Arial, Helvetica, sans-serif;
+  }
+
+  /* Sinhala has tall vowel signs above and below the line: the tight display
+     leading and wide tracking tuned for Latin headings clip and space them
+     apart. Loosen both wherever the page or a span is in Sinhala. */
+  :lang(si) h1,
+  :lang(si) h2,
+  :lang(si) h3,
+  h1 :lang(si),
+  h2 :lang(si),
+  h3 :lang(si) {
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  [lang="si"] {
+    letter-spacing: 0;
+  }
+
+  /* The line under the search row while results load. */
+  .search-progress {
+    animation: search-progress 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes search-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .search-progress { animation: none; width: 100%; }
   }
 
   /* Swipable tracks (e.g. the property image carousel) scroll horizontally but
@@ -478,6 +508,15 @@
   .hiw-draw-check { animation: none !important; stroke-dashoffset: 0 !important; }
 }
 
+/* Sinhala vowel signs overhang their inline box, so background-clip:text
+   left the last glyph of a wrapped line unpainted. An inline-block box with a
+   little padding contains the whole glyph run. */
+:lang(si) .gradient-text,
+:lang(si) .gradient-text-gold {
+  display: inline-block;
+  padding: 0 0.08em 0.12em;
+}
+
 .gradient-text {
   background: linear-gradient(135deg, #0F5C5A, #3A9E98, #C98A00);
   background-size: 200% auto;
@@ -585,4 +624,17 @@
 .dot-pattern {
   background-image: radial-gradient(circle, rgba(15, 92, 90, 0.06) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+/*
+ * Wayfinding (2026-12-15). The sticky header (64px) and mobile back bar (48px)
+ * must never hide the element keyboard focus scrolls to (WCAG 2.4.11).
+ * A route change moves focus to the page's <h1>; it is a target, not a control,
+ * so it gets no ring.
+ */
+html {
+  scroll-padding-top: 7rem;
+}
+h1[tabindex='-1']:focus {
+  outline: none;
 }

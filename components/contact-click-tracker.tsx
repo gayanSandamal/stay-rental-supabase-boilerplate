@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import type { ContactChannel } from '@/lib/analytics/contact-events';
+import { pushEvent } from '@/lib/analytics/gtm';
 
 /**
  * A Call / WhatsApp link that also records the tap.
@@ -38,6 +39,8 @@ export function ContactLink({
   children: ReactNode;
 }) {
   function record() {
+    // GTM/GA4 — the site's primary conversion. pushEvent never throws.
+    pushEvent({ event: 'contact_click', channel, listing_id: listingId });
     try {
       const url = `/api/listings/${listingId}/contact`;
       const payload = JSON.stringify({ channel, contactNumberId });

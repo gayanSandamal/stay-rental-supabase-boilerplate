@@ -3,11 +3,13 @@
  * parser (unit-tested without any Next/DB setup) and by the flag-gated LLM
  * fallback, so it depends on nothing beyond the equally pure gazetteer.
  */
+import type { StoredPropertyType } from '@/lib/listings/property-types';
 import { normalizeLocation } from './gazetteer';
 
 export interface ParsedIntake {
   title: string | null;
-  propertyType: 'house' | 'apartment' | 'room' | null;
+  /** The parser writes house, apartment or room; the import screen may set any stored type. */
+  propertyType: StoredPropertyType | null;
   address: string | null;
   city: string | null;
   district: string | null;
@@ -33,6 +35,8 @@ export interface ParsedIntake {
    * every parser construction site leaves it out.
    */
   keyMoney?: number | null;
+  /** Set by hand on the import review screen (0069), never extracted. */
+  priceNegotiable?: boolean;
   description: string | null;
   /** Required-for-publication fields the message didn't contain. */
   missingFields: string[];

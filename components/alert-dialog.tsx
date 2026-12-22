@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Tr } from '@/lib/i18n/client';
 
 interface AlertDialogProps {
   open: boolean;
@@ -60,12 +61,12 @@ export function AlertDialog({
             <div className={`flex h-10 w-10 items-center justify-center rounded-full ${getIconBg()}`}>
               {getIcon()}
             </div>
-            <DialogTitle>{title}</DialogTitle>
+            <DialogTitle><Tr>{title}</Tr></DialogTitle>
           </div>
-          <DialogDescription className="pt-2">{message}</DialogDescription>
+          <DialogDescription className="pt-2"><Tr>{message}</Tr></DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button onClick={() => onOpenChange(false)}>OK</Button>
+          <Button onClick={() => onOpenChange(false)}><Tr>OK</Tr></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -8,6 +8,10 @@ import type { Metadata } from 'next';
 import { isReservedSlug } from '@/lib/reserved-slugs';
 import { publisherDisplayName } from '@/lib/publisher-name';
 import { jsonLdHtml, realEstateAgent, breadcrumbList } from '@/lib/seo/jsonld';
+import { PageNav } from '@/components/navigation/page-nav';
+import { HOME } from '@/lib/navigation/sections';
+
+import { Tr } from '@/lib/i18n/client';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -119,7 +123,8 @@ export default async function LandlordProfilePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <PageNav trail={[HOME]} current={name} />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 md:pt-6">
         {/* Header */}
         <div className="mb-10">
           <div className="flex items-center gap-3 mb-2">
@@ -129,18 +134,22 @@ export default async function LandlordProfilePage({
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{name}</h1>
               <p className="text-slate-600 text-sm mt-0.5">
-                Landlord portfolio on Easy Rent
+                <Tr>Landlord portfolio on Easy Rent</Tr>
               </p>
             </div>
           </div>
           <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-            <span>{listings.length} active listing{listings.length !== 1 ? 's' : ''}</span>
+            <span>
+              <Tr vars={{ n: listings.length }}>
+                {listings.length === 1 ? '1 active listing' : '{n} active listings'}
+              </Tr>
+            </span>
           </div>
         </div>
 
         {/* Listings grid */}
         {listings.length > 0 ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {listings.map((listing) => (
               <ListingCard
                 key={listing.id}
@@ -152,16 +161,16 @@ export default async function LandlordProfilePage({
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white/80 p-12 text-center">
             <Home className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-600 font-medium">No active listings yet</p>
+            <p className="text-slate-600 font-medium"><Tr>No active listings yet</Tr></p>
             <p className="text-slate-500 text-sm mt-1">
-              Check back later for new properties from {name}.
+              <Tr vars={{ name }}>{'Check back later for new properties from {name}.'}</Tr>
             </p>
             <Link
               href="/listings"
               className="inline-flex items-center gap-2 mt-6 text-teal-700 font-semibold hover:underline"
             >
               <MapPin className="h-4 w-4" />
-              Browse all listings
+              <Tr>Browse all listings</Tr>
             </Link>
           </div>
         )}

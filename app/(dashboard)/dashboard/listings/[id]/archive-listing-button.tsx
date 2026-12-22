@@ -4,8 +4,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Archive, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { msg } from '@/lib/i18n/msg';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { AlertDialog } from '@/components/alert-dialog';
+
+import { Tr } from '@/lib/i18n/client';
 
 interface ArchiveListingButtonProps {
   listingId: number;
@@ -30,13 +33,13 @@ export function ArchiveListingButton({ listingId, currentStatus }: ArchiveListin
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to archive listing');
+        throw new Error(errorData.error || msg('Failed to archive listing'));
       }
 
       setShowConfirmDialog(false);
       router.refresh();
     } catch (error: any) {
-      setAlertMessage(error.message || 'Failed to archive listing');
+      setAlertMessage(error.message || msg('Failed to archive listing'));
       setShowAlertDialog(true);
     } finally {
       setIsArchiving(false);
@@ -59,12 +62,12 @@ export function ArchiveListingButton({ listingId, currentStatus }: ArchiveListin
         {isArchiving ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Archiving...
+            <Tr>Archiving...</Tr>
           </>
         ) : (
           <>
             <Archive className="mr-2 h-4 w-4" />
-            Archive Listing
+            <Tr>Archive Listing</Tr>
           </>
         )}
       </Button>
@@ -72,10 +75,10 @@ export function ArchiveListingButton({ listingId, currentStatus }: ArchiveListin
       <ConfirmationDialog
         open={showConfirmDialog}
         onOpenChange={setShowConfirmDialog}
-        title="Archive Listing"
-        description="Are you sure you want to archive this listing? It will no longer be visible to the public."
-        confirmText="Archive"
-        cancelText="Cancel"
+        title={msg('Archive Listing')}
+        description={msg('Are you sure you want to archive this listing? It will no longer be visible to the public.')}
+        confirmText={msg('Archive')}
+        cancelText={msg('Cancel')}
         variant="default"
         onConfirm={handleArchive}
         isLoading={isArchiving}
@@ -84,7 +87,7 @@ export function ArchiveListingButton({ listingId, currentStatus }: ArchiveListin
       <AlertDialog
         open={showAlertDialog}
         onOpenChange={setShowAlertDialog}
-        title="Error"
+        title={msg('Error')}
         message={alertMessage}
         variant="error"
       />

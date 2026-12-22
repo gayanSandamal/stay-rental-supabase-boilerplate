@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react';
 import { ScrollReveal } from './scroll-reveal';
 
+import { Tr } from '@/lib/i18n/client';
 type Testimonial = {
   name: string;
   role: string;
@@ -45,14 +46,13 @@ export function Testimonials() {
         <ScrollReveal>
           <div className="text-center mb-14">
             <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-amber-700 bg-amber-50 border border-amber-200 rounded-full uppercase mb-4">
-              Real Stories
+              <Tr>Real Stories</Tr>
             </span>
             <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-              Renters Who Found Their{' '}
-              <span className="gradient-text">Perfect Home</span>
+              <Tr classes={{ g: 'gradient-text' }}>{'Renters Who Found Their <g>Perfect Home</g>'}</Tr>
             </h2>
             <p className="mt-4 text-lg text-slate-600 max-w-xl mx-auto">
-              Renters who found a home through Easy Rent, in their own words.
+              <Tr>Renters who found a home through Easy Rent, in their own words.</Tr>
             </p>
           </div>
         </ScrollReveal>
@@ -64,7 +64,7 @@ export function Testimonials() {
               className="relative bg-white rounded-2xl p-7 border border-slate-200/80 shadow-sm card-hover card-glow flex flex-col"
             >
               <div className="absolute top-5 right-6 text-7xl font-serif text-slate-100 select-none leading-none pointer-events-none">
-                &ldquo;
+                <Tr>&ldquo;</Tr>
               </div>
 
               <div className="flex gap-0.5 mb-4">
@@ -94,21 +94,9 @@ export function Testimonials() {
           ))}
         </ScrollReveal>
 
-        <ScrollReveal>
-          <div className="mt-14 flex flex-wrap justify-center items-center gap-8 py-8 px-8 rounded-2xl bg-white border border-slate-200 shadow-sm">
-            {[
-              ['4.9 / 5', 'Average Rating'],
-              ['500+', 'Happy Renters'],
-              ['24h', 'Avg. Response Time'],
-              ['0', 'Scam Reports'],
-            ].map(([val, lbl]) => (
-              <div key={lbl} className="text-center">
-                <div className="text-2xl font-extrabold text-slate-900">{val}</div>
-                <div className="text-xs text-slate-600 mt-0.5">{lbl}</div>
-              </div>
-            ))}
-          </div>
-        </ScrollReveal>
+        {/* A stats bar sat here: "4.9 / 5", "500+ Happy Renters", "24h", "0 Scam
+            Reports". Every figure was invented. Do not add a statistic back
+            unless it is computed from real data at render time. */}
       </div>
     </section>
   );

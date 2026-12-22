@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { getRecentAuditLogs } from '@/lib/db/queries';
 
+import { Tr } from '@/lib/i18n/client';
+
 // Authenticated, DB-backed page — never statically prerender (avoids build-time
 // DB calls that time out and stale audit data being baked into the page).
 export const dynamic = 'force-dynamic';
@@ -122,15 +124,15 @@ export default async function ActivityPage() {
   return (
     <section className="flex-1 p-4 lg:p-8">
       <div className="mb-6">
-        <h1 className="text-lg lg:text-2xl font-medium text-gray-900">Activity Log</h1>
+        <h1 className="text-lg lg:text-2xl font-medium text-gray-900"><Tr>Activity Log</Tr></h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          A record of all significant actions across listings, leads, and users.
+          <Tr>A record of all significant actions across listings, leads, and users.</Tr>
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent Activity</CardTitle>
+          <CardTitle><Tr>Recent Activity</Tr></CardTitle>
         </CardHeader>
         <CardContent>
           {logs.length > 0 ? (
@@ -171,9 +173,9 @@ export default async function ActivityPage() {
           ) : (
             <div className="flex flex-col items-center justify-center text-center py-12">
               <Clock className="h-12 w-12 text-gray-300 mb-4" />
-              <h3 className="text-base font-semibold text-gray-900 mb-1">No activity yet</h3>
+              <h3 className="text-base font-semibold text-gray-900 mb-1"><Tr>No activity yet</Tr></h3>
               <p className="text-sm text-gray-500 max-w-sm">
-                Actions on listings, leads, and users will appear here as they happen.
+                <Tr>Actions on listings, leads, and users will appear here as they happen.</Tr>
               </p>
             </div>
           )}

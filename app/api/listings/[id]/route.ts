@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { parseRent } from '@/lib/listings/rent';
 import { db } from '@/lib/db/drizzle';
 import { listings, listingContactNumbers, userContactNumbers, businessAccountMembers, users, whatsappIntakes } from '@/lib/db/schema';
 import { normalizeLocation, DISTRICTS } from '@/lib/intake/parser/gazetteer';
@@ -108,6 +109,16 @@ export async function PATCH(
       }
     }
 
+    // Published without the owner's consent (0069): it cannot be verified. An
+    // approval that carries verified: true still goes through, minus the badge;
+    // a request for the badge alone has nothing left to do.
+    if (verified === true && listing.ownerUnconfirmed && status === undefined && visited === undefined) {
+      return NextResponse.json(
+        { error: 'The owner has not confirmed this listing, so it cannot be marked verified.' },
+        { status: 409 }
+      );
+    }
+
     // Build update object
     const updates: any = {};
 
@@ -134,7 +145,9 @@ export async function PATCH(
     // this makes it structurally impossible for a future edit to the guard
     // above to re-open the hole without also deleting this condition.
     if (isAdminOrOps) {
-      if (verified !== undefined) {
+      // Approving must not hand a badge to a listing whose owner never agreed
+      // to it (0069). The approve button always sends verified: true.
+      if (verified !== undefined && !(verified && listing.ownerUnconfirmed)) {
         updates.verified = verified;
         if (verified && !verifiedAt) {
           updates.verifiedAt = new Date();
@@ -416,6 +429,11 @@ export async function PUT(
     body.depositMonths = upfront.depositMonths;
     body.keyMoney = upfront.keyMoney;
 
+    const rent =
+      body.rentPerMonth === undefined
+        ? parseRent(listing.rentPerMonth)
+        : parseRent(body.rentPerMonth);
+
     // Prepare update data (only allow editing of listing content, not status/approval fields)
     const updates: any = {
       title: body.title,
@@ -431,7 +449,13 @@ export async function PUT(
       bedrooms: Number(body.bedrooms),
       bathrooms: toNumberOrNull(body.bathrooms),
       areaSqft: toNumberOrNull(body.areaSqft),
-      rentPerMonth: Number(body.rentPerMonth),
+      // Empty means no stated price (0069), never zero.
+      rentPerMonth: rent === null ? null : String(rent),
+      ...(body.priceNegotiable !== undefined
+        ? { priceNegotiable: Boolean(body.priceNegotiable) }
+        : {}),
+      // The owner editing their own listing is them claiming it.
+      ...(isAdminOrOps ? {} : { ownerUnconfirmed: false }),
       depositMonths: upfront.depositMonths,
       keyMoney: upfront.keyMoney,
       utilitiesIncluded: Boolean(body.utilitiesIncluded),
@@ -470,7 +494,7 @@ export async function PUT(
     // including a photos-only reorder. Compare against the stored row instead.
     const CONTENT_FIELDS = [
       'title', 'description', 'address', 'city', 'district', 'latitude', 'longitude',
-      'propertyType', 'bedrooms', 'bathrooms', 'areaSqft', 'rentPerMonth', 'depositMonths', 'keyMoney',
+      'propertyType', 'bedrooms', 'bathrooms', 'areaSqft', 'rentPerMonth', 'priceNegotiable', 'depositMonths', 'keyMoney',
       'utilitiesIncluded', 'serviceCharge', 'powerBackup', 'waterSource', 'waterTankSize',
       'hasFiber', 'fiberISPs', 'acUnits', 'fans', 'ventilation', 'isGated', 'hasGuard',
       'hasCCTV', 'hasBurglarBars', 'parking', 'parkingSpaces', 'petsAllowed',

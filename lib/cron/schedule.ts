@@ -97,8 +97,26 @@ export const CRON_JOBS: CronJob[] = [
     // credential readout have no single queue worth mirroring.
     wakeWhen: { flag: 'enableSocialAutoPublish' },
   },
+  {
+    path: '/api/cron/area-social-posts',
+    // 06:30 and 17:30 Colombo (UTC+5:30), the commute peaks, when people
+    // scroll on the train and bus. :30 retries a slot that failed or
+    // half-posted; a slot that already posted returns at once.
+    schedule: '0,30 1,12 * * *',
+    runner: 'supabase',
+    wakeWhen: { flag: 'enableAreaSocialPosts' },
+  },
   { path: '/api/cron/expire-listings', schedule: '*/15 * * * *', runner: 'supabase' },
-  { path: '/api/cron/refresh-suggestions', schedule: '*/15 * * * *', runner: 'supabase' },
+  {
+    path: '/api/cron/refresh-suggestions',
+    // Hourly, and off the top of the hour. The database runs on about 400 MB of
+    // RAM and stalled on 2026-11-28 and 11-29; refreshing the view was the
+    // second-largest use of its time, for a list of towns that changes only when
+    // a listing goes live or comes down. Minute 0 is when every guarded job's
+    // safety run fires, so this stays clear of it.
+    schedule: '7 * * * *',
+    runner: 'supabase',
+  },
   { path: '/api/cron/saved-search-alerts', schedule: '0 */6 * * *', runner: 'supabase' },
   { path: '/api/cron/purge-archived', schedule: '30 3 * * *', runner: 'vercel' },
   { path: '/api/cron/landlord-reports', schedule: '0 4 * * *', runner: 'vercel' },

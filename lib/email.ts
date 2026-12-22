@@ -72,7 +72,7 @@ function emailLayout(inner: string): string {
       </tr>
       <tr>
         <td style="padding:18px 32px 26px;border-top:1px solid #eeeeee;text-align:center;color:#9a9a9a;font-size:12px;line-height:1.6;">
-          <p style="margin:0 0 4px;">Easy Rent (Pvt) Ltd &middot; Verified Rentals in Sri Lanka</p>
+          <p style="margin:0 0 4px;">Easy Rent &middot; Homes for rent in Sri Lanka</p>
           <p style="margin:0;"><a href="${baseUrl}" style="color:#0F5C5A;text-decoration:none;">easyrent.lk</a></p>
         </td>
       </tr>

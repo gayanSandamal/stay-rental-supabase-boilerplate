@@ -12,11 +12,20 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Grid, List, Map, Loader2, ArrowRight } from 'lucide-react';
 import { SaveSearchButton } from '@/components/save-search-button';
-import { useRouter } from 'next/navigation';
+import { SortMenu } from '@/components/sort-menu';
+import { useSearchTransition } from '@/components/search-transition';
 import { useFeatureFlag } from '@/lib/hooks/use-feature-flags';
 import { WhatsAppConciergeButton } from '@/components/whatsapp-concierge-button';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 type ViewMode = 'grid' | 'list' | 'map';
+
+const VIEW_MODES = [
+  { mode: 'grid', label: msg('Photo cards'), icon: Grid },
+  { mode: 'list', label: msg('Compact list'), icon: List },
+  { mode: 'map', label: msg('Map (coming soon)'), icon: Map },
+] as const;
 
 interface EnhancedListingsGridProps {
   initialListings: Listing[];
@@ -25,7 +34,8 @@ interface EnhancedListingsGridProps {
 
 export function EnhancedListingsGrid({ initialListings, showPublisher = true }: EnhancedListingsGridProps) {
   const searchParams = useSearchParams();
-  const router = useRouter();
+  const tr = useTr();
+  const { isPending, navigate } = useSearchTransition();
   const quickListEnabled = useFeatureFlag('enableQuickList');
   const conciergeEnabled = useFeatureFlag('enableWhatsAppConcierge');
   const [listings, setListings] = useState<Listing[]>(initialListings);
@@ -34,12 +44,30 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
   const [hasMore, setHasMore] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const observerTarget = useRef<HTMLDivElement>(null);
-  // Reset listings when filters change
-  useEffect(() => {
+  /*
+   * New results: reset during render, not in an effect, so the old list is
+   * never painted once under the new count. `resultSet` counts them, and keys
+   * the list so its cards animate in. It stays 0 for the first load: hiding
+   * server-rendered cards to fade them in would only delay the page.
+   */
+  const [shownFor, setShownFor] = useState(initialListings);
+  const [resultSet, setResultSet] = useState(0);
+  if (shownFor !== initialListings) {
+    setShownFor(initialListings);
+    setResultSet((n) => n + 1);
     setListings(initialListings);
     setCurrentPage(1);
     setHasMore(true);
-  }, [initialListings]);
+  }
+  /** First screenful staggers in; the rest, and later pages, just fade. */
+  const enter = (index: number) =>
+    resultSet === 0 && index < initialListings.length
+      ? {}
+      : {
+          className:
+            'animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-300 motion-reduce:animate-none',
+          style: { animationDelay: `${index < 8 ? index * 35 : 0}ms` },
+        };
 
   // Fetch more listings
   const loadMoreListings = useCallback(async () => {
@@ -114,51 +142,49 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
    * `lib/listings/filter-params.ts` now exists to prevent.
    */
 
-  // Remove filter
-  const removeFilter = (key: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete(key);
-    router.replace(`/listings?${params.toString()}`);
-  };
-
   return (
     <div>
-      {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-        <div className="flex items-center gap-4 flex-wrap">
-          <p className="text-sm text-gray-600">
-            Showing <span className="font-semibold text-gray-900">{listings.length}</span> {listings.length === 1 ? 'listing' : 'listings'}
-          </p>
-          <SaveSearchButton />
-        </div>
+      {/* Toolbar — one row at every width */}
+      <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+        <p className="text-sm text-gray-600 whitespace-nowrap" aria-live="polite">
+          {isPending ? (
+            <Tr>Searching…</Tr>
+          ) : (
+          <Tr
+            classes={{ b: 'font-semibold text-gray-900' }}
+            vars={{ n: `${listings.length}${hasMore && listings.length >= 20 ? '+' : ''}` }}
+          >
+            {listings.length === 1 ? '<b>{n}</b> listing' : '<b>{n}</b> listings'}
+          </Tr>
+          )}
+        </p>
 
-        {/* View Toggle */}
-        <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
-          <Button
-            variant={viewMode === 'grid' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('grid')}
-            className="rounded-none border-0 h-9"
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <SaveSearchButton />
+          <SortMenu />
+          <div
+            role="group"
+            aria-label={tr('Listing layout')}
+            className="flex shrink-0 items-center border border-gray-300 rounded-lg overflow-hidden bg-white"
           >
-            <Grid className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={viewMode === 'list' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('list')}
-            className="rounded-none border-0 h-9"
-          >
-            <List className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={viewMode === 'map' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('map')}
-            className="rounded-none border-0 h-9"
-            disabled
-          >
-            <Map className="h-4 w-4" />
-          </Button>
+            {VIEW_MODES.map(({ mode, label, icon: Icon }) => (
+              <Button
+                key={mode}
+                variant={viewMode === mode ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode(mode)}
+                aria-label={tr(label)}
+                aria-pressed={viewMode === mode}
+                className={`rounded-none border-0 h-10 w-11 sm:h-9 sm:w-9 ${
+                  // Not built yet: a dead button is just noise on a phone.
+                  mode === 'map' ? 'hidden sm:inline-flex' : ''
+                }`}
+                disabled={mode === 'map'}
+              >
+                <Icon className="h-4 w-4" />
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -167,30 +193,40 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
         <>
           {viewMode === 'grid' && (
             <>
-              <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
-                {listings.map((listing) => (
-                  <ListingCard key={listing.id} listing={listing} showPublisher={showPublisher} />
-                ))}
+              {/* `grid-cols-1` is load-bearing: without it the phone column is
+                  implicit and sizes to the longest unbroken address, pushing
+                  every card past the edge of the screen. */}
+              <div key={resultSet} className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+                {listings.map((listing, i) => {
+                  const e = enter(i);
+                  return (
+                    <div key={listing.id} style={e.style} className={`h-full min-w-0 ${e.className ?? ''}`}>
+                      <ListingCard listing={listing} showPublisher={showPublisher} />
+                    </div>
+                  );
+                })}
               </div>
               {/* Infinite scroll trigger */}
               <div ref={observerTarget} className="h-20 flex items-center justify-center">
                 {isLoadingMore && (
                   <div className="flex items-center gap-2 text-gray-600">
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    <span>Loading more listings...</span>
+                    <span><Tr>Loading more listings...</Tr></span>
                   </div>
                 )}
                 {!hasMore && listings.length > 20 && (
-                  <p className="text-gray-500 text-sm">No more listings to load</p>
+                  <p className="text-gray-500 text-sm"><Tr>No more listings to load</Tr></p>
                 )}
               </div>
             </>
           )}
           {viewMode === 'list' && (
             <>
-              <div className="space-y-4">
-                {listings.map((listing) => (
-                  <ListingCard key={listing.id} listing={listing} viewMode="list" showPublisher={showPublisher} />
+              <div key={resultSet} className="space-y-3 md:space-y-4">
+                {listings.map((listing, i) => (
+                  <div key={listing.id} {...enter(i)}>
+                    <ListingCard listing={listing} viewMode="list" showPublisher={showPublisher} />
+                  </div>
                 ))}
               </div>
               {/* Infinite scroll trigger */}
@@ -198,11 +234,11 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
                 {isLoadingMore && (
                   <div className="flex items-center gap-2 text-gray-600">
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    <span>Loading more listings...</span>
+                    <span><Tr>Loading more listings...</Tr></span>
                   </div>
                 )}
                 {!hasMore && listings.length > 20 && (
-                  <p className="text-gray-500 text-sm">No more listings to load</p>
+                  <p className="text-gray-500 text-sm"><Tr>No more listings to load</Tr></p>
                 )}
               </div>
             </>
@@ -210,51 +246,60 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
           {viewMode === 'map' && (
             <Card className="p-12 text-center">
               <Map className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-lg font-semibold text-gray-900 mb-2">Map View Coming Soon</p>
-              <p className="text-gray-600">We're working on an interactive map to help you explore properties by location.</p>
+              <p className="text-lg font-semibold text-gray-900 mb-2"><Tr>Map View Coming Soon</Tr></p>
+              <p className="text-gray-600"><Tr>We're working on an interactive map to help you explore properties by location.</Tr></p>
             </Card>
           )}
         </>
       ) : (
-        <Card className="p-12 text-center">
+        <Card
+          key={resultSet}
+          className={`p-6 sm:p-12 text-center ${
+            resultSet ? 'animate-in fade-in duration-300 motion-reduce:animate-none' : ''
+          }`}
+        >
           <div className="max-w-md mx-auto">
             <p className="text-lg font-semibold text-gray-900 mb-2">
               {searchParams.get('search') ? (
                 <>
-                  No listings found for &quot;
+                  <Tr vars={{ q: searchParams.get('search') }}>{'No listings found for “{q}”'}</Tr>{' '}
                   <button
                     type="button"
-                    onClick={() => router.push('/listings')}
+                    onClick={() => navigate('/listings')}
                     className="font-semibold text-teal-600 hover:text-teal-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 rounded"
                   >
-                    {searchParams.get('search')}
+                    <Tr>Browse all</Tr>
                   </button>
-                  &quot;
                 </>
               ) : (
-                'No listings found'
+                <Tr>No listings found</Tr>
               )}
             </p>
             <p className="text-gray-600 mb-6">
-              {searchParams.get('search')
-                ? 'Try a different search term or click the keyword above to browse all listings.'
-                : 'Try adjusting your filters to find more properties.'}
+              <Tr>
+                {searchParams.get('search')
+                  ? 'Try a different search term, or browse all listings.'
+                  : 'Try adjusting your filters to find more properties.'}
+              </Tr>
             </p>
             <Button
               variant="outline"
-              onClick={() => router.push('/listings')}
+              onClick={() => navigate('/listings')}
             >
-              Clear All Filters
+              <Tr>Clear All Filters</Tr>
             </Button>
 
             {/* Landlord recruitment — an empty result is a supply opportunity */}
             <div className="mt-8 pt-6 border-t border-slate-200 text-left sm:text-center">
               <p className="text-sm font-semibold text-slate-900 mb-1">
-                Own a property in {searchParams.get('city') || 'Sri Lanka'}?
+                {searchParams.get('city') ? (
+                  <Tr vars={{ city: searchParams.get('city') }}>{'Own a property in {city}?'}</Tr>
+                ) : (
+                  <Tr>Own a property in Sri Lanka?</Tr>
+                )}
               </p>
               <p className="text-sm text-slate-600 mb-4">
-                Be the first to list it here — free, verified, and tenants contact
-                you directly.
+                <Tr>Be the first to list it here — free, and tenants contact you directly.</Tr>
               </p>
               <div className="flex flex-wrap gap-3 sm:justify-center">
                 {quickListEnabled ? (
@@ -262,7 +307,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
                     href="/dashboard/listings/new?mode=quick"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
                   >
-                    List it in 60 seconds
+                    <Tr>List it in 60 seconds</Tr>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 ) : (
@@ -270,7 +315,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
                     href="/list-your-property"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
                   >
-                    List your property free
+                    <Tr>List your property free</Tr>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
@@ -278,7 +323,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
                   <WhatsAppConciergeButton
                     variant="compact"
                     source="from empty listings results"
-                    label="WhatsApp us — we list it for you"
+                    label={msg('WhatsApp us — we list it for you')}
                   />
                 )}
               </div>

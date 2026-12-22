@@ -37,14 +37,13 @@ import { absoluteUrl, areaPath } from './urls';
 const INDEXABLE_KEYS = new Set(['propertyType', 'bedrooms']);
 
 /**
- * Property types a listing can actually HAVE.
+ * Property types with enough listings to deserve a page.
  *
- * The filter form also offers `villa` and `townhouse`, but no write path can
- * produce them (the create form is house|apartment|room), so those URLs can
- * only ever be empty. Indexing a permanently-empty page is the definition of
- * thin content.
+ * The filter also offers boarding, studio and upstairs/ground floor. Those are
+ * a handful each, or overlap another type, so they stay noindex: a page that is
+ * empty most weeks is thin content.
  */
-const INDEXABLE_PROPERTY_TYPES = new Set(['house', 'apartment', 'room']);
+const INDEXABLE_PROPERTY_TYPES = new Set(['house', 'apartment', 'room', 'annex']);
 
 const MAX_INDEXABLE_FILTERS = 2;
 

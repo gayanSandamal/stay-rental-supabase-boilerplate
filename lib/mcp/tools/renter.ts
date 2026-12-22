@@ -4,6 +4,7 @@ import { isListingAvailable } from '@/lib/seo/jsonld';
 import { resolvePublishers } from '@/lib/listings/publisher-info';
 import { isReservedWaEmail } from '@/lib/intake/landlord-identity';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { whatsAppChatLink } from '@/lib/whatsapp-link';
 import {
   getNotificationsForUser,
   getUnreadCountForUser,
@@ -118,14 +119,13 @@ export const getListing = defineTool({
       .sort((a, b) => Number(Boolean(b.contactNumber?.verified)) - Number(Boolean(a.contactNumber?.verified)))
       .map((lc) => {
         const c = lc.contactNumber!;
-        const digits = c.phoneNumber.replace(/[^0-9]/g, '');
         return {
           phone: c.phoneNumber,
           label: c.label ?? null,
           verifiedNumber: Boolean(c.verified),
           whatsapp: Boolean(c.isWhatsApp),
           callLink: `tel:${c.phoneNumber}`,
-          whatsappLink: c.isWhatsApp ? `https://wa.me/${digits}` : null,
+          whatsappLink: c.isWhatsApp ? whatsAppChatLink(c.phoneNumber) : null,
         };
       });
     // The page's fallback when no listing number is linked.

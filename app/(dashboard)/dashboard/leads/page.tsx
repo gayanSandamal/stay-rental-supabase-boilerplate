@@ -8,6 +8,8 @@ import { loadFeatureFlags } from '@/lib/feature-flags-store';
 import { Card, CardContent } from '@/components/ui/card';
 import { ClaimLeadButton } from './claim-lead-button';
 
+import { LocalDate, Tr } from '@/lib/i18n/client';
+
 /**
  * Broker lead inbox (FORGE.md Concept 3, gated by enableLeadRouting — the
  * least-validated of the three broker-pivot concepts). Business-account
@@ -22,8 +24,8 @@ export default async function LeadsPage() {
   if (!isFeatureEnabled('enableLeadRouting')) {
     return (
       <div className="max-w-2xl">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Leads</h1>
-        <p className="text-gray-600">Lead routing isn't turned on yet.</p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2"><Tr>Leads</Tr></h1>
+        <p className="text-gray-600"><Tr>Lead routing isn't turned on yet.</Tr></p>
       </div>
     );
   }
@@ -39,13 +41,12 @@ export default async function LeadsPage() {
     if (!membership) {
       return (
         <div className="max-w-2xl">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Leads</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2"><Tr>Leads</Tr></h1>
           <p className="text-gray-600">
-            Leads are visible to members of a business account. Create one from{' '}
+            <Tr>Leads are visible to members of a business account. Create one first.</Tr>{' '}
             <a href="/dashboard/business-account" className="underline">
-              Business Account
-            </a>{' '}
-            first.
+              <Tr>Business Account</Tr>
+            </a>
           </p>
         </div>
       );
@@ -62,15 +63,15 @@ export default async function LeadsPage() {
   return (
     <div className="max-w-2xl space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Leads</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1"><Tr>Leads</Tr></h1>
         <p className="text-sm text-gray-500">
-          Renter requirements posted through Easy Rent. First to claim gets the contact
-          details — claiming is first-come, not exclusive beyond that.
+          <Tr>Renter requirements posted through Easy Rent. First to claim gets the contact
+          details — claiming is first-come, not exclusive beyond that.</Tr>
         </p>
       </div>
 
       {openLeads.length === 0 && (
-        <p className="text-sm text-gray-500">No open leads right now.</p>
+        <p className="text-sm text-gray-500"><Tr>No open leads right now.</Tr></p>
       )}
 
       {openLeads.map((lead) => (
@@ -83,12 +84,12 @@ export default async function LeadsPage() {
                 {lead.bedrooms ? ` · ${lead.bedrooms}BR` : ''}
               </span>
               <span className="text-xs text-gray-400">
-                {new Date(lead.createdAt).toLocaleDateString()}
+                <LocalDate value={lead.createdAt} />
               </span>
             </div>
             {(lead.budgetMin || lead.budgetMax) && (
               <p className="text-xs text-gray-600">
-                Budget: LKR {lead.budgetMin ?? '?'} – {lead.budgetMax ?? '?'}
+                <Tr vars={{ min: lead.budgetMin ?? '?', max: lead.budgetMax ?? '?' }}>{'Price range: LKR {min} – {max}'}</Tr>
               </p>
             )}
             {lead.notes && <p className="text-xs text-gray-600">{lead.notes}</p>}

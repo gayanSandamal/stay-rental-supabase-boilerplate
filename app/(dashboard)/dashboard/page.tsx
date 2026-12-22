@@ -10,6 +10,8 @@ import {
 } from '@/lib/db/queries';
 import { Home, Shield, Clock, FileClock } from 'lucide-react';
 
+import { Tr } from '@/lib/i18n/client';
+
 // Authenticated, DB-backed dashboard — never statically prerender (the stats
 // query would run at build time and time out).
 export const dynamic = 'force-dynamic';
@@ -33,17 +35,17 @@ export default async function DashboardPage(props: {
   return (
     <section className="flex-1 p-4 lg:p-8">
       <SignedUpBanner show={showSignedUpBanner} />
-      <h1 className="text-lg lg:text-2xl font-medium mb-6">Dashboard Overview</h1>
+      <h1 className="text-lg lg:text-2xl font-medium mb-6"><Tr>Dashboard Overview</Tr></h1>
 
       {isOps ? <OpsStats /> : <LandlordStats userId={user.id} />}
 
       <Card>
         <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
+          <CardTitle><Tr>Quick Actions</Tr></CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Use the navigation menu to manage listings.
+            <Tr>Use the navigation menu to manage listings.</Tr>
           </p>
         </CardContent>
       </Card>
@@ -98,17 +100,17 @@ async function LandlordStats({ userId }: { userId: number }) {
     return (
       <Card className="mb-8">
         <CardHeader>
-          <CardTitle className="text-base">No listings yet</CardTitle>
+          <CardTitle className="text-base"><Tr>No listings yet</Tr></CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Add your first property and tenants can call or WhatsApp you directly.
+            <Tr>Add your first property and tenants can call or WhatsApp you directly.</Tr>
           </p>
           <Link
             href="/dashboard/listings/new"
             className="inline-flex items-center rounded-full bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
           >
-            List your property — free
+            <Tr>List your property — free</Tr>
           </Link>
         </CardContent>
       </Card>
@@ -120,22 +122,22 @@ async function LandlordStats({ userId }: { userId: number }) {
   return (
     <div className="grid gap-4 md:grid-cols-3 mb-8">
       <StatCard
-        title="Active Listings"
+        title={<Tr>Active Listings</Tr>}
         icon={<Home className="h-4 w-4 text-muted-foreground" />}
         value={portfolio.active}
-        hint={`${portfolio.total} total`}
+        hint={<Tr vars={{ n: portfolio.total }}>{'{n} total'}</Tr>}
       />
       <StatCard
-        title="Awaiting Review"
+        title={<Tr>Awaiting Review</Tr>}
         icon={<FileClock className="h-4 w-4 text-muted-foreground" />}
         value={portfolio.pending}
-        hint={portfolio.pending > 0 ? 'We check these before they go live' : 'Nothing waiting'}
+        hint={<Tr>{portfolio.pending > 0 ? 'We check these before they go live' : 'Nothing waiting'}</Tr>}
       />
       <StatCard
-        title="Expiring in 7 Days"
+        title={<Tr>Expiring in 7 Days</Tr>}
         icon={<Clock className="h-4 w-4 text-muted-foreground" />}
         value={portfolio.expiringSoon}
-        hint={portfolio.expiringSoon > 0 ? 'Renew to stay in search' : 'Nothing expiring soon'}
+        hint={<Tr>{portfolio.expiringSoon > 0 ? 'Renew to stay in search' : 'Nothing expiring soon'}</Tr>}
       />
     </div>
   );
@@ -147,10 +149,10 @@ function StatCard({
   value,
   hint,
 }: {
-  title: string;
+  title: React.ReactNode;
   icon: React.ReactNode;
   value: number;
-  hint: string;
+  hint: React.ReactNode;
 }) {
   return (
     <Card>

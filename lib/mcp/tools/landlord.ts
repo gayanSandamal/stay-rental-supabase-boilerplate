@@ -1,3 +1,4 @@
+import { parseRent } from '@/lib/listings/rent';
 import { z } from 'zod';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
@@ -54,6 +55,7 @@ const contentShape = {
   bathrooms: z.number().int().min(0).max(20),
   areaSqft: z.number().int().min(50).max(100000),
   rentPerMonth: z.number().int().min(1000).max(100_000_000).describe('Monthly rent in LKR'),
+  priceNegotiable: z.boolean().describe('The rent is open to negotiation'),
   depositMonths: z.number().int().min(0).max(24).describe('Deposit, in months of rent (default 3). Not used together with keyMoney'),
   keyMoney: z.number().int().min(1).max(1_000_000_000).describe('Key money: a lump sum in LKR, INSTEAD of a deposit in months'),
   utilitiesIncluded: z.boolean(),
@@ -154,7 +156,8 @@ export const listMyListings = defineTool({
           status: l.status,
           statusMeaning: statusExplainer(l.status),
           rejectionReason: l.status === 'rejected' ? l.rejectionReason : undefined,
-          rentPerMonthLKR: Number(l.rentPerMonth),
+          rentPerMonthLKR: parseRent(l.rentPerMonth),
+          priceNegotiable: l.priceNegotiable,
           city: l.city,
           bedrooms: l.bedrooms,
           photoCount: parsePhotos(l.photos).length,

@@ -1,5 +1,7 @@
 import { ShieldCheck, MessageCircle } from 'lucide-react';
 
+import { msg } from '@/lib/i18n/msg';
+import { Tr } from '@/lib/i18n/client';
 /*
  * The ONE place the verification wording lives.
  *
@@ -22,10 +24,10 @@ import { ShieldCheck, MessageCircle } from 'lucide-react';
  * the app has no ID or deed upload path, so kycVerified is only ever set by an
  * operator recording a check they did offline.
  */
-export const VERIFIED_LISTING_LABEL = 'Verified listing';
-export const VERIFIED_LANDLORD_LABEL = 'Verified landlord';
-export const WHATSAPP_VERIFIED_LABEL = 'WhatsApp verified';
-export const VERIFIED_NUMBER_LABEL = 'Verified number';
+export const VERIFIED_LISTING_LABEL = msg('Verified listing');
+export const VERIFIED_LANDLORD_LABEL = msg('Verified landlord');
+export const WHATSAPP_VERIFIED_LABEL = msg('WhatsApp verified');
+export const VERIFIED_NUMBER_LABEL = msg('Verified number');
 
 export const VERIFIED_LANDLORD_TITLE =
   'This landlord’s identity and ownership documents were checked by Easy Rent.';
@@ -63,7 +65,7 @@ export function VerificationBadges({
               : 'bg-emerald-100 text-emerald-800 border-emerald-200'
           }`}
         >
-          <ShieldCheck className={icon} /> {VERIFIED_LANDLORD_LABEL}
+          <ShieldCheck className={icon} /> <Tr>{VERIFIED_LANDLORD_LABEL}</Tr>
         </span>
       )}
       {whatsappVerified && (
@@ -75,7 +77,7 @@ export function VerificationBadges({
               : 'bg-green-50 text-green-700 border-green-200'
           }`}
         >
-          <MessageCircle className={icon} /> {WHATSAPP_VERIFIED_LABEL}
+          <MessageCircle className={icon} /> <Tr>{WHATSAPP_VERIFIED_LABEL}</Tr>
         </span>
       )}
     </>

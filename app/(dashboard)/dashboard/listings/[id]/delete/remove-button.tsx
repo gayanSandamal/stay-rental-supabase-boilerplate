@@ -3,6 +3,7 @@
 import { useFormStatus } from 'react-dom';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tr } from '@/lib/i18n/client';
 
 /**
  * Submit button for the archive form.
@@ -32,7 +33,7 @@ export function RemoveListingButton() {
       ) : (
         <AlertTriangle className="mr-2 h-4 w-4" aria-hidden />
       )}
-      {pending ? 'Removing…' : 'Yes, remove it'}
+      <Tr>{pending ? 'Removing…' : 'Yes, remove it'}</Tr>
     </Button>
   );
 }

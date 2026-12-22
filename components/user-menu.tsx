@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { signOut } from '@/app/(login)/actions';
 import { User } from '@/lib/db/schema';
 import useSWR, { useSWRConfig } from 'swr';
+import { Tr } from '@/lib/i18n/client';
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
@@ -32,7 +33,7 @@ export function UserMenu() {
   if (!user) {
     return (
       <Button asChild className="flex-shrink-0 h-10">
-        <Link href="/sign-in">Sign In</Link>
+        <Link href="/sign-in"><Tr>{'Sign In'}</Tr></Link>
       </Button>
     );
   }
@@ -69,7 +70,7 @@ export function UserMenu() {
         <DropdownMenuItem className="cursor-pointer">
           <Link href="/dashboard" className="flex w-full items-center">
             <Home className="mr-2 h-4 w-4" />
-            <span>Dashboard</span>
+            <span><Tr>{'Dashboard'}</Tr></span>
           </Link>
         </DropdownMenuItem>
         {(user.role === 'admin' || user.role === 'ops') && (
@@ -109,7 +110,7 @@ export function UserMenu() {
           <button type="submit" className="flex w-full">
             <DropdownMenuItem className="w-full flex-1 cursor-pointer">
               <LogOut className="mr-2 h-4 w-4" />
-              <span>Sign out</span>
+              <span><Tr>{'Sign out'}</Tr></span>
             </DropdownMenuItem>
           </button>
         </form>

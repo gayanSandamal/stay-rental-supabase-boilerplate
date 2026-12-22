@@ -1,3 +1,4 @@
+import { FILTER_PROPERTY_TYPES, STORED_PROPERTY_TYPES } from '@/lib/listings/property-types';
 import { z } from 'zod';
 import { and, eq, or, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
@@ -10,7 +11,8 @@ import { ToolError } from '../types';
 /* Vocabularies — the exact values the listing form writes                     */
 /* ------------------------------------------------------------------------- */
 
-export const PROPERTY_TYPES = ['house', 'apartment', 'room'] as const;
+/** What a listing can be saved as. */
+export const PROPERTY_TYPES = STORED_PROPERTY_TYPES;
 export const POWER_BACKUP = ['generator', 'solar', 'ups'] as const;
 export const WATER_SOURCES = ['mains', 'tank', 'borehole', 'mains_tank', 'mains_borehole'] as const;
 export const VENTILATION = ['excellent', 'good', 'fair', 'poor'] as const;
@@ -37,7 +39,10 @@ export const searchFilterShape = {
   query: z.string().max(100).optional().describe('Free-text search over title, address and description, or a reference code like "EZR123"'),
   city: z.string().max(100).optional().describe('Town or city, e.g. "Colombo", "Nugegoda", "Kandy". Use search_locations if unsure of the spelling'),
   district: z.string().max(100).optional().describe('District, e.g. "Colombo", "Gampaha", "Kandy"'),
-  propertyType: z.enum(PROPERTY_TYPES).optional(),
+  propertyType: z
+    .enum(FILTER_PROPERTY_TYPES)
+    .optional()
+    .describe('"floor" = one floor of a house (upstairs or ground floor); "annex" and "boarding" also match adverts that open by saying so'),
   bedrooms: z.number().int().min(1).max(20).optional().describe('Exact number of bedrooms'),
   bathrooms: z.number().int().min(1).max(20).optional().describe('Exact number of bathrooms'),
   minRent: z.number().int().min(1).optional().describe('Minimum monthly rent in LKR'),
@@ -149,6 +154,7 @@ export function summarizeListing(l: ListingRow & Record<string, any>, origin: st
     title: l.title,
     url: listingUrl(origin, l.id),
     rentPerMonthLKR: num(l.rentPerMonth),
+    priceNegotiable: l.priceNegotiable,
     city: l.city,
     district: l.district,
     propertyType: l.propertyType,

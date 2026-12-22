@@ -1,3 +1,5 @@
+import { rentLabel } from '@/lib/listings/rent';
+import { listingStatusLabel } from '@/lib/listings/status-label';
 import { getListingsForOps, getUser } from '@/lib/db/queries';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,6 +11,8 @@ import { resolvePublishers } from '@/lib/listings/publisher-info';
 import { getDailyViewCounts, type DailyViewBucket } from '@/lib/db/queries';
 import { ViewSparkline } from '@/components/view-sparkline';
 import { isFeatureEnabled } from '@/lib/feature-flags';
+
+import { Tr } from '@/lib/i18n/client';
 
 // Force dynamic rendering to avoid build-time issues
 export const dynamic = 'force-dynamic';
@@ -83,11 +87,11 @@ export default async function ListingsPage(props: {
   return (
     <section className="flex-1 p-4 lg:p-8">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-lg lg:text-2xl font-medium">Listings Management</h1>
+        <h1 className="text-lg lg:text-2xl font-medium"><Tr>Listings Management</Tr></h1>
         <Button asChild className="bg-orange-500 hover:bg-orange-600">
           <Link href="/dashboard/listings/new">
             <Plus className="mr-2 h-4 w-4" />
-            New Listing
+            <Tr>New Listing</Tr>
           </Link>
         </Button>
       </div>
@@ -102,10 +106,10 @@ export default async function ListingsPage(props: {
         >
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-hidden />
           <div className="text-sm">
-            <p className="font-medium text-green-900">Listing removed</p>
+            <p className="font-medium text-green-900"><Tr>Listing removed</Tr></p>
             <p className="mt-0.5 text-green-800">
-              It is no longer visible to tenants. Changed your mind? Contact us within 30 days and we
-              can restore it.
+              <Tr>It is no longer visible to tenants. Changed your mind? Contact us within 30 days and we
+              can restore it.</Tr>
             </p>
           </div>
         </div>
@@ -132,7 +136,7 @@ export default async function ListingsPage(props: {
                       : 'bg-gray-100 text-gray-800'
                   }`}
                 >
-                  {listing.status}
+                  <Tr>{listingStatusLabel(listing.status)}</Tr>
                 </span>
               </div>
 
@@ -142,8 +146,8 @@ export default async function ListingsPage(props: {
               </div>
 
               <div className="flex items-center gap-4 text-sm text-gray-600 mb-2">
-                <span>{listing.bedrooms} bed</span>
-                <span>LKR {Number(listing.rentPerMonth).toLocaleString()}/mo</span>
+                <span><Tr vars={{ n: listing.bedrooms }}>{'{n} bed'}</Tr></span>
+                <span><Tr>{rentLabel(listing)}</Tr></span>
               </div>
 
               {showViewCounts && (
@@ -163,7 +167,7 @@ export default async function ListingsPage(props: {
                 </div>
                 {listing.teamMemberName && (
                   <div className="text-xs text-gray-400 ml-4">
-                    by {listing.teamMemberName}
+                    <Tr vars={{ name: listing.teamMemberName }}>{'by {name}'}</Tr>
                   </div>
                 )}
                 <div className="flex items-center text-xs text-gray-400 ml-4">
@@ -176,13 +180,13 @@ export default async function ListingsPage(props: {
                 {listing.verified && (
                   <span className="inline-flex items-center px-2 py-1 rounded-md bg-green-100 text-green-800 text-xs">
                     <Shield className="h-3 w-3 mr-1" />
-                    Verified
+                    <Tr>Verified</Tr>
                   </span>
                 )}
                 {listing.visited && (
                   <span className="inline-flex items-center px-2 py-1 rounded-md bg-teal-100 text-teal-900 text-xs">
                     <Eye className="h-3 w-3 mr-1" />
-                    Visited
+                    <Tr>Visited</Tr>
                   </span>
                 )}
               </div>
@@ -196,7 +200,7 @@ export default async function ListingsPage(props: {
                     className="flex-1"
                   >
                     <Link href={`/dashboard/listings/${listing.id}`}>
-                      Review
+                      <Tr>Review</Tr>
                     </Link>
                   </Button>
                 ) : (
@@ -208,7 +212,7 @@ export default async function ListingsPage(props: {
                       className="flex-1"
                     >
                       <Link href={`/dashboard/listings/${listing.id}/edit`}>
-                        Edit
+                        <Tr>Edit</Tr>
                       </Link>
                     </Button>
                     <Button
@@ -236,11 +240,11 @@ export default async function ListingsPage(props: {
       {listings.length === 0 && (
         <Card>
           <CardContent className="p-12 text-center">
-            <p className="text-gray-600 mb-4">No listings found.</p>
+            <p className="text-gray-600 mb-4"><Tr>No listings found.</Tr></p>
             <Button asChild className="bg-orange-500 hover:bg-orange-600">
               <Link href="/dashboard/listings/new">
                 <Plus className="mr-2 h-4 w-4" />
-                Create First Listing
+                <Tr>Create First Listing</Tr>
               </Link>
             </Button>
           </CardContent>

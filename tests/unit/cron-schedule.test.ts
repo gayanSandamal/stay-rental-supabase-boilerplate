@@ -86,6 +86,12 @@ describe('pg_cron wake conditions', () => {
     }
   });
 
+  it('refreshes the suggestions view at most hourly, away from the safety minute', () => {
+    const { schedule } = job('/api/cron/refresh-suggestions');
+    expect(schedule).toMatch(/^\d+ /);
+    expect(firesAtMinute(schedule, SAFETY_RUN_MINUTE)).toBe(false);
+  });
+
   it('every guarded job still fires at the hourly safety minute', () => {
     for (const j of CRON_JOBS.filter((x) => x.wakeWhen)) {
       expect(firesAtMinute(j.schedule, SAFETY_RUN_MINUTE), `${j.path} ${j.schedule}`).toBe(true);

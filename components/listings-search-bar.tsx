@@ -10,6 +10,8 @@ import { UserMenu } from '@/components/user-menu';
 import { SearchInputWithSuggestions } from '@/components/search-input-with-suggestions';
 import { EasyRentMark } from '@/components/brand/easy-rent-logo';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 type User = {
   id: number;
   email: string;
@@ -75,7 +77,7 @@ export function ListingsSearchBar({ user }: ListingsSearchBarProps) {
                     router.push(`/listings?${params.toString()}`);
                   }
                 }}
-                placeholder="Search by location, property type, features..."
+                placeholder={msg('Search by location, property type, features…')}
                 variant="listings"
                 inputClassName="w-full h-10 pl-10 pr-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
               />
@@ -84,7 +86,7 @@ export function ListingsSearchBar({ user }: ListingsSearchBarProps) {
 
           {/* Bottom row: Filters and List Property Button */}
           <div className="flex items-center gap-3 ml-2">
-            <Suspense fallback={<Button variant="outline">Filters</Button>}>
+            <Suspense fallback={<Button variant="outline"><Tr>Filters</Tr></Button>}>
               <FilterButtonWithModal />
             </Suspense>
             {user && (
@@ -94,7 +96,7 @@ export function ListingsSearchBar({ user }: ListingsSearchBarProps) {
               >
                 <Link href="/dashboard/listings/new">
                   <Plus className="mr-2 h-4 w-4" />
-                  List Your Property
+                  <Tr>List Your Property</Tr>
                 </Link>
               </Button>
             )}

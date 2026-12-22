@@ -42,6 +42,7 @@ import { tidyImportedAdvert } from './advert-text';
 import { manifestFromLegacyPhotos, serializeManifest } from '@/lib/images/manifest';
 import { createNotificationsForOpsAndAdmin } from '@/lib/notifications';
 import type { ParsedIntake } from '@/lib/intake/parser/types';
+import { parseRent } from '@/lib/listings/rent';
 import { resolveUpfront } from '@/lib/listings/upfront';
 import { isPublishablePhone, parseExtraPhones } from './phones';
 import { assertImportConsent } from './consent';
@@ -97,16 +98,21 @@ export async function publishImport(
   // must say `ops`/false for a consent the template never asked for.
   const askedByTemplate = record.consentSource !== 'manual';
 
+  // Published on a staff waiver, not on anyone's yes (0069). No badge, and no
+  // social: posting a stranger's home to our accounts is not something a
+  // website-only decision covers.
+  const ownerUnconfirmed = !record.consentGrantedAt;
+  const shareOnSocial = record.shareOnSocial && !ownerUnconfirmed;
+
   const parsed = parsePayload(record.parsedPayload);
-  if (!parsed.title || !parsed.city || parsed.bedrooms == null || parsed.rentPerMonth == null) {
-    throw new ImportPublishError(
-      'Title, city, bedrooms and monthly rent are all required before publishing.'
-    );
+  if (!parsed.title || !parsed.city || parsed.bedrooms == null) {
+    throw new ImportPublishError('Title, city and bedrooms are all required before publishing.');
   }
   if (!record.ownerPhone) {
     throw new ImportPublishError('Confirm the owner’s phone number before publishing.');
   }
 
+  const rent = parseRent(parsed.rentPerMonth);
   const upfront = resolveUpfront(parsed);
   if ('error' in upfront) throw new ImportPublishError(upfront.error);
 
@@ -214,7 +220,10 @@ export async function publishImport(
       district: parsed.district,
       bedrooms: parsed.bedrooms,
       bathrooms: parsed.bathrooms,
-      rentPerMonth: String(parsed.rentPerMonth),
+      // Null when the advert states no price (0069).
+      rentPerMonth: rent === null ? null : String(rent),
+      priceNegotiable: parsed.priceNegotiable ?? false,
+      ownerUnconfirmed,
       // Key money or a deposit, never both; unset means the usual 3 months.
       ...upfront,
       photos: kept.length ? JSON.stringify(kept) : null,
@@ -245,7 +254,7 @@ export async function publishImport(
        * listing with socialConsentAt to enqueueIfAlreadyConsented once it is
        * live, from both the immediate path and the moderation sweeper.
        */
-      ...(record.shareOnSocial
+      ...(shareOnSocial
         ? {
             socialConsentAt: now,
             socialConsentSource: askedByTemplate ? ('whatsapp' as const) : ('ops' as const),
@@ -287,7 +296,7 @@ export async function publishImport(
       entityType: 'post_import',
       entityId: record.id,
       userId: opsUserId,
-      metadata: { listingId: listing.id, sourceUrl: record.sourceUrl },
+      metadata: { listingId: listing.id, sourceUrl: record.sourceUrl, ownerUnconfirmed },
     });
 
     // ONLY when the listing is genuinely public. The template says the property
@@ -296,7 +305,7 @@ export async function publishImport(
     // then hold it, something that never appears. When moderation is armed the
     // sweeper sends this after it passes — the same division the intake
     // pipeline draws between publishedMessage and pendingReviewMessage.
-    if (record.shareOnSocial) {
+    if (shareOnSocial) {
       await logListingAction('listing_social_consent_granted', listing.id, opsUserId, {
         source: 'ops',
         importId: record.id,

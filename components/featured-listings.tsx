@@ -7,6 +7,7 @@ import { ScrollReveal } from './scroll-reveal';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
+import { Tr } from '@/lib/i18n/client';
 export async function FeaturedListings() {
   const user = await getUser();
   const isPremium = isUserPremium(user);
@@ -42,30 +43,32 @@ export async function FeaturedListings() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest text-teal-800 bg-teal-50 border border-teal-200 rounded-full uppercase mb-3">
-                {hasFeatured ? 'Featured' : isVerified ? 'Hand-picked' : 'Latest'}
+                <Tr>{hasFeatured ? 'Featured' : isVerified ? 'Hand-picked' : 'Latest'}</Tr>
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-                {hasFeatured ? 'Featured Properties' : isVerified ? 'Verified Properties' : 'Browse Properties'}
+                <Tr>{hasFeatured ? 'Featured Properties' : isVerified ? 'Verified Properties' : 'Browse Properties'}</Tr>
               </h2>
               <p className="text-slate-500 mt-1.5">
-                {hasFeatured
-                  ? 'Top placement for maximum visibility'
-                  : isVerified
-                  ? 'Checked by our team before going live'
-                  : 'Explore available rentals across Sri Lanka'}
+                <Tr>
+                  {hasFeatured
+                    ? 'Top placement for maximum visibility'
+                    : isVerified
+                    ? 'Checked by our team before going live'
+                    : 'Explore available rentals across Sri Lanka'}
+                </Tr>
               </p>
             </div>
             <Link
               href="/listings"
               className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-800 hover:text-white hover:border-teal-800 transition-all duration-200"
             >
-              View All Listings
+              <Tr>View All Listings</Tr>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </ScrollReveal>
 
-        <ScrollReveal stagger className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ScrollReveal stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {display.map((listing) => (
             <ListingCard
               key={listing.id}

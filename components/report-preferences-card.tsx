@@ -7,6 +7,9 @@ import { BarChart3, Check, Loader2, MessageCircle, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useFeatureFlag } from '@/lib/hooks/use-feature-flags';
 
+import { LocalDate, Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 type Prefs = {
   frequency: 'off' | 'weekly' | 'daily';
   storedFrequency: string;
@@ -20,14 +23,14 @@ type Prefs = {
 const fetcher = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null));
 
 const OPTIONS: Array<{ value: Prefs['frequency']; label: string; hint: string; paid?: boolean }> = [
-  { value: 'weekly', label: 'Weekly', hint: 'One summary every 7 days.' },
+  { value: 'weekly', label: msg('Weekly'), hint: msg('One summary every 7 days.') },
   {
     value: 'daily',
-    label: 'Daily',
-    hint: 'A summary every morning.',
+    label: msg('Daily'),
+    hint: msg('A summary every morning.'),
     paid: true,
   },
-  { value: 'off', label: 'Off', hint: 'No scheduled reports.' },
+  { value: 'off', label: msg('Off'), hint: msg('No scheduled reports.') },
 ];
 
 /**
@@ -61,10 +64,10 @@ export function ReportPreferencesCard() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ frequency }),
       });
-      if (!res.ok) throw new Error((await res.json())?.error ?? 'Could not save');
+      if (!res.ok) throw new Error((await res.json())?.error ?? msg('Could not save'));
       mutate(await res.json(), { revalidate: false });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save');
+      setError(err instanceof Error ? err.message : msg('Could not save'));
     } finally {
       setSaving(null);
     }
@@ -75,15 +78,16 @@ export function ReportPreferencesCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <BarChart3 className="h-5 w-5" />
-          Performance reports
+          <Tr>Performance reports</Tr>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-slate-600 flex items-start gap-2">
           <MessageCircle className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" />
           <span>
-            We send a short summary to your WhatsApp — views, how you compare, and what to
-            fix. You can also reply <strong>STOP</strong> to any report to turn them off.
+            <Tr classes={{ b: 'font-semibold' }}>
+              {'We send a short summary to your WhatsApp — views, how you compare, and what to fix. You can also reply <b>STOP</b> to any report to turn them off.'}
+            </Tr>
           </span>
         </p>
 
@@ -106,10 +110,10 @@ export function ReportPreferencesCard() {
                 <span className="flex items-center justify-between gap-2">
                   <span>
                     <span className="flex items-center gap-2 font-medium text-sm text-gray-900">
-                      {option.label}
+                      <Tr>{option.label}</Tr>
                       {locked && <Lock className="h-3 w-3 text-slate-400" />}
                     </span>
-                    <span className="block text-xs text-slate-500 mt-0.5">{option.hint}</span>
+                    <span className="block text-xs text-slate-500 mt-0.5"><Tr>{option.hint}</Tr></span>
                   </span>
                   {saving === option.value ? (
                     <Loader2 className="h-4 w-4 animate-spin text-teal-600 shrink-0" />
@@ -129,10 +133,11 @@ export function ReportPreferencesCard() {
         */}
         {data.storedFrequency === 'daily' && !data.canChooseDaily && (
           <p className="text-xs text-amber-700 bg-amber-50 rounded-md px-3 py-2">
-            Daily reports are part of the paid plans. We&apos;ll keep sending you the weekly
-            summary, and switch you to daily as soon as you upgrade.{' '}
+            <Tr>
+              {"Daily reports are part of the paid plans. We'll keep sending you the weekly summary, and switch you to daily as soon as you upgrade."}
+            </Tr>{' '}
             <Link href={pricingHref} className="font-medium underline">
-              See plans
+              <Tr>See plans</Tr>
             </Link>
           </p>
         )}
@@ -144,18 +149,18 @@ export function ReportPreferencesCard() {
         */}
         {data.storedFrequency !== 'off' && !data.deliverable && (
           <p className="text-xs text-slate-500">
-            WhatsApp reports aren&apos;t switched on yet — we&apos;ll start sending as soon as
-            they are. Your summary is always in your notifications.
+            <Tr>WhatsApp reports aren&apos;t switched on yet — we&apos;ll start sending as soon as
+            they are. Your summary is always in your notifications.</Tr>
           </p>
         )}
 
         {data.lastSentAt && (
           <p className="text-xs text-slate-500">
-            Last report sent {new Date(data.lastSentAt).toLocaleDateString()}
+            <Tr>Last report sent</Tr> <LocalDate value={data.lastSentAt} />
           </p>
         )}
 
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-xs text-red-600"><Tr>{error}</Tr></p>}
       </CardContent>
     </Card>
   );

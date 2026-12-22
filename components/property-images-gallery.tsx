@@ -8,6 +8,7 @@ import {
   LISTING_PLACEHOLDER_IMAGE,
 } from '@/lib/listings/placeholder';
 
+import { useTr } from '@/lib/i18n/client';
 interface PropertyImagesGalleryProps {
   images: string[];
   title?: string;
@@ -161,15 +162,10 @@ function ImageTrack({
 }
 
 export function PropertyImagesGallery({ images, title = 'Property' }: PropertyImagesGalleryProps) {
+  const tr = useTr();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showLightbox, setShowLightbox] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const thumbStripRef = useRef<HTMLDivElement>(null);
-
-  // Ensure component only renders after mount to avoid hydration issues
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const count = images?.length ?? 0;
 
@@ -228,15 +224,15 @@ export function PropertyImagesGallery({ images, title = 'Property' }: PropertyIm
     );
   }
 
-  // Return a placeholder during SSR to avoid hydration mismatch
-  if (!mounted) {
-    return (
-      <div className="w-full h-96 bg-gray-200 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500">Loading images...</p>
-      </div>
-    );
-  }
-
+  /*
+   * The gallery renders on the server. It used to return a "Loading images..."
+   * placeholder until mount, which kept every listing photo out of the HTML:
+   * Google Images never saw them, and the largest image on the page — the LCP
+   * element — could not start downloading until JavaScript had run. Nothing
+   * below reads `window` during render (prefersReducedMotion and the scroll
+   * sync run in effects, the lightbox starts closed), so server and client
+   * markup agree and there is no hydration mismatch to guard against.
+   */
   return (
     <>
       <div className="space-y-4">
@@ -256,7 +252,7 @@ export function PropertyImagesGallery({ images, title = 'Property' }: PropertyIm
             <>
               <button
                 type="button"
-                aria-label="Previous image"
+                aria-label={tr('Previous image')}
                 onClick={goToPrevious}
                 className="absolute left-2 top-1/2 -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-full transition-opacity md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
               >
@@ -264,7 +260,7 @@ export function PropertyImagesGallery({ images, title = 'Property' }: PropertyIm
               </button>
               <button
                 type="button"
-                aria-label="Next image"
+                aria-label={tr('Next image')}
                 onClick={goToNext}
                 className="absolute right-2 top-1/2 -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-full transition-opacity md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
               >
@@ -289,7 +285,7 @@ export function PropertyImagesGallery({ images, title = 'Property' }: PropertyIm
               <button
                 type="button"
                 key={index}
-                aria-label={`Show image ${index + 1}`}
+                aria-label={tr('Show image {n}', { n: index + 1 })}
                 aria-current={index === currentIndex}
                 onClick={() => setCurrentIndex(index)}
                 className={`relative aspect-square w-20 shrink-0 rounded-md overflow-hidden sm:w-auto ${
@@ -316,7 +312,7 @@ export function PropertyImagesGallery({ images, title = 'Property' }: PropertyIm
         <div className="fixed inset-0 bg-black bg-opacity-95 z-50 flex items-center justify-center p-4">
           <button
             type="button"
-            aria-label="Close"
+            aria-label={tr('Close')}
             onClick={() => setShowLightbox(false)}
             className="absolute top-4 right-4 z-10 text-white hover:text-gray-300"
           >
@@ -326,7 +322,7 @@ export function PropertyImagesGallery({ images, title = 'Property' }: PropertyIm
           {images.length > 1 && (
             <button
               type="button"
-              aria-label="Previous image"
+              aria-label={tr('Previous image')}
               onClick={goToPrevious}
               className="absolute left-4 z-10 text-white hover:text-gray-300"
             >
@@ -347,7 +343,7 @@ export function PropertyImagesGallery({ images, title = 'Property' }: PropertyIm
           {images.length > 1 && (
             <button
               type="button"
-              aria-label="Next image"
+              aria-label={tr('Next image')}
               onClick={goToNext}
               className="absolute right-4 z-10 text-white hover:text-gray-300"
             >

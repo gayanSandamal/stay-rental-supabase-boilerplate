@@ -5,6 +5,7 @@ import { ListingCard } from './listing-card';
 import { Listing } from '@/lib/db/schema';
 import { useSearchParams } from 'next/navigation';
 
+import { Tr } from '@/lib/i18n/client';
 interface ListingsGridProps {
   initialListings: Listing[];
 }
@@ -69,7 +70,9 @@ export function ListingsGrid({ initialListings }: ListingsGridProps) {
       }
 
       // Price filters
-      const rent = Number(listing.rentPerMonth);
+      const rent = listing.rentPerMonth === null ? NaN : Number(listing.rentPerMonth);
+      // No stated price cannot satisfy a price filter.
+      if ((filters.minPrice || filters.maxPrice) && Number.isNaN(rent)) return false;
       if (filters.minPrice && rent < Number(filters.minPrice)) {
         return false;
       }
@@ -109,7 +112,9 @@ export function ListingsGrid({ initialListings }: ListingsGridProps) {
   return (
     <div>
       <p className="text-sm text-gray-600 mb-4">
-        Showing {filteredListings.length} {filteredListings.length === 1 ? 'listing' : 'listings'}
+        <Tr vars={{ n: filteredListings.length }}>
+          {filteredListings.length === 1 ? 'Showing {n} listing' : 'Showing {n} listings'}
+        </Tr>
       </p>
       {filteredListings.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -119,9 +124,9 @@ export function ListingsGrid({ initialListings }: ListingsGridProps) {
         </div>
       ) : (
         <div className="text-center py-12 bg-white rounded-lg">
-          <p className="text-gray-600 mb-4">No listings found.</p>
+          <p className="text-gray-600 mb-4"><Tr>No listings found.</Tr></p>
           <p className="text-sm text-gray-500">
-            Try adjusting your filters or check back later.
+            <Tr>Try adjusting your filters or check back later.</Tr>
           </p>
         </div>
       )}

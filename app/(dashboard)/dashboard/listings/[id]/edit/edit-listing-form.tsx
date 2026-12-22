@@ -7,6 +7,7 @@ import { useFeatureFlag } from '@/lib/hooks/use-feature-flags';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { Listing } from '@/lib/db/schema';
+import { msg } from '@/lib/i18n/msg';
 
 interface EditListingFormProps {
   listing: Listing;
@@ -58,7 +59,8 @@ export function EditListingForm({ listing }: EditListingFormProps) {
     bedrooms: listing.bedrooms,
     bathrooms: listing.bathrooms || undefined,
     areaSqft: listing.areaSqft || undefined,
-    rentPerMonth: Number(listing.rentPerMonth),
+    rentPerMonth: listing.rentPerMonth === null ? '' : Number(listing.rentPerMonth),
+    priceNegotiable: listing.priceNegotiable,
     depositType: upfrontType(listing),
     depositMonths: listing.depositMonths || 3,
     keyMoney: listing.keyMoney ? Number(listing.keyMoney) : undefined,
@@ -97,7 +99,7 @@ export function EditListingForm({ listing }: EditListingFormProps) {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to update listing');
+        throw new Error(errorData.error || msg('Failed to update listing'));
       }
 
       router.push(`/dashboard/listings`);
@@ -115,8 +117,8 @@ export function EditListingForm({ listing }: EditListingFormProps) {
   // Update contact numbers field with listingId and businessAccountId
   const configWithListing = {
     ...formConfigs.listing,
-    title: 'Update Listing',
-    description: 'Update the details about your property. Required fields are marked with *',
+    title: msg('Update Listing'),
+    description: msg('Update the details about your property. Required fields are marked with *'),
     // Hide the "Exclusive (Premium renters only)" visibility fields while paid
     // visibility is off (perk isn't purchasable; exclusive would hide the
     // listing from every renter). Existing `exclusive` values are preserved —
@@ -127,6 +129,13 @@ export function EditListingForm({ listing }: EditListingFormProps) {
           pricingEnabled || !['visibilitySection', 'exclusive'].includes(field.name)
       )
       .map((field) => {
+        if (field.name === 'rentPerMonth') {
+          return {
+            ...field,
+            required: false,
+            helpText: msg('Monthly rent in LKR. Leave empty to show “Price on request”.'),
+          };
+        }
         if (field.type === 'contact-numbers') {
           return {
             ...field,
@@ -140,8 +149,8 @@ export function EditListingForm({ listing }: EditListingFormProps) {
     onSubmit: handleSubmit,
     onCancel: handleCancel,
     submitButton: {
-      label: 'Update Listing',
-      loadingLabel: 'Updating...',
+      label: msg('Update Listing'),
+      loadingLabel: msg('Updating...'),
     },
   };
 

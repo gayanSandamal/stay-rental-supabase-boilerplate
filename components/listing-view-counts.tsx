@@ -5,6 +5,8 @@ import { isFeatureEnabled } from '@/lib/feature-flags';
 import { loadFeatureFlags } from '@/lib/feature-flags-store';
 import type { SocialPlatform } from '@/lib/social/types';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 /**
  * "How many people have seen this" — the listing's own page views alongside the
  * views Facebook, Instagram and TikTok report for its posts. Public: a renter
@@ -30,12 +32,12 @@ import type { SocialPlatform } from '@/lib/social/types';
  */
 
 const PLATFORM_LABELS: Record<SocialPlatform, string> = {
-  facebook_page: 'Facebook views',
-  instagram: 'Instagram views',
-  tiktok: 'TikTok views',
+  facebook_page: msg('Facebook views'),
+  instagram: msg('Instagram views'),
+  tiktok: msg('TikTok views'),
   // Present only to satisfy the record: a group post has no readable id, so it
   // never reaches this component (see MEASURABLE_PLATFORMS).
-  facebook_group: 'Facebook Group views',
+  facebook_group: msg('Facebook Group views'),
 };
 
 const PLATFORM_ICONS: Record<SocialPlatform, typeof Facebook> = {
@@ -59,7 +61,7 @@ function ViewRow({
     <div className="flex items-center justify-between text-sm">
       <span className="flex items-center text-gray-600">
         <Icon className="h-4 w-4 mr-2 text-teal-700" aria-hidden="true" />
-        {label}
+        <Tr>{label}</Tr>
       </span>
       {value === null ? (
         <span
@@ -90,11 +92,11 @@ export async function ListingViewCounts({ listingId }: { listingId: number }) {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Views</CardTitle>
+        <CardTitle><Tr>Views</Tr></CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
-          <ViewRow icon={Eye} label="Website views" value={breakdown.website} />
+          <ViewRow icon={Eye} label={msg('Website views')} value={breakdown.website} />
           {breakdown.social.map((entry) => (
             <ViewRow
               key={entry.platform}
@@ -114,7 +116,7 @@ export function ListingViewCountsSkeleton() {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Views</CardTitle>
+        <CardTitle><Tr>Views</Tr></CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-2" aria-hidden="true">

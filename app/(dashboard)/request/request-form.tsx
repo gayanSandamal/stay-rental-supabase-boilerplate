@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+
 /**
  * Public lead-submission form (broker pivot, FORGE.md Concept 3). Plain
  * client-side fetch, not the config-driven form builder — six fields, no
@@ -9,6 +11,7 @@ import { useState } from 'react';
  * overhead for a form this small.
  */
 export function RequestForm() {
+  const tr = useTr();
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,7 +37,7 @@ export function RequestForm() {
         }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Failed to submit');
+      if (!response.ok) throw new Error(data.error || tr('Failed to submit'));
       setSubmitted(true);
     } catch (err: any) {
       setError(err.message);
@@ -46,9 +49,7 @@ export function RequestForm() {
   if (submitted) {
     return (
       <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-4">
-        Sent. Brokers on Easy Rent can now see your requirement and get in touch directly —
-        Easy Rent never takes a commission, and neither does posting this request cost
-        anything.
+        <Tr>Sent. Brokers on Easy Rent can now see your requirement and get in touch directly. Posting it cost you nothing.</Tr>
       </p>
     );
   }
@@ -59,39 +60,39 @@ export function RequestForm() {
         <input
           name="city"
           required
-          placeholder="City (e.g. Colombo)"
+          placeholder={tr('City (e.g. Colombo)')}
           className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
         />
         <input
           name="district"
-          placeholder="District (optional)"
+          placeholder={tr('District (optional)')}
           className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
         />
         <input
           name="bedrooms"
           type="number"
           min={1}
-          placeholder="Bedrooms"
+          placeholder={tr('Bedrooms')}
           className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
         />
         <div className="flex gap-2">
           <input
             name="budgetMin"
             type="number"
-            placeholder="Min LKR"
+            placeholder={tr('Min LKR')}
             className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-1/2"
           />
           <input
             name="budgetMax"
             type="number"
-            placeholder="Max LKR"
+            placeholder={tr('Max LKR')}
             className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-1/2"
           />
         </div>
       </div>
       <textarea
         name="notes"
-        placeholder="Anything else brokers should know"
+        placeholder={tr('Anything else brokers should know')}
         maxLength={1000}
         className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full"
         rows={3}
@@ -100,22 +101,22 @@ export function RequestForm() {
         <input
           name="contactPhone"
           required
-          placeholder="Your phone number"
+          placeholder={tr('Your phone number')}
           className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
         />
         <input
           name="contactName"
-          placeholder="Your name (optional)"
+          placeholder={tr('Your name (optional)')}
           className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
         />
       </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-red-600"><Tr>{error}</Tr></p>}
       <button
         type="submit"
         disabled={loading}
         className="px-4 py-2 text-sm font-semibold bg-teal-700 text-white rounded-lg hover:bg-teal-800 disabled:opacity-50"
       >
-        {loading ? 'Sending…' : 'Post my request'}
+        <Tr>{loading ? 'Sending…' : 'Post my request'}</Tr>
       </button>
     </form>
   );

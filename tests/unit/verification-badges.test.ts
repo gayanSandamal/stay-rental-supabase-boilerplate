@@ -64,7 +64,7 @@ describe('badge labels', () => {
     // The contact block is where a visitor decides to call a stranger about a
     // deposit; the number alone does not say who answers.
     const detail = code('app/(dashboard)/listings/[id]/page.tsx');
-    const contactBlock = detail.slice(detail.indexOf('Contact {publisherType'));
+    const contactBlock = detail.slice(detail.indexOf("'Contact Publisher' : 'Contact Owner'"));
     expect(contactBlock).toContain('{publisherName}');
   });
 });

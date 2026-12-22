@@ -85,7 +85,7 @@ const RESULTS: Record<string, { ok: boolean; title: string; detail: string }> = 
     ok: false,
     title: 'Not enough to ask about',
     detail:
-      'Title, city, bedrooms, monthly rent and the owner’s phone number are all required. The consent message quotes these back to the owner.',
+      'Title, city, bedrooms and the owner’s phone number are all required. Rent can be left empty.',
   },
   key_money_missing: {
     ok: false,
@@ -131,7 +131,7 @@ const RESULTS: Record<string, { ok: boolean; title: string; detail: string }> = 
   published: {
     ok: true,
     title: 'Published',
-    detail: 'Recorded as consent you attested you obtained directly, not a WhatsApp reply.',
+    detail: 'The listing was created. If automated checks are on, it goes live once it passes them.',
   },
   manual_consent_off: {
     ok: false,
@@ -142,6 +142,27 @@ const RESULTS: Record<string, { ok: boolean; title: string; detail: string }> = 
     ok: false,
     title: 'Confirm you actually have consent',
     detail: 'Tick the box confirming you got the owner’s permission before this can publish.',
+  },
+  no_consent_off: {
+    ok: false,
+    title: 'Publishing without consent is switched off',
+    detail: 'An admin can turn it on in Back Office → Settings.',
+  },
+  no_consent_unticked: {
+    ok: false,
+    title: 'Tick the box first',
+    detail: 'Publishing without the owner’s consent has to be chosen for each listing.',
+  },
+  waiver_refused: {
+    ok: false,
+    title: 'This one cannot be published without consent',
+    detail:
+      'Either the owner said no, or we messaged them and promised not to publish without a reply, or this import is already closed.',
+  },
+  no_consent_publish_failed: {
+    ok: false,
+    title: 'Publishing failed',
+    detail: 'Your edits were saved. Press the button again to retry.',
   },
   publish_failed: {
     ok: false,
@@ -290,12 +311,13 @@ export default async function ImportReviewPage({
           <p className="font-semibold">
             {flags.allowManualImportConsent
               ? 'The "Ask the owner" button cannot reach them yet'
-              : 'Nothing here can be published yet'}
+              : flags.allowImportWithoutConsent
+                ? 'The "Ask the owner" button cannot reach them yet'
+                : 'Nothing here can be published yet'}
           </p>
           <p>
             No approved WhatsApp consent template is registered, so asking the owner
-            only composes and logs a message — no consent can arrive that way, and the
-            importer publishes nothing without consent. Register the template and set{' '}
+            only composes and logs a message — no consent can arrive that way. Register the template and set{' '}
             <code>WHATSAPP_CONSENT_TEMPLATE</code> to fix the button above. The invite
             comment above still works today.
             {flags.allowManualImportConsent
@@ -339,6 +361,11 @@ export default async function ImportReviewPage({
         saleAd={saleAd}
         shareOnSocial={record.shareOnSocial}
         allowManualConsent={flags.allowManualImportConsent}
+        allowWithoutConsent={
+          flags.allowImportWithoutConsent &&
+          !record.consentDeclinedAt &&
+          record.consentOutcome !== 'sent'
+        }
         status={record.status}
         resolvedVia={record.resolvedVia}
         sourcePlatform={record.sourcePlatform}
@@ -373,6 +400,7 @@ export default async function ImportReviewPage({
           rentPerMonth: parsed.rentPerMonth,
           depositMonths: parsed.depositMonths,
           keyMoney: parsed.keyMoney ?? null,
+          priceNegotiable: parsed.priceNegotiable ?? false,
         }}
         photos={photos}
         ownerName={record.ownerName}

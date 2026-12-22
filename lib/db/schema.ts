@@ -167,7 +167,9 @@ export const listings = pgTable('listings', {
   areaSqft: integer('area_sqft'),
   
   // Pricing
-  rentPerMonth: decimal('rent_per_month', { precision: 12, scale: 2 }).notNull(),
+  /** NULL = no stated price (0069). Never format directly; see lib/listings/rent.ts. */
+  rentPerMonth: decimal('rent_per_month', { precision: 12, scale: 2 }),
+  priceNegotiable: boolean('price_negotiable').notNull().default(false),
   depositMonths: integer('deposit_months').default(3),
   /** Lump sum in LKR, INSTEAD of a deposit — see lib/listings/upfront.ts (0068). */
   keyMoney: decimal('key_money', { precision: 12, scale: 2 }),
@@ -200,6 +202,11 @@ export const listings = pgTable('listings', {
   isTemporary: boolean('is_temporary').default(false), // Landlord-declared shorter-duration listing, still within normal lease terms
 
   // Verification
+  /**
+   * Staff published this import without the owner's consent (0069): no
+   * verified badge of any kind may render on it. Cleared when the owner edits it.
+   */
+  ownerUnconfirmed: boolean('owner_unconfirmed').notNull().default(false),
   verified: boolean('verified').notNull().default(false),
   verifiedAt: timestamp('verified_at'),
   verifiedBy: integer('verified_by').references(() => users.id),
@@ -921,6 +928,11 @@ export const postImports = pgTable('post_imports', {
    * publishImport() reads this to label socialConsentSource honestly.
    */
   consentSource: varchar('consent_source', { length: 20 }),
+  /** Staff published without asking (0069). NOT consent: see waiveImportConsent. */
+  consentWaivedAt: timestamp('consent_waived_at'),
+  consentWaivedBy: integer('consent_waived_by').references(() => users.id, {
+    onDelete: 'set null',
+  }),
   /**
    * sha256 of the preview token in the consent message's URL button, never the
    * token itself — same rule as landlord_access_tokens. It resolves to a
@@ -1087,6 +1099,46 @@ export const socialAccounts = pgTable('social_accounts', {
   connectedBy: integer('connected_by').references(() => users.id),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+/**
+ * The twice-daily area roundup posted to Facebook and Instagram (migration
+ * 0070, lib/social/area-posts). One row per slot; slot_key UNIQUE is the guard
+ * against posting a slot twice.
+ */
+export const socialAreaPosts = pgTable('social_area_posts', {
+  id: serial('id').primaryKey(),
+  /** `2026-12-18-am` / `2026-12-18-pm`, Colombo time. */
+  slotKey: text('slot_key').notNull().unique(),
+  areaSlug: text('area_slug').notNull(),
+  /** JSON array of listing ids, in tile order. */
+  listingIds: text('listing_ids').notNull(),
+  layout: integer('layout').notNull().default(0),
+  /** claimed | posted | partial | failed */
+  status: text('status').notNull().default('claimed'),
+  facebookPostId: text('facebook_post_id'),
+  facebookPermalink: text('facebook_permalink'),
+  instagramPostId: text('instagram_post_id'),
+  instagramPermalink: text('instagram_permalink'),
+  error: text('error'),
+  /** JSON `{ "<listingId>": [coverUrl, extra1, extra2] }` — the photos this slot shows. Null on old rows. */
+  photoPicks: text('photo_picks'),
+  /** Set once the carousel is in the account's TikTok inbox. The owner posts it from their phone. */
+  tiktokPublishId: text('tiktok_publish_id'),
+  tiktokDraftSentAt: timestamp('tiktok_draft_sent_at'),
+  /** Why the last draft attempt failed. Null after a success. */
+  tiktokError: text('tiktok_error'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+/** What scene a listing photo shows, classified once per URL for the area roundup. */
+export const socialPhotoScenes = pgTable('social_photo_scenes', {
+  url: text('url').primaryKey(),
+  scene: text('scene').notNull(),
+  score: integer('score').notNull(),
+  model: text('model').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
 // Audit log table
@@ -1358,3 +1410,4 @@ export type ListingSocialPost = typeof listingSocialPosts.$inferSelect;
 export type NewListingSocialPost = typeof listingSocialPosts.$inferInsert;
 export type SocialAccount = typeof socialAccounts.$inferSelect;
 export type NewSocialAccount = typeof socialAccounts.$inferInsert;
+export type SocialAreaPost = typeof socialAreaPosts.$inferSelect;

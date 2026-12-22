@@ -1,17 +1,27 @@
 import { SignedUpBanner } from '@/components/signed-up-banner';
+import { clampDescription } from '@/lib/seo/snippet';
 import { Suspense } from 'react';
 import { ListingsResults } from './listings-results';
 import { ListingsResultsSkeleton } from './listings-results-skeleton';
 import { ActiveFiltersChips } from '@/components/active-filters-chips';
+import { ResultsRegion } from '@/components/search-transition';
 import { ListingsSearchFilter } from '@/components/listings-search-filter';
 import type { Metadata } from 'next';
 import { listingsIndexability } from '@/lib/seo/indexability';
 import { cachedLiveAreaNames } from '@/lib/seo/area-eligibility';
+import { PageNav } from '@/components/navigation/page-nav';
+import { HOME } from '@/lib/navigation/sections';
 
+import { Tr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
   apartment: 'Apartments',
   house: 'Houses',
   room: 'Rooms',
+  annex: 'Annexes',
+  boarding: 'Boarding places',
+  studio: 'Studios',
+  floor: 'Upstairs and ground-floor homes',
 };
 
 
@@ -49,8 +59,8 @@ export async function generateMetadata({
   // landlord KYC and no property has ever been visited. What is true is the
   // verified contact number and the pre-publish checks.
   const description = parts.length > 0
-    ? `Find mid-to-long-term rentals ${parts.join(' ')} in Sri Lanka — 100% free of charge. Verified contact numbers, direct contact with the owner or their agent, and no fees.`
-    : 'Find mid-to-long-term rentals in Sri Lanka, 100% free of charge. Browse apartments, houses, and rooms with verified contact numbers, direct from the owner — free to browse and free to contact.';
+    ? clampDescription(`Rentals ${parts.join(' ')} in Sri Lanka. Contact the owner or their agent directly — free to browse and free to contact.`)
+    : 'Apartments, houses and rooms for rent in Sri Lanka. Contact owners and agents directly — free to browse and free to contact.';
 
   /*
    * The canonical used to be built FROM the query string, which made every
@@ -112,14 +122,13 @@ export default function ListingsPage(props: {
    */
   return (
     <main className="min-h-screen bg-[#F7F4ED]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <PageNav trail={[HOME]} current={msg('Browse Listings')} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:pt-3">
         <Suspense fallback={null}>
           <SignedUpBannerSlot searchParams={props.searchParams} />
         </Suspense>
         {/* Page header + search/filter row */}
-        <div className="mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
-            <div>
+        <div className="mb-3 sm:mb-5">
               {/*
                 Keyword-bearing but STATIC. A filter-aware heading would need
                 `searchParams`, and awaiting that in the page body postpones PPR
@@ -128,17 +137,20 @@ export default function ListingsPage(props: {
                 filter-aware because generateMetadata may await; the visible
                 heading trades that for a shell that paints instantly.
               */}
-              <h1 className="text-3xl font-bold text-gray-900 mb-1">
-                Houses &amp; Apartments for Rent in Sri Lanka
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">
+                <Tr>Houses &amp; Apartments for Rent in Sri Lanka</Tr>
               </h1>
               <p className="text-sm text-gray-600">
-                Verified contact numbers, direct from the owner. Filter by power
-                backup, water source, fibre and deposit months.
+                <Tr>Contact owners and agents directly.</Tr>{' '}
+                <span className="hidden sm:inline">
+                  <Tr>Filter by power backup, water source, fibre and deposit months.</Tr>
+                </span>
               </p>
-            </div>
-          </div>
+        </div>
 
-          {/* Search + Filters */}
+        {/* Search + Filters. Pinned under the site header on phones, so refining
+            never means scrolling back up past a screen of photos. */}
+        <div className="sticky top-16 z-30 -mx-4 px-4 py-2 mb-2 bg-[#F7F4ED] sm:static sm:z-auto sm:mx-0 sm:p-0 sm:mb-6">
           <Suspense fallback={
             <div className="flex gap-3">
               <div className="flex-1 h-11 bg-white rounded-xl animate-pulse" />
@@ -155,9 +167,11 @@ export default function ListingsPage(props: {
         </Suspense>
 
         {/* Everything that needs the DB or the signed-in user. */}
-        <Suspense fallback={<ListingsResultsSkeleton />}>
-          <ListingsResults searchParams={props.searchParams} />
-        </Suspense>
+        <ResultsRegion skeleton={<ListingsResultsSkeleton />}>
+          <Suspense fallback={<ListingsResultsSkeleton />}>
+            <ListingsResults searchParams={props.searchParams} />
+          </Suspense>
+        </ResultsRegion>
       </div>
     </main>
   );

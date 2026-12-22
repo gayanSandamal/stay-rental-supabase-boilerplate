@@ -10,6 +10,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 export type ListingFormMode = 'quick' | 'full';
 
 interface ListingFormWithBuilderProps {
@@ -81,11 +84,11 @@ export function ListingFormWithBuilder({
     if (!response.ok) {
       if (response.status === 409) {
         throw new Error(
-          'Looks like this address is already listed — check your dashboard for the existing listing.'
+          msg('Looks like this address is already listed — check your dashboard for the existing listing.')
         );
       }
       const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to create listing');
+      throw new Error(errorData.error || msg('Failed to create listing'));
     }
 
     const result = await response.json();
@@ -115,24 +118,25 @@ export function ListingFormWithBuilder({
       <div className="max-w-2xl mx-auto w-full">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-5">
           <CheckCircle2 className="h-12 w-12 text-emerald-600 mx-auto" />
-          <h2 className="text-2xl font-extrabold text-slate-900">Submitted!</h2>
+          <h2 className="text-2xl font-extrabold text-slate-900"><Tr>Submitted!</Tr></h2>
           <p className="text-slate-600 max-w-md mx-auto">
-            <strong>{submitted.title}</strong> is in — add photos now so it goes
-            live faster. Our team reviews it shortly.
+            <strong>{submitted.title}</strong>
+            <br />
+            <Tr>Your listing is in — add photos now so it goes live faster. Our team reviews it shortly.</Tr>
           </p>
           <Link
             href={`/dashboard/listings/${submitted.id}/edit`}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-md transition-colors"
           >
             <ImagePlus className="h-4 w-4" />
-            Add photos to this listing
+            <Tr>Add photos to this listing</Tr>
           </Link>
           <div>
             <Link
               href="/dashboard/listings"
               className="inline-flex items-center gap-1.5 text-teal-700 font-medium hover:underline text-sm"
             >
-              View my listings
+              <Tr>View my listings</Tr>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -177,28 +181,39 @@ export function ListingFormWithBuilder({
           preserves everything already typed. */}
       <FormBuilder config={config} />
 
+      {/* The publisher's promises (Terms section 5) are what make a listing
+          theirs and not ours. Keep this next to the submit button. */}
+      <p className="mt-4 text-xs text-slate-500 leading-relaxed">
+        <Tr>
+          {'By submitting, you confirm that you own this property or are authorised by the owner to advertise it (and say so in the listing if you are an agent), that the details and photos are accurate and yours to use, and that the listing and its contact numbers will be shown publicly — under our Terms of Service.'}
+        </Tr>{' '}
+        <Link href="/terms-of-service" target="_blank" className="text-teal-700 underline">
+          <Tr>Terms of Service</Tr>
+        </Link>
+      </p>
+
       {quickListEnabled && (
         <p className="mt-4 text-sm text-slate-600">
           {mode === 'quick' ? (
             <>
-              Have photos and full details ready?{' '}
+              <Tr>Have photos and full details ready?</Tr>{' '}
               <button
                 type="button"
                 onClick={() => switchMode('full')}
                 className="text-teal-700 font-medium hover:underline"
               >
-                Switch to the full form →
+                <Tr>Switch to the full form →</Tr>
               </button>
             </>
           ) : (
             <>
-              In a hurry?{' '}
+              <Tr>In a hurry?</Tr>{' '}
               <button
                 type="button"
                 onClick={() => switchMode('quick')}
                 className="text-teal-700 font-medium hover:underline"
               >
-                Use the 60-second form →
+                <Tr>Use the 60-second form →</Tr>
               </button>
             </>
           )}
@@ -215,20 +230,21 @@ function ListingModeSwitch({
   mode: ListingFormMode;
   onSwitch: (next: ListingFormMode) => void;
 }) {
+  const tr = useTr();
   const options: Array<{
     value: ListingFormMode;
     label: string;
     icon: typeof Zap;
   }> = [
-    { value: 'quick', label: 'Quick (60 sec)', icon: Zap },
-    { value: 'full', label: 'Full details', icon: ClipboardList },
+    { value: 'quick', label: msg('Quick (60 sec)'), icon: Zap },
+    { value: 'full', label: msg('Full details'), icon: ClipboardList },
   ];
 
   return (
     <div className="mb-6">
       <div
         role="group"
-        aria-label="Listing form depth"
+        aria-label={tr('Listing form depth')}
         className="inline-flex rounded-full border border-slate-200 bg-slate-100 p-1"
       >
         {options.map(({ value, label, icon: Icon }) => (
@@ -245,14 +261,14 @@ function ListingModeSwitch({
             )}
           >
             <Icon className="h-4 w-4" />
-            {label}
+            <Tr>{label}</Tr>
           </button>
         ))}
       </div>
       <p className="mt-2 text-sm text-slate-600">
-        {mode === 'quick'
+        <Tr>{mode === 'quick'
           ? 'Six fields and you’re done — we confirm the details and photos with you before it goes live. Your answers are kept if you switch.'
-          : 'Every detail up front, photos included. Your answers are kept if you switch.'}
+          : 'Every detail up front, photos included. Your answers are kept if you switch.'}</Tr>
       </p>
     </div>
   );

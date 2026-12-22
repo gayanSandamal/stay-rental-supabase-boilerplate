@@ -6,6 +6,7 @@ import { resolveViewTotals } from '@/lib/listings/view-totals';
 import { trackImpressions } from '@/lib/analytics/impressions';
 import { jsonLdHtml, itemList } from '@/lib/seo/jsonld';
 import type { EligibleArea } from '@/lib/seo/area-eligibility';
+import { AreaCount } from '@/components/area-copy';
 
 /**
  * Everything on an area page that needs the database or the signed-in user.
@@ -23,9 +24,6 @@ import type { EligibleArea } from '@/lib/seo/area-eligibility';
 const AREA_PAGE_LIMIT = 24;
 
 export async function AreaResults({ area }: { area: EligibleArea }) {
-  // Same label the <h1> uses, so the two can never disagree.
-  const where = area.kind === 'district' ? `${area.name} District` : area.name;
-
   const filters: Record<string, unknown> = {
     // `city` is an exact match in getActiveListings and `district` a LIKE, which
     // is why the eligibility oracle stores the canonical name rather than the
@@ -98,9 +96,12 @@ export async function AreaResults({ area }: { area: EligibleArea }) {
         everything it found or only the first pageful.
       */}
       <p className="text-gray-600 text-sm mb-6">
-        {listings.length === AREA_PAGE_LIMIT
-          ? `${AREA_PAGE_LIMIT}+ rentals available in ${where}`
-          : `${listings.length} ${listings.length === 1 ? 'rental' : 'rentals'} available in ${where}`}
+        <AreaCount
+          name={area.name}
+          kind={area.kind}
+          count={listings.length}
+          more={listings.length === AREA_PAGE_LIMIT}
+        />
       </p>
       <EnhancedListingsGrid initialListings={listingsWithViews} showPublisher={true} />
     </>

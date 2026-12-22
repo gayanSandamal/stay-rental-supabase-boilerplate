@@ -18,11 +18,13 @@ import { BookmarkPlus, Loader2 } from 'lucide-react';
 import useSWR from 'swr';
 import { User } from '@/lib/db/schema';
 
+import { Tr, useTr } from '@/lib/i18n/client';
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export function SaveSearchButton() {
   const searchParams = useSearchParams();
   const { data: user } = useSWR<User>('/api/user', fetcher);
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,12 +56,12 @@ export function SaveSearchButton() {
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to save search');
+        throw new Error(data.error || tr('Failed to save search'));
       }
       setOpen(false);
       setName('');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to save search');
+      setError(err instanceof Error ? err.message : tr('Failed to save search'));
     } finally {
       setIsSubmitting(false);
     }
@@ -68,33 +70,36 @@ export function SaveSearchButton() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5">
+        <Button variant="outline" size="sm" className="gap-1.5 h-10 sm:h-9 rounded-lg">
           <BookmarkPlus className="h-4 w-4" />
-          Save this search
+          {/* Icon only on a phone, where the sort menu needs the room. */}
+          <span className="sr-only sm:not-sr-only"><Tr>Save this search</Tr></span>
         </Button>
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Save search alert</DialogTitle>
+            <DialogTitle><Tr>Save search alert</Tr></DialogTitle>
             <DialogDescription>
-              {hasFilters
-                ? 'Get notified when new listings match your current filters.'
-                : 'Save your current search to get alerts for new listings. Add filters above for better results.'}
+              <Tr>
+                {hasFilters
+                  ? 'Get notified when new listings match your current filters.'
+                  : 'Save your current search to get alerts for new listings. Add filters above for better results.'}
+              </Tr>
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
-            <Label htmlFor="search-name">Name</Label>
+            <Label htmlFor="search-name"><Tr>Name</Tr></Label>
             <Input
               id="search-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Colombo 2-bed under 50k"
+              placeholder={tr('e.g. Colombo 2-bed under 50k')}
               className="mt-2"
               required
             />
             {error && (
-              <p className="text-sm text-red-600 mt-2">{error}</p>
+              <p className="text-sm text-red-600 mt-2"><Tr>{error}</Tr></p>
             )}
           </div>
           <DialogFooter>
@@ -104,16 +109,16 @@ export function SaveSearchButton() {
               onClick={() => setOpen(false)}
               disabled={isSubmitting}
             >
-              Cancel
+              <Tr>Cancel</Tr>
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  Saving...
+                  <Tr>Saving...</Tr>
                 </>
               ) : (
-                'Save'
+                <Tr>Save</Tr>
               )}
             </Button>
           </DialogFooter>

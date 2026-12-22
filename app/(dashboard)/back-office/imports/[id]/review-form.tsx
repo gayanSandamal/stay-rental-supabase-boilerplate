@@ -1,5 +1,6 @@
 'use client';
 
+import { STORED_TYPE_OPTIONS } from '@/lib/listings/property-types';
 import { useState, useTransition } from 'react';
 import {
   AlertTriangle,
@@ -31,6 +32,7 @@ import {
   discardImportAction,
   publishImportAction,
   publishManualConsentAction,
+  publishWithoutConsentAction,
   reExtractAction,
   updateDraftAction,
 } from '../actions';
@@ -61,6 +63,7 @@ export interface ReviewParsed {
   rentPerMonth: number | null;
   depositMonths: number | null;
   keyMoney: number | null;
+  priceNegotiable: boolean;
 }
 
 export function ReviewForm({
@@ -79,6 +82,7 @@ export function ReviewForm({
   saleAd,
   shareOnSocial,
   allowManualConsent,
+  allowWithoutConsent,
 }: {
   importId: number;
   status: string;
@@ -95,11 +99,25 @@ export function ReviewForm({
   saleAd: boolean;
   shareOnSocial: boolean;
   allowManualConsent: boolean;
+  allowWithoutConsent: boolean;
 }) {
   const [pending, start] = useTransition();
   /** No Facebook post behind this one — see the consent note below (0065). */
   const isPasted = sourcePlatform === 'pasted';
   const [photoUrls, setPhotoUrls] = useState<string[]>(photos);
+  const [withoutConsent, setWithoutConsent] = useState(false);
+  /*
+   * The operator's social choice, kept apart from what the form shows. A
+   * waived listing is never posted (publishImport drops shareOnSocial when the
+   * owner is unconfirmed), so while "Publish without consent" is ticked the
+   * box renders unticked and disabled — a disabled input is not submitted, so
+   * nothing claims a share that will not happen. Unticking the waiver brings
+   * the operator's own choice back. On 2026-12-08 four imports were published
+   * with this box still ticked over a waiver and nothing reached social.
+   */
+  const [shareChoice, setShareChoice] = useState(shareOnSocial);
+  const socialBlocked = withoutConsent;
+  const sharing = shareChoice && !socialBlocked;
   const [manualConsentAttested, setManualConsentAttested] = useState(false);
   const [phone, setPhone] = useState(ownerPhone ?? '');
   const [phoneIsWhatsApp, setPhoneIsWhatsApp] = useState(ownerPhoneIsWhatsApp);
@@ -134,7 +152,7 @@ export function ReviewForm({
    */
   const inviteComment = inviteCommentText(importId);
   /*
-   * The four fields publish actually requires are CONTROLLED, the rest are not.
+   * The three fields publish actually requires are CONTROLLED, the rest are not.
    * Not consistency for its own sake: the main path here is an operator pasting
    * a group post and typing these in, and reading them from the server-side
    * parse would leave the ask disabled while they stare at a filled-in form.
@@ -143,7 +161,6 @@ export function ReviewForm({
     title: parsed.title ?? '',
     city: parsed.city ?? '',
     bedrooms: parsed.bedrooms == null ? '' : String(parsed.bedrooms),
-    rentPerMonth: parsed.rentPerMonth == null ? '' : String(parsed.rentPerMonth),
   });
   const setField = (key: keyof typeof required) => (value: string) =>
     setRequired((prev) => ({ ...prev, [key]: value }));
@@ -307,12 +324,22 @@ export function ReviewForm({
                validation message. Mirrored server-side in mergeParsedFromForm. */
             maxLength={200}
           />
-          <Field
-            label="Property type"
-            name="propertyType"
-            defaultValue={parsed.propertyType}
-            placeholder="house / apartment / room"
-          />
+          <div className="space-y-1.5">
+            <Label htmlFor="propertyType">Property type</Label>
+            <select
+              id="propertyType"
+              name="propertyType"
+              defaultValue={parsed.propertyType ?? ''}
+              className="h-9 w-full rounded-md border border-slate-200 bg-transparent px-3 text-sm shadow-xs focus-visible:border-teal-500 focus-visible:outline-none"
+            >
+              <option value="">Not stated</option>
+              {STORED_TYPE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <Field
             label="Town / city"
             name="city"
@@ -335,14 +362,24 @@ export function ReviewForm({
             type="number"
             defaultValue={parsed.bathrooms}
           />
-          <Field
-            label="Rent per month (LKR)"
-            name="rentPerMonth"
-            type="number"
-            value={required.rentPerMonth}
-            onValueChange={setField('rentPerMonth')}
-            required
-          />
+          <div className="space-y-1.5">
+            <Field
+              label="Rent per month (LKR)"
+              name="rentPerMonth"
+              type="number"
+              defaultValue={parsed.rentPerMonth}
+              placeholder="Leave empty if the advert has no price"
+            />
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                name="priceNegotiable"
+                defaultChecked={parsed.priceNegotiable}
+                className="h-4 w-4"
+              />
+              Negotiable
+            </label>
+          </div>
           {/* One or the other. The hidden half is not submitted, and the server
               clears it, so a listing can never quote both. */}
           <div className="space-y-1.5">
@@ -409,8 +446,8 @@ export function ReviewForm({
             <span className="ml-1 font-normal text-rose-600">required</span>
           </legend>
           <p className="text-sm text-slate-500">
-            We message this number to ask permission, and create their account only if
-            they say yes. Confirm it
+            The owner&rsquo;s account is created against this number, and it is the number
+            renters call. Confirm it
             against the original post — nobody has verified it.
           </p>
 
@@ -542,8 +579,8 @@ export function ReviewForm({
           <legend className="mb-2 text-sm font-semibold text-slate-900">Photos</legend>
           <ImageUploader value={photoUrls} onChange={setPhotoUrls} disabled={locked} />
           <p className="text-xs text-slate-500">
-            Facebook only ever hands over the cover photo. Add the rest by uploading them
-            above, copying an image from the post and pressing Ctrl+V / ⌘V, or pasting
+            Importing from a link fetches up to 6 photos from the post. Add any that are
+            missing by uploading them above, copying an image from the post and pressing Ctrl+V / ⌘V, or pasting
             their URLs below.
           </p>
 
@@ -630,7 +667,7 @@ export function ReviewForm({
           ))}
         </fieldset>
 
-        <fieldset disabled={locked} className="space-y-2">
+        <fieldset disabled={locked || socialBlocked} className="space-y-2">
           <legend className="mb-2 text-sm font-semibold text-slate-900">
             Our social channels
           </legend>
@@ -638,7 +675,8 @@ export function ReviewForm({
             <input
               type="checkbox"
               name="shareOnSocial"
-              defaultChecked={shareOnSocial}
+              checked={sharing}
+              onChange={(e) => setShareChoice(e.target.checked)}
               className="mt-0.5"
             />
             <span>
@@ -660,7 +698,9 @@ export function ReviewForm({
                 asked for; it declines to use permission the owner gave.
               */}
               <span className="block text-xs text-slate-500">
-                {allowManualConsent
+                {socialBlocked
+                  ? 'Not available when publishing without consent — a listing whose owner never agreed is never posted to our social channels. Get their consent first to share it.'
+                  : allowManualConsent
                   ? 'Queued when the listing goes live. If the owner answers our WhatsApp template, their yes already covers this. If you get consent yourself instead — a call, a chat — only check this box when the owner actually agreed to social sharing too; the template names Facebook, Instagram and TikTok explicitly, and a phone call might not have. Phone numbers are never included in a post.'
                   : 'Queued when the listing goes live. The permission request already asks for this, so the owner’s yes covers it. Phone numbers are never included in a post.'}
               </span>
@@ -699,7 +739,33 @@ export function ReviewForm({
               <span>
                 I confirm I have spoken to <strong>{ownerName || 'the owner'}</strong>{' '}
                 directly and they agreed to list this property on Easy Rent
-                {shareOnSocial ? ', and to share it on our social channels' : ''}.
+                {sharing ? ', and to share it on our social channels' : ''}.
+              </span>
+            </label>
+          </fieldset>
+        )}
+
+        {/* Never ticked on load, so a remount cannot carry the choice forward. */}
+        {allowWithoutConsent && !locked && (
+          <fieldset className="space-y-2 rounded-md border border-slate-300 bg-slate-50 p-3">
+            <legend className="mb-1 px-1 text-sm font-semibold text-slate-900">
+              Publish without consent
+            </legend>
+            <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-900">
+              <input
+                type="checkbox"
+                name="publishWithoutConsent"
+                checked={withoutConsent}
+                onChange={(e) => setWithoutConsent(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>
+                Skip the owner consent check for this listing
+                <span className="block text-xs text-slate-500">
+                  It is published without any verified badge and is not posted to our
+                  social channels. If owner messages are on, the owner is told it is
+                  listed and can remove it. Your choice is recorded.
+                </span>
               </span>
             </label>
           </fieldset>
@@ -731,13 +797,29 @@ export function ReviewForm({
               </Button>
             )}
 
-            {isPasted && !allowManualConsent && (
+            {isPasted && !allowManualConsent && !allowWithoutConsent && (
               <p className="text-sm text-amber-900">
                 This advert has no Facebook post, so the owner cannot be asked with
                 the approved template. Switch on{' '}
                 <strong>Manual consent for Facebook imports</strong> in Back Office →
                 Settings to publish it on your own attestation.
               </p>
+            )}
+
+            {allowWithoutConsent && (
+              <Button
+                type="submit"
+                variant="outline"
+                formAction={(fd) => start(() => publishWithoutConsentAction(fd))}
+                disabled={missing.length > 0 || !withoutConsent || pending}
+              >
+                {pending ? (
+                  <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="mr-1.5 h-4 w-4" />
+                )}
+                Publish without consent
+              </Button>
             )}
 
             {allowManualConsent && (
@@ -791,19 +873,18 @@ export function ReviewForm({
 }
 
 /**
- * The same four listing fields publishImport insists on, plus the phone.
+ * The same three listing fields publishImport insists on, plus the phone.
  * Duplicated in the client so the button explains itself before the round trip;
  * the server check is the one that decides.
  */
 function requiredMissing(
-  fields: { title: string; city: string; bedrooms: string; rentPerMonth: string },
+  fields: { title: string; city: string; bedrooms: string },
   phone: string
 ): string[] {
   const missing: string[] = [];
   if (!fields.title.trim()) missing.push('title');
   if (!fields.city.trim()) missing.push('town');
   if (!fields.bedrooms.trim()) missing.push('bedrooms');
-  if (!fields.rentPerMonth.trim()) missing.push('rent');
   if (!phone.trim()) missing.push('phone number');
   return missing;
 }

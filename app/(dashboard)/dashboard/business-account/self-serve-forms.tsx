@@ -6,6 +6,9 @@ import { FormBuilder } from '@/components/form-builder';
 import { formConfigs } from '@/lib/forms';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { Tr, useTr } from '@/lib/i18n/client';
+import { msg } from '@/lib/i18n/msg';
+
 /**
  * Self-serve business-account creation (broker pivot Phase 1 remainder —
  * before this, provisioning was 100% back-office, per STATUS.md). Same
@@ -28,7 +31,7 @@ export function CreateBusinessAccountForm() {
     });
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to create business account');
+      throw new Error(errorData.error || msg('Failed to create business account'));
     }
     router.refresh();
   };
@@ -60,7 +63,7 @@ export function InviteTeamMemberForm({ businessAccountId }: { businessAccountId:
     });
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to invite team member');
+      throw new Error(errorData.error || msg('Failed to invite team member'));
     }
     setSuccess(true);
     setTimeout(() => {
@@ -73,7 +76,7 @@ export function InviteTeamMemberForm({ businessAccountId }: { businessAccountId:
     return (
       <Card>
         <CardContent className="pt-6 text-sm text-emerald-700">
-          Team member added.
+          <Tr>Team member added.</Tr>
         </CardContent>
       </Card>
     );
@@ -92,10 +95,11 @@ export function RemoveTeamMemberButton({
   memberId: number;
 }) {
   const router = useRouter();
+  const tr = useTr();
   const [loading, setLoading] = useState(false);
 
   const handleRemove = async () => {
-    if (!confirm('Remove this team member?')) return;
+    if (!confirm(tr('Remove this team member?'))) return;
     setLoading(true);
     try {
       const response = await fetch(
@@ -104,7 +108,7 @@ export function RemoveTeamMemberButton({
       );
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to remove team member');
+        throw new Error(errorData.error || tr('Failed to remove team member'));
       }
       router.refresh();
     } catch (error: any) {
@@ -120,7 +124,7 @@ export function RemoveTeamMemberButton({
       disabled={loading}
       className="text-xs text-red-600 hover:text-red-800 disabled:opacity-50"
     >
-      {loading ? 'Removing…' : 'Remove'}
+      <Tr>{loading ? 'Removing…' : 'Remove'}</Tr>
     </button>
   );
 }
