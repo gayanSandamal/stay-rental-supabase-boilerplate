@@ -89,7 +89,7 @@ export function inviteCommentText(importId: number): string {
   return [
     'Hi! We are Easy Rent, a rental marketplace in Sri Lanka.',
     '',
-    'If this is your property, we will list it for you free of charge — no fee, no commission. Send us the details and photos on WhatsApp and we will do the rest, with your own number shown to renters.',
+    'If this is your property, we will list it for you free of charge. Send us the details and photos on WhatsApp and we will do the rest, with your own number shown to renters.',
     '',
     contact,
     '',

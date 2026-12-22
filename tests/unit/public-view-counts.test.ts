@@ -177,10 +177,10 @@ describe('Facebook insight metric names track Meta retirements', () => {
   });
 });
 
-describe('TikTok needs a read scope it did not used to request', () => {
-  it('asks for video.list at connect time', () => {
+describe('TikTok scopes', () => {
+  it('requests only what TikTok approved: one unapproved scope breaks connecting', () => {
     const source = code('app/api/social/tiktok/connect/route.ts');
-    expect(source).toContain('user.info.basic,video.publish,video.list');
+    expect(source).toContain("'user.info.basic,video.publish,video.upload'");
   });
 
   it('treats a missing scope as permanent so the sweeper backs off', () => {

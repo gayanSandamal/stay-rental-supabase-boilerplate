@@ -12,7 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Grid, List, Map, Loader2, ArrowRight } from 'lucide-react';
 import { SaveSearchButton } from '@/components/save-search-button';
-import { useRouter } from 'next/navigation';
+import { SortMenu } from '@/components/sort-menu';
+import { useSearchTransition } from '@/components/search-transition';
 import { useFeatureFlag } from '@/lib/hooks/use-feature-flags';
 import { WhatsAppConciergeButton } from '@/components/whatsapp-concierge-button';
 
@@ -34,7 +35,7 @@ interface EnhancedListingsGridProps {
 export function EnhancedListingsGrid({ initialListings, showPublisher = true }: EnhancedListingsGridProps) {
   const searchParams = useSearchParams();
   const tr = useTr();
-  const router = useRouter();
+  const { isPending, navigate } = useSearchTransition();
   const quickListEnabled = useFeatureFlag('enableQuickList');
   const conciergeEnabled = useFeatureFlag('enableWhatsAppConcierge');
   const [listings, setListings] = useState<Listing[]>(initialListings);
@@ -43,12 +44,30 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
   const [hasMore, setHasMore] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const observerTarget = useRef<HTMLDivElement>(null);
-  // Reset listings when filters change
-  useEffect(() => {
+  /*
+   * New results: reset during render, not in an effect, so the old list is
+   * never painted once under the new count. `resultSet` counts them, and keys
+   * the list so its cards animate in. It stays 0 for the first load: hiding
+   * server-rendered cards to fade them in would only delay the page.
+   */
+  const [shownFor, setShownFor] = useState(initialListings);
+  const [resultSet, setResultSet] = useState(0);
+  if (shownFor !== initialListings) {
+    setShownFor(initialListings);
+    setResultSet((n) => n + 1);
     setListings(initialListings);
     setCurrentPage(1);
     setHasMore(true);
-  }, [initialListings]);
+  }
+  /** First screenful staggers in; the rest, and later pages, just fade. */
+  const enter = (index: number) =>
+    resultSet === 0 && index < initialListings.length
+      ? {}
+      : {
+          className:
+            'animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-300 motion-reduce:animate-none',
+          style: { animationDelay: `${index < 8 ? index * 35 : 0}ms` },
+        };
 
   // Fetch more listings
   const loadMoreListings = useCallback(async () => {
@@ -123,32 +142,30 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
    * `lib/listings/filter-params.ts` now exists to prevent.
    */
 
-  // Remove filter
-  const removeFilter = (key: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete(key);
-    router.replace(`/listings?${params.toString()}`);
-  };
-
   return (
     <div>
       {/* Toolbar — one row at every width */}
       <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
         <p className="text-sm text-gray-600 whitespace-nowrap" aria-live="polite">
+          {isPending ? (
+            <Tr>Searching…</Tr>
+          ) : (
           <Tr
             classes={{ b: 'font-semibold text-gray-900' }}
             vars={{ n: `${listings.length}${hasMore && listings.length >= 20 ? '+' : ''}` }}
           >
             {listings.length === 1 ? '<b>{n}</b> listing' : '<b>{n}</b> listings'}
           </Tr>
+          )}
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <SaveSearchButton />
+          <SortMenu />
           <div
             role="group"
             aria-label={tr('Listing layout')}
-            className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white"
+            className="flex shrink-0 items-center border border-gray-300 rounded-lg overflow-hidden bg-white"
           >
             {VIEW_MODES.map(({ mode, label, icon: Icon }) => (
               <Button
@@ -179,10 +196,15 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
               {/* `grid-cols-1` is load-bearing: without it the phone column is
                   implicit and sizes to the longest unbroken address, pushing
                   every card past the edge of the screen. */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-                {listings.map((listing) => (
-                  <ListingCard key={listing.id} listing={listing} showPublisher={showPublisher} />
-                ))}
+              <div key={resultSet} className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+                {listings.map((listing, i) => {
+                  const e = enter(i);
+                  return (
+                    <div key={listing.id} style={e.style} className={`h-full min-w-0 ${e.className ?? ''}`}>
+                      <ListingCard listing={listing} showPublisher={showPublisher} />
+                    </div>
+                  );
+                })}
               </div>
               {/* Infinite scroll trigger */}
               <div ref={observerTarget} className="h-20 flex items-center justify-center">
@@ -200,9 +222,11 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
           )}
           {viewMode === 'list' && (
             <>
-              <div className="space-y-3 md:space-y-4">
-                {listings.map((listing) => (
-                  <ListingCard key={listing.id} listing={listing} viewMode="list" showPublisher={showPublisher} />
+              <div key={resultSet} className="space-y-3 md:space-y-4">
+                {listings.map((listing, i) => (
+                  <div key={listing.id} {...enter(i)}>
+                    <ListingCard listing={listing} viewMode="list" showPublisher={showPublisher} />
+                  </div>
                 ))}
               </div>
               {/* Infinite scroll trigger */}
@@ -228,7 +252,12 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
           )}
         </>
       ) : (
-        <Card className="p-6 sm:p-12 text-center">
+        <Card
+          key={resultSet}
+          className={`p-6 sm:p-12 text-center ${
+            resultSet ? 'animate-in fade-in duration-300 motion-reduce:animate-none' : ''
+          }`}
+        >
           <div className="max-w-md mx-auto">
             <p className="text-lg font-semibold text-gray-900 mb-2">
               {searchParams.get('search') ? (
@@ -236,7 +265,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
                   <Tr vars={{ q: searchParams.get('search') }}>{'No listings found for “{q}”'}</Tr>{' '}
                   <button
                     type="button"
-                    onClick={() => router.push('/listings')}
+                    onClick={() => navigate('/listings')}
                     className="font-semibold text-teal-600 hover:text-teal-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 rounded"
                   >
                     <Tr>Browse all</Tr>
@@ -255,7 +284,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
             </p>
             <Button
               variant="outline"
-              onClick={() => router.push('/listings')}
+              onClick={() => navigate('/listings')}
             >
               <Tr>Clear All Filters</Tr>
             </Button>
@@ -270,8 +299,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
                 )}
               </p>
               <p className="text-sm text-slate-600 mb-4">
-                <Tr>Be the first to list it here — free, verified, and tenants contact
-                you directly.</Tr>
+                <Tr>Be the first to list it here — free, and tenants contact you directly.</Tr>
               </p>
               <div className="flex flex-wrap gap-3 sm:justify-center">
                 {quickListEnabled ? (

@@ -15,7 +15,10 @@ export function ListingsResultsSkeleton() {
     <>
       <div className="flex items-center justify-between mb-4 sm:mb-6">
         <div className="h-5 w-24 bg-gray-200 rounded animate-pulse" />
-        <div className="h-10 sm:h-9 w-24 bg-white rounded-lg animate-pulse" />
+        <div className="flex gap-2">
+          <div className="h-10 sm:h-9 w-20 sm:w-36 bg-white rounded-lg animate-pulse" />
+          <div className="h-10 sm:h-9 w-24 bg-white rounded-lg animate-pulse" />
+        </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 8 }).map((_, i) => (

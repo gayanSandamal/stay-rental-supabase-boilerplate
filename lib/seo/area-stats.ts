@@ -19,18 +19,26 @@
  * to the family looking for a 4-bedroom house, and is wrong for both.
  *
  * ── Cost ───────────────────────────────────────────────────────────────────
- * One small read of every live listing's six columns, per instance per TTL —
+ * One small read of every live listing's seven columns, per instance per TTL —
  * the same snapshot shape as `area-eligibility.ts`, so it stays off the
  * `max: 1` pool on the hot path and the page body can await it without
  * postponing the prerendered shell (it touches no cookies).
  */
 
+import {
+  broadPropertyType,
+  isStoredPropertyType,
+  STORED_PROPERTY_TYPES,
+  textMatchesType,
+  type StoredPropertyType,
+} from '@/lib/listings/property-types';
 import { sql } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import { MIN_COMPARABLES_FOR_RENT } from '@/lib/analytics/comparables';
 import type { EligibleArea } from './area-eligibility';
 
 export type LiveListingRow = {
+  title: string;
   city: string | null;
   district: string | null;
   rent: number | null;
@@ -46,6 +54,16 @@ export type BedroomRent = {
   sampleSize: number;
 };
 
+/** One kind of home with enough listings here to have its own heading. */
+export type HomeTypeGroup = {
+  type: StoredPropertyType;
+  count: number;
+  /** Only for rooms and boarding: other types mix bedroom counts, so one figure would mislead. */
+  medianRent: number | null;
+  /** 4 means "4 or more". `medianRent` is null below the sample floor. */
+  byBedrooms: Array<{ bedrooms: number; count: number; medianRent: number | null }>;
+};
+
 export type AreaStats = {
   listingCount: number;
   /** Rent per bedroom count, only for counts with enough priced listings. */
@@ -54,6 +72,8 @@ export type AreaStats = {
   leadingType: { type: 'house' | 'apartment' | 'room'; count: number } | null;
   typeCounts: { house: number; apartment: number; room: number };
   shortTermCount: number;
+  /** Kinds of home, and bedroom counts within them, that reach the floor. Biggest first. */
+  homeTypes: HomeTypeGroup[];
 };
 
 /** Median of a non-empty list. */
@@ -61,6 +81,53 @@ function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+/** Typical rent to the nearest 500, or null without enough priced listings. */
+function typicalRent(rows: LiveListingRow[]): number | null {
+  const rents = rows.flatMap((r) => (r.rent !== null && r.rent > 0 ? [r.rent] : []));
+  return rents.length >= MIN_COMPARABLES_FOR_RENT ? Math.round(median(rents) / 500) * 500 : null;
+}
+
+/**
+ * What a renter would call it. Mirrors the "House" filter in getActiveListings:
+ * an annex or boarding place is often stored as a house, and its title says so.
+ */
+function homeType(row: LiveListingRow): StoredPropertyType | null {
+  const stored = row.propertyType?.trim().toLowerCase();
+  if (!isStoredPropertyType(stored)) return null;
+  if (stored === 'house') {
+    if (textMatchesType('annex', row.title)) return 'annex';
+    if (textMatchesType('boarding', row.title)) return 'boarding';
+  }
+  return stored;
+}
+
+/**
+ * The searches people type are "2 bedroom house for rent in Dehiwala" and
+ * "apartment for rent in Malabe", and one heading covering both answered
+ * neither (apartment searches averaged position 27 against 16 for houses in
+ * December 2026). These are sections of ONE page, not a page each: at three
+ * listings a page per combination would be thin content.
+ */
+function groupHomeTypes(rows: LiveListingRow[]): HomeTypeGroup[] {
+  return STORED_PROPERTY_TYPES.flatMap((type): HomeTypeGroup[] => {
+    const ofType = rows.filter((r) => homeType(r) === type);
+    if (ofType.length < MIN_COMPARABLES_FOR_RENT) return [];
+    const isRoom = type === 'room' || type === 'boarding';
+    const splitsByBedroom = !isRoom && type !== 'studio';
+    const byBedrooms = !splitsByBedroom
+      ? []
+      : [1, 2, 3, 4].flatMap((bedrooms) => {
+          const same = ofType.filter(
+            (r) => r.bedrooms !== null && r.bedrooms >= 1 && Math.min(r.bedrooms, 4) === bedrooms
+          );
+          return same.length >= MIN_COMPARABLES_FOR_RENT
+            ? [{ bedrooms, count: same.length, medianRent: typicalRent(same) }]
+            : [];
+        });
+    return [{ type, count: ofType.length, medianRent: isRoom ? typicalRent(ofType) : null, byBedrooms }];
+  }).sort((a, b) => b.count - a.count);
 }
 
 /** Same matching rule as the eligibility view: exact city, or exact district. */
@@ -100,8 +167,8 @@ export function computeAreaStats(
 
   const typeCounts = { house: 0, apartment: 0, room: 0 };
   for (const r of mine) {
-    const t = (r.propertyType ?? '').toLowerCase();
-    if (t === 'house' || t === 'apartment' || t === 'room') typeCounts[t]++;
+    const t = broadPropertyType(r.propertyType);
+    if (t) typeCounts[t]++;
   }
   const ranked = (Object.entries(typeCounts) as Array<[keyof typeof typeCounts, number]>).sort(
     (a, b) => b[1] - a[1]
@@ -119,6 +186,7 @@ export function computeAreaStats(
     leadingType,
     typeCounts,
     shortTermCount: mine.filter((r) => r.isTemporary).length,
+    homeTypes: groupHomeTypes(mine),
   };
 }
 
@@ -169,6 +237,7 @@ let inFlight: Promise<LiveListingRow[]> | null = null;
 
 async function fetchLiveRows(): Promise<LiveListingRow[]> {
   const rows = await db.execute<{
+    title: string | null;
     city: string | null;
     district: string | null;
     rent: string | null;
@@ -176,12 +245,13 @@ async function fetchLiveRows(): Promise<LiveListingRow[]> {
     bedrooms: number | null;
     is_temporary: boolean | null;
   }>(sql`
-    SELECT city, district, rent_per_month AS rent, property_type, bedrooms, is_temporary
+    SELECT title, city, district, rent_per_month AS rent, property_type, bedrooms, is_temporary
     FROM listings
     WHERE status = 'active'
       AND (expires_at IS NULL OR expires_at >= NOW())
   `);
   return (Array.isArray(rows) ? rows : []).map((r) => ({
+    title: r.title ?? '',
     city: r.city,
     district: r.district,
     rent: r.rent === null ? null : Number(r.rent),

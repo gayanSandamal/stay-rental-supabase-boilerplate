@@ -40,7 +40,7 @@ export const FREE_BADGE_PAID = 'Free to List';
 
 /** One-line promise for heroes and section subtitles. */
 export const FREE_PROMISE =
-  'No listing fees, no commission, no subscription.';
+  'No listing fees and no subscription.';
 
 export const FREE_PROMISE_PAID =
   'Listing is free and unlimited. Pay only if you want extra visibility.';
@@ -51,4 +51,4 @@ export const FREE_RENTER_LINE =
 
 /** Landlord-facing line, for when paid visibility is live. */
 export const FREE_LANDLORD_LINE_PAID =
-  'Listing your property is free and unlimited, with no commission when you find a tenant.';
+  'Listing your property is free and unlimited.';

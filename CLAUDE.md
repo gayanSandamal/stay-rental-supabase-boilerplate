@@ -667,12 +667,13 @@ not the launch switch).
   once an admin reconnects.
 - **Only `status = 'posted'` rows count.** A pulled post is not on the account
   any more, so its views are not a current fact about the listing.
-- **TikTok view counts need the `video.list` scope, which `video.publish` does
-  not grant.** The connect route now requests it, so **an account connected
-  before 2026-09-11 cannot answer** — its reads fail `scope_not_authorized`
-  until an admin clicks Connect TikTok again in Back Office → Social. The
-  adapter marks that failure `permanent` so the sweeper backs off, and the
-  figure stays "—" rather than 0. Also note `remotePostId` is sometimes a
+- **TikTok view counts need the `video.list` scope, which this app has NOT been
+  approved for.** The connect route used to request it, and one unapproved scope
+  fails the whole authorisation (`invalid_scope`), so nobody could reconnect
+  (found 2026-12-22). It now requests only the approved three. Until the
+  developer portal lists `video.list`, reads fail `scope_not_authorized`, the
+  adapter marks that `permanent` so the sweeper backs off, and the figure stays
+  "—" rather than 0. Also note `remotePostId` is sometimes a
   `publish_id` (when `publish()` stopped polling before TikTok settled), which
   `video/query` cannot match: an empty result is no reading, not zero.
 - **Facebook Groups are absent from `MEASURABLE_PLATFORMS` permanently** — no
@@ -839,7 +840,7 @@ production** running the same queries.
   with postgres-js's `debug` hook, which puts query parameters into error logs. Raising
   `max` does not fix it either: postgres-js pipelines new queries onto busy connections,
   dead one included.
-- **A query that never answers is cut off at 10s (2026-12-01).** `lib/db/stall-watchdog.ts`
+- **A query that never answers is cut off: reads at 4s then retried, the rest at 10s.** `lib/db/stall-watchdog.ts`
   sits between drizzle and postgres-js: on a stall it replaces the pool, retries a plain
   read once, never retries a write, and logs `[db-watchdog]` with `cause` = `no_reply`
   (socket went quiet) or `event_loop_blocked` (the timer itself fired late). Read that

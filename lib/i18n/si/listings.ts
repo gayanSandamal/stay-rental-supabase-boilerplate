@@ -5,8 +5,8 @@
 export const listings: Record<string, string> = {
   // ── Page headings ───────────────────────────────────────────────────────
   'Houses & Apartments for Rent in Sri Lanka': 'ශ්‍රී ලංකාවේ කුලියට ඇති නිවාස සහ මහල් නිවාස',
-  'Verified contact numbers, owners and agents.':
-    'තහවුරු කළ දුරකථන අංක — හිමිකරුවන් සහ නියෝජිතයන්.',
+  'Contact owners and agents directly.':
+    'හිමිකරුවන් සහ නියෝජිතයන් සෘජුවම අමතන්න.',
   'Filter by power backup, water source, fibre and deposit months.':
     'විදුලි බැකප්, ජල ප්‍රභවය, ෆයිබර් සහ තැන්පතු මාස ගණන අනුව පෙරන්න.',
   'Post a request': 'ඉල්ලීමක් පළ කරන්න',
@@ -36,8 +36,8 @@ export const listings: Record<string, string> = {
   'Clear All Filters': 'සියලු පෙරහන් ඉවත් කරන්න',
   'Own a property in {city}?': '{city} ප්‍රදේශයේ ඔබට නිවසක් තියෙනවද?',
   'Own a property in Sri Lanka?': 'ශ්‍රී ලංකාවේ ඔබට නිවසක් තියෙනවද?',
-  'Be the first to list it here — free, verified, and tenants contact you directly.':
-    'මෙහි මුලින්ම පළ කරන්නා ඔබ වන්න — නොමිලේ, තහවුරු කළ, කුලීකරුවන් ඔබව කෙලින්ම අමතයි.',
+  'Be the first to list it here — free, and tenants contact you directly.':
+    'මෙහි මුලින්ම පළ කරන්නා ඔබ වන්න — නොමිලේ, කුලීකරුවන් ඔබව කෙලින්ම අමතයි.',
   'List it in 60 seconds': 'තත්පර 60කින් පළ කරන්න',
   'Photo cards': 'ඡායාරූප කාඩ්පත්',
   'Compact list': 'කෙටි ලැයිස්තුව',
@@ -154,8 +154,8 @@ export const listings: Record<string, string> = {
   'Facebook Group views': 'Facebook සමූහ නැරඹුම්',
   'Also listed by 1 other agent': 'තවත් නියෝජිතයෙක් ද මෙය පළ කර ඇත',
   'Also listed by {n} other agents': 'තවත් නියෝජිතයන් {n} දෙනෙක් ද මෙය පළ කර ඇත',
-  'This property appears to have more than one listing. Compare terms before you call — Easy Rent never takes a commission from any of them.':
-    'මෙම නිවසට දැන්වීම් කිහිපයක් ඇති බව පෙනේ. අමතන්න කලින් කොන්දේසි සසඳන්න — Easy Rent කිසිවෙකුගෙන් කොමිස් ගන්නේ නැහැ.',
+  'This property appears to have more than one listing. Compare the rent, deposit and fees before you call.':
+    'මෙම නිවසට දැන්වීම් කිහිපයක් ඇති බව පෙනේ. අමතන්න කලින් කුලිය, තැන්පතුව සහ ගාස්තු සසඳන්න.',
   'Another agent': 'වෙනත් නියෝජිතයෙක්',
   'Fee paid by: {payer}': 'ගාස්තුව ගෙවන්නේ: {payer}',
   'Fee not disclosed': 'ගාස්තුව සඳහන් කර නැත',
@@ -175,8 +175,7 @@ export const listings: Record<string, string> = {
   District: 'දිස්ත්‍රික්කය',
   Listing: 'දැන්වීම',
   'Searching…': 'සොයමින්…',
-  'No results for “<q>{q}</q>”': '“<q>{q}</q>” සඳහා ප්‍රතිඵල නැත',
-  'Click to show all listings': 'සියලු දැන්වීම් බැලීමට ඔබන්න',
+  'Search all listings for “<q>{q}</q>”': '“<q>{q}</q>” සඳහා සියලු දැන්වීම් සොයන්න',
   'Save this search': 'මෙම සෙවුම සුරකින්න',
   'Save search alert': 'සෙවුම් දැනුම්දීම සුරකින්න',
   'Get notified when new listings match your current filters.':
@@ -189,6 +188,22 @@ export const listings: Record<string, string> = {
 
   // ── Filters ─────────────────────────────────────────────────────────────
   Filters: 'පෙරහන්',
+  'More filters': 'තවත් පෙරහන්',
+  'Show listings': 'දැන්වීම් පෙන්වන්න',
+  'Show 1 listing': 'දැන්වීම් 1ක් පෙන්වන්න',
+  'Show {n} listings': 'දැන්වීම් {n}ක් පෙන්වන්න',
+  'No listings match': 'ගැළපෙන දැන්වීම් නැත',
+  Where: 'ප්‍රදේශය',
+  'Rent per month (LKR)': 'මාසික කුලිය (රු.)',
+  From: 'අවම',
+  To: 'උපරිම',
+  'No minimum': 'අවමයක් නැත',
+  'No maximum': 'උපරිමයක් නැත',
+  'Up to 50,000': '50,000 දක්වා',
+  '200,000 and up': '200,000 සිට ඉහළට',
+  'Must have': 'තිබිය යුතු පහසුකම්',
+  'Notice period': 'දැනුම්දීමේ කාලය',
+  'Clear search': 'සෙවීම මකන්න',
   'Filters:': 'පෙරහන්:',
   'Filter Listings': 'දැන්වීම් පෙරන්න',
   'Filter listings': 'දැන්වීම් පෙරන්න',
@@ -229,10 +244,6 @@ export const listings: Record<string, string> = {
   'Oldest First': 'පැරණිම ඒවා මුලින්',
   'Price: Low to High': 'මිල: අඩු සිට වැඩි',
   'Price: High to Low': 'මිල: වැඩි සිට අඩු',
-  'Area: Largest': 'ප්‍රමාණය: විශාලම',
-  'Area: Smallest': 'ප්‍රමාණය: කුඩාම',
-  'Bedrooms: Most': 'කාමර: වැඩිම',
-  'Bedrooms: Least': 'කාමර: අඩුම',
   'Sort: {value}': 'අනුපිළිවෙළ: {value}',
   'Remove filter: {label}': 'පෙරහන ඉවත් කරන්න: {label}',
 
@@ -254,8 +265,10 @@ export const listings: Record<string, string> = {
   House: 'නිවස',
   Apartment: 'මහල් නිවාසය',
   Room: 'කාමරය',
-  Villa: 'විලා',
-  Townhouse: 'ටවුන්හවුස්',
+  Annex: 'ඇනෙක්ස්',
+  Boarding: 'බෝඩිං',
+  Studio: 'ස්ටුඩියෝ',
+  'Upstairs / ground floor': 'උඩුමහල / බිම් මහල',
   Bedrooms: 'නිදන කාමර',
   Any: 'ඕනෑම',
   Bathrooms: 'නාන කාමර',
@@ -315,6 +328,7 @@ export const listings: Record<string, string> = {
   'Visited Properties Only': 'ගොස් බැලූ නිවාස පමණි',
   'Show only properties visited by our team': 'අපේ කණ්ඩායම ගොස් බැලූ නිවාස පමණක් පෙන්වන්න',
   'Sort By': 'අනුපිළිවෙළ',
+  Sort: 'පිළිවෙළ',
   Recommended: 'නිර්දේශිත',
   'Area: Largest First': 'ප්‍රමාණය: විශාලම මුලින්',
   'Area: Smallest First': 'ප්‍රමාණය: කුඩාම මුලින්',
@@ -354,13 +368,25 @@ export const listings: Record<string, string> = {
   '{n} rentals are listed in {where} right now.': '{where} හි දැනට කුලී නිවාස {n}ක් පළ කර ඇත.',
   'A {beds}-bedroom place typically rents for about {rent} a month.':
     'නිදන කාමර {beds}ක නිවසක සාමාන්‍ය මාසික කුලිය {rent} පමණ වේ.',
-  'Short or long-term rentals from owners and agents, each one reviewed before it goes live, with every contact number verified on WhatsApp. Free to search and free to contact.':
-    'හිමිකරුවන්ගෙන් සහ නියෝජිතයන්ගෙන් කෙටි හෝ දිගු කාලීන කුලී නිවාස — සෑම එකක්ම පළ කිරීමට පෙර පරීක්ෂා කළ, සෑම දුරකථන අංකයක්ම WhatsApp හරහා තහවුරු කළ. සෙවීමත් ඇමතීමත් නොමිලේ.',
+  'Short or long-term rentals from owners and agents, each one reviewed before it goes live. Contact them directly by phone or WhatsApp, free of charge.':
+    'හිමිකරුවන්ගෙන් සහ නියෝජිතයන්ගෙන් කෙටි හෝ දිගු කාලීන කුලී නිවාස — සෑම එකක්ම පළ කිරීමට පෙර පරීක්ෂා කළ. දුරකථනයෙන් හෝ WhatsApp හරහා ඔවුන් සෘජුවම අමතන්න, නොමිලේ.',
   'typical, from {n} listings': 'සාමාන්‍ය අගය, දැන්වීම් {n}කින්',
   '{n} is offered as a short-term rental.': '{n}ක් කෙටි කාලීන කුලියට දී ඇත.',
   '{n} are offered as short-term rentals.': '{n}ක් කෙටි කාලීන කුලියට දී ඇත.',
   'Typical rent is the median asking rent of the live listings here, shown only where at least three listings share the bedroom count.':
     'සාමාන්‍ය කුලිය යනු මෙහි දැනට ඇති දැන්වීම්වල ඉල්ලන කුලියේ මධ්‍යස්ථ අගයයි. එකම නිදන කාමර ගණනක් ඇති දැන්වීම් අවම වශයෙන් තුනක් ඇත්නම් පමණක් පෙන්වයි.',
+  'Homes for rent in {where}, by type': '{where} හි කුලියට ඇති නිවාස, වර්ගය අනුව',
+  'Houses for rent in {where}': '{where} හි කුලියට ඇති නිවාස',
+  'Annexes for rent in {where}': '{where} හි කුලියට ඇති ඇනෙක්ස්',
+  'Apartments for rent in {where}': '{where} හි කුලියට ඇති මහල් නිවාස',
+  'Studios for rent in {where}': '{where} හි කුලියට ඇති ස්ටූඩියෝ',
+  'Rooms for rent in {where}': '{where} හි කුලියට ඇති කාමර',
+  'Boarding places in {where}': '{where} හි බෝඩිං ස්ථාන',
+  '{beds}-bedroom houses': 'නිදන කාමර {beds} නිවාස',
+  '{beds}-bedroom annexes': 'නිදන කාමර {beds} ඇනෙක්ස්',
+  '{beds}-bedroom apartments': 'නිදන කාමර {beds} මහල් නිවාස',
+  '{n} listed now': 'දැනට දැන්වීම් {n}ක්',
+  'about {rent} a month': 'මසකට {rent} පමණ',
   'Rentals in other areas': 'වෙනත් ප්‍රදේශවල කුලී නිවාස',
   '{n}+ rentals available in {where}': '{where} හි කුලී නිවාස {n}+ ඇත',
   '{n} rental available in {where}': '{where} හි කුලී නිවාස {n}ක් ඇත',

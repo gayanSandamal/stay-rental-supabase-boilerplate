@@ -1,4 +1,9 @@
 import { cache } from 'react';
+import {
+  OPENING_CHARS,
+  TYPE_TEXT_PATTERNS,
+  type FilterPropertyType,
+} from '@/lib/listings/property-types';
 import { parseRent } from '@/lib/listings/rent';
 import { cookies } from 'next/headers';
 import { unstable_rethrow } from 'next/navigation';
@@ -195,91 +200,34 @@ export async function getUserWithLandlord(userId: number) {
 
   return result;
 }
-export async function getActiveListings(filters?: {
-  // Search & Location
-  search?: string;
-  city?: string;
-  district?: string;
-  locationRadius?: string;
-  latitude?: number;
-  longitude?: number;
-  
-  // Property Type & Size
-  propertyType?: string;
-  bedrooms?: number;
-  bathrooms?: number;
-  minArea?: number;
-  maxArea?: number;
-  
-  // Pricing
-  minPrice?: number;
-  maxPrice?: number;
-  depositMonths?: number;
-  utilitiesIncluded?: boolean;
-  maxServiceCharge?: number;
-  
-  // Power & Water
-  powerBackup?: string;
-  waterSource?: string;
-  minWaterTankSize?: number;
-  
-  // Internet
-  hasFiber?: boolean;
-  fiberISP?: string;
-  
-  // Climate
-  minACUnits?: number;
-  minFans?: number;
-  ventilation?: string;
-  
-  // Security
-  isGated?: boolean;
-  hasGuard?: boolean;
-  hasCCTV?: boolean;
-  hasBurglarBars?: boolean;
-  
-  // Parking & Amenities
-  parking?: boolean;
-  minParkingSpaces?: number;
-  petsAllowed?: boolean;
-  
-  // Lease Terms
-  maxNoticePeriod?: number;
-  isTemporary?: boolean;
+type ActiveListingFilters = Parameters<typeof getActiveListings>[0];
 
-  // Verification
-  verifiedOnly?: boolean;
-  visitedOnly?: boolean;
+/**
+ * What a property type matches: the stored value, or an advert that opens by
+ * naming it. See lib/listings/property-types.ts for why the text counts.
+ */
+function propertyTypeCondition(type: string) {
+  // An annex or boarding place stored as a house is not what "House" means now
+  // that both have their own choice. Judged on the title, which says it plainly.
+  if (type === 'house') {
+    return and(
+      eq(listings.propertyType, 'house'),
+      sql`${listings.title} !~* ${TYPE_TEXT_PATTERNS.annex!}`,
+      sql`${listings.title} !~* ${TYPE_TEXT_PATTERNS.boarding!}`
+    );
+  }
+  const pattern = TYPE_TEXT_PATTERNS[type as FilterPropertyType];
+  if (!pattern) return eq(listings.propertyType, type);
+  return or(
+    eq(listings.propertyType, type),
+    sql`${listings.title} ~* ${pattern}`,
+    sql`left(${listings.description}, ${OPENING_CHARS}::int) ~* ${pattern}`
+  );
+}
 
-  // Exclusive (premium-only listings)
-  excludeExclusive?: boolean; // When true, hide exclusive listings (for free users)
-  sortExclusiveFirst?: boolean; // When true, show exclusive listings first (for premium users)
-  
-  // Sorting
-  sortBy?: string;
-  
-  // Pagination
-  limit?: number;
-  offset?: number;
-
-  /*
-   * Saved-search alerts: the window of listings to consider, by PUBLICATION
-   * time, not creation time.
-   *
-   * This used to be `createdAtSince` against `listings.createdAt`, and it meant
-   * alerts silently skipped every listing that spent time in moderation. A
-   * listing created Monday and approved Thursday is `active` on Thursday, but
-   * its `createdAt` is Monday's — older than the alert cursor — so it was never
-   * matched, ever. `publishedAt` is set when a listing is first published and is
-   * indexed (migration 0005).
-   */
-  publishedSince?: Date;
-  publishedUntil?: Date;
-
-  // Early access: free users don't see listings newer than X hours (Premium sees all)
-  hideNewListingsHours?: number;
-}) {
-  const conditions = [
+/** The WHERE of getActiveListings, shared with countActiveListings so a count can never disagree with the list. */
+function activeListingConditions(filters: ActiveListingFilters) {
+  return [
     eq(listings.status, 'active'),
     // Exclude expired listings (only show if expiresAt is null or in the future)
     or(
@@ -321,9 +269,19 @@ export async function getActiveListings(filters?: {
     filters?.district ? like(listings.district, `%${filters.district}%`) : undefined,
     
     // Property Type & Size
-    filters?.propertyType ? eq(listings.propertyType, filters.propertyType) : undefined,
-    filters?.bedrooms ? eq(listings.bedrooms, filters.bedrooms) : undefined,
-    filters?.bathrooms ? eq(listings.bathrooms, filters.bathrooms) : undefined,
+    filters?.propertyType ? propertyTypeCondition(filters.propertyType) : undefined,
+    // The filter offers "5+", so 5 has to mean five or more.
+    filters?.bedrooms
+      ? filters.bedrooms === 5
+        ? gte(listings.bedrooms, 5)
+        : eq(listings.bedrooms, filters.bedrooms)
+      : undefined,
+    // Likewise "3+".
+    filters?.bathrooms
+      ? filters.bathrooms === 3
+        ? gte(listings.bathrooms, 3)
+        : eq(listings.bathrooms, filters.bathrooms)
+      : undefined,
     filters?.minArea ? gte(listings.areaSqft, filters.minArea) : undefined,
     filters?.maxArea ? lte(listings.areaSqft, filters.maxArea) : undefined,
     
@@ -426,6 +384,102 @@ export async function getActiveListings(filters?: {
         ) <= ${filters.locationRadius}`
       : undefined,
   ].filter(Boolean);
+}
+
+/** How many listings `getActiveListings` would find. One query; ignores limit, offset and sort. */
+export async function countActiveListings(filters: ActiveListingFilters): Promise<number> {
+  const [row] = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(listings)
+    .where(and(...activeListingConditions(filters)));
+  return Number(row?.n ?? 0);
+}
+
+export async function getActiveListings(filters?: {
+  // Search & Location
+  search?: string;
+  city?: string;
+  district?: string;
+  locationRadius?: string;
+  latitude?: number;
+  longitude?: number;
+  
+  // Property Type & Size
+  propertyType?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  minArea?: number;
+  maxArea?: number;
+  
+  // Pricing
+  minPrice?: number;
+  maxPrice?: number;
+  depositMonths?: number;
+  utilitiesIncluded?: boolean;
+  maxServiceCharge?: number;
+  
+  // Power & Water
+  powerBackup?: string;
+  waterSource?: string;
+  minWaterTankSize?: number;
+  
+  // Internet
+  hasFiber?: boolean;
+  fiberISP?: string;
+  
+  // Climate
+  minACUnits?: number;
+  minFans?: number;
+  ventilation?: string;
+  
+  // Security
+  isGated?: boolean;
+  hasGuard?: boolean;
+  hasCCTV?: boolean;
+  hasBurglarBars?: boolean;
+  
+  // Parking & Amenities
+  parking?: boolean;
+  minParkingSpaces?: number;
+  petsAllowed?: boolean;
+  
+  // Lease Terms
+  maxNoticePeriod?: number;
+  isTemporary?: boolean;
+
+  // Verification
+  verifiedOnly?: boolean;
+  visitedOnly?: boolean;
+
+  // Exclusive (premium-only listings)
+  excludeExclusive?: boolean; // When true, hide exclusive listings (for free users)
+  sortExclusiveFirst?: boolean; // When true, show exclusive listings first (for premium users)
+  
+  // Sorting
+  sortBy?: string;
+  
+  // Pagination
+  limit?: number;
+  offset?: number;
+
+  /*
+   * Saved-search alerts: the window of listings to consider, by PUBLICATION
+   * time, not creation time.
+   *
+   * This used to be `createdAtSince` against `listings.createdAt`, and it meant
+   * alerts silently skipped every listing that spent time in moderation. A
+   * listing created Monday and approved Thursday is `active` on Thursday, but
+   * its `createdAt` is Monday's — older than the alert cursor — so it was never
+   * matched, ever. `publishedAt` is set when a listing is first published and is
+   * indexed (migration 0005).
+   */
+  publishedSince?: Date;
+  publishedUntil?: Date;
+
+  // Early access: free users don't see listings newer than X hours (Premium sees all)
+  hideNewListingsHours?: number;
+}) {
+  const conditions = activeListingConditions(filters);
 
   // Determine sort order
   // Default: monetization ranking (boosted > plan tier > verified > completeness > newest)
@@ -448,7 +502,8 @@ export async function getActiveListings(filters?: {
         orderByClause = sql`${listings.rentPerMonth} DESC NULLS LAST`;
         break;
       case 'area_desc':
-        orderByClause = desc(listings.areaSqft);
+        // As for price: unstated is not the largest.
+        orderByClause = sql`${listings.areaSqft} DESC NULLS LAST`;
         break;
       case 'area_asc':
         orderByClause = listings.areaSqft;

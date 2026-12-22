@@ -33,13 +33,13 @@ const PROMISES = [
   {
     icon: ShieldCheck,
     title: msg('Totally, 100% free of charge'),
-    text: msg('Listing your property costs nothing — no listing fee, no subscription, and no commission when you find a tenant. Unlimited properties, all free.'),
+    text: msg('Listing your property costs nothing — no listing fee and no subscription. Unlimited properties, all free.'),
     gradient: 'from-teal-600 to-teal-800',
   },
   {
     icon: Eye,
     title: msg('Checked, and we show our work'),
-    text: msg('We verify contact numbers and review listings before they go live — and each listing shows you exactly what was checked.'),
+    text: msg('We review listings before they go live — and each listing shows you exactly what was checked.'),
     gradient: 'from-emerald-600 to-teal-700',
   },
   {

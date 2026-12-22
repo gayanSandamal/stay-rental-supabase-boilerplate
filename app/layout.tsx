@@ -1,7 +1,7 @@
+import './fonts.css';
 import './globals.css';
 import { getSocialProfileUrls } from '@/lib/site-config';
 import type { Metadata, Viewport } from 'next';
-import { Manrope, Noto_Sans_Sinhala } from 'next/font/google';
 import { getUser } from '@/lib/db/queries';
 import { loadFeatureFlags } from '@/lib/feature-flags-store';
 import { SWRConfig } from 'swr';
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   // is evaluated at build time and the flag snapshot is per-instance). It is
   // safe anyway: it claims free listings and free browsing, both of which stay
   // true on every tier — never "the whole platform is free".
-  description: 'Find houses, apartments and rooms for rent in Sri Lanka — short or long term. Free to browse, contact owners and agents, and list. Verified contact numbers.',
+  description: 'Find houses, apartments and rooms for rent in Sri Lanka — short or long term. Free to browse, contact owners and agents, and list.',
   keywords: ['rental', 'Sri Lanka', 'house rent', 'apartment', 'Colombo', 'mid-term rental', 'long-term rental', 'verified rentals', 'free property listing Sri Lanka', 'list property free', 'free rental listings'],
   openGraph: {
     type: 'website',
@@ -95,34 +95,13 @@ export const viewport: Viewport = {
   themeColor: '#062C2B',
 };
 
-const manrope = Manrope({ subsets: ['latin'] });
-
-/*
- * Sinhala glyphs. Manrope has none, so without this Sinhala text falls back to
- * whatever the device has (often a dated or missing font on Android Go phones).
- * `preload: false` + the font's own unicode-range mean the file is only
- * downloaded when Sinhala characters actually render: English visitors pay
- * nothing. It sits in the body stack via --font-sinhala (app/globals.css).
- */
-const notoSinhala = Noto_Sans_Sinhala({
-  subsets: ['sinhala'],
-  weight: ['400', '600', '700'],
-  display: 'swap',
-  preload: false,
-  // No metric-adjusted Arial fallback face: it would have no unicode-range and
-  // so would start catching LATIN glyphs in the body stack, changing how every
-  // English page renders.
-  adjustFontFallback: false,
-  variable: '--font-sinhala',
-});
-
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Easy Rent',
   legalName: LEGAL.entityName,
   url: baseUrl,
-  description: 'Sri Lanka\'s rental platform for short and long-term rentals, with verified contact numbers — free to browse, to contact owners and agents, and to list a property.',
+  description: 'Sri Lanka\'s rental platform for short and long-term rentals — free to browse, to contact owners and agents, and to list a property.',
   contactPoint: {
     '@type': 'ContactPoint',
     email: LEGAL.contactEmail,
@@ -139,7 +118,7 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: 'Easy Rent',
   url: baseUrl,
-  description: 'Find rentals in Sri Lanka with verified contact numbers. Free to browse and free to list.',
+  description: 'Find rentals in Sri Lanka and contact owners and agents directly. Free to browse and free to list.',
   publisher: {
     '@type': 'Organization',
     name: 'Easy Rent',
@@ -182,12 +161,20 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`bg-[#F7F4ED] dark:bg-[#0d1917] text-[#1F2933] dark:text-[#f0ede5] ${manrope.className} ${notoSinhala.variable}`}
+      className="bg-[#F7F4ED] dark:bg-[#0d1917] text-[#1F2933] dark:text-[#f0ede5]"
       // LOCALE_HEAD_SCRIPT may set lang="si" before hydration; that difference
       // is intended, and the shell itself is always the English one.
       suppressHydrationWarning
     >
       <head>
+        {/* Only the face every page paints first. See app/fonts.css. */}
+        <link
+          rel="preload"
+          href="/fonts/manrope-v23-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         {/* Sets <html lang> from the language cookie before first paint, so a
             screen reader and text shaping see Sinhala from the start. */}
         <script dangerouslySetInnerHTML={{ __html: LOCALE_HEAD_SCRIPT }} />

@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ListingsResults } from './listings-results';
 import { ListingsResultsSkeleton } from './listings-results-skeleton';
 import { ActiveFiltersChips } from '@/components/active-filters-chips';
+import { ResultsRegion } from '@/components/search-transition';
 import { ListingsSearchFilter } from '@/components/listings-search-filter';
 import type { Metadata } from 'next';
 import { listingsIndexability } from '@/lib/seo/indexability';
@@ -17,6 +18,10 @@ const PROPERTY_TYPE_LABELS: Record<string, string> = {
   apartment: 'Apartments',
   house: 'Houses',
   room: 'Rooms',
+  annex: 'Annexes',
+  boarding: 'Boarding places',
+  studio: 'Studios',
+  floor: 'Upstairs and ground-floor homes',
 };
 
 
@@ -54,8 +59,8 @@ export async function generateMetadata({
   // landlord KYC and no property has ever been visited. What is true is the
   // verified contact number and the pre-publish checks.
   const description = parts.length > 0
-    ? clampDescription(`Rentals ${parts.join(' ')} in Sri Lanka with verified contact numbers. Contact the owner or their agent directly — free to browse and free to contact.`)
-    : 'Apartments, houses and rooms for rent in Sri Lanka with verified contact numbers. Contact owners and agents directly — free to browse and free to contact.';
+    ? clampDescription(`Rentals ${parts.join(' ')} in Sri Lanka. Contact the owner or their agent directly — free to browse and free to contact.`)
+    : 'Apartments, houses and rooms for rent in Sri Lanka. Contact owners and agents directly — free to browse and free to contact.';
 
   /*
    * The canonical used to be built FROM the query string, which made every
@@ -136,7 +141,7 @@ export default function ListingsPage(props: {
                 <Tr>Houses &amp; Apartments for Rent in Sri Lanka</Tr>
               </h1>
               <p className="text-sm text-gray-600">
-                <Tr>Verified contact numbers, owners and agents.</Tr>{' '}
+                <Tr>Contact owners and agents directly.</Tr>{' '}
                 <span className="hidden sm:inline">
                   <Tr>Filter by power backup, water source, fibre and deposit months.</Tr>
                 </span>
@@ -162,9 +167,11 @@ export default function ListingsPage(props: {
         </Suspense>
 
         {/* Everything that needs the DB or the signed-in user. */}
-        <Suspense fallback={<ListingsResultsSkeleton />}>
-          <ListingsResults searchParams={props.searchParams} />
-        </Suspense>
+        <ResultsRegion skeleton={<ListingsResultsSkeleton />}>
+          <Suspense fallback={<ListingsResultsSkeleton />}>
+            <ListingsResults searchParams={props.searchParams} />
+          </Suspense>
+        </ResultsRegion>
       </div>
     </main>
   );

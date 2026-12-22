@@ -55,7 +55,7 @@ const benefits = [
     icon: Sparkles,
     title: msg('Totally, 100% Free of Charge'),
     description:
-      msg('No listing fee, no subscription, no commission when you find a tenant. List one property or fifty — the price is the same, and the price is nothing.'),
+      msg('No listing fee and no subscription. List one property or fifty — the price is the same, and the price is nothing.'),
     tag: msg('100% Free'),
     gradient: 'from-emerald-500 to-teal-700',
     tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -94,7 +94,7 @@ const benefits = [
     icon: Users,
     title: msg('Dedicated Ops Support'),
     description:
-      msg('Our ops team verifies your contact number, checks your listing, and publishes it. You handle tenant contact directly.'),
+      msg('Our ops team checks your listing and publishes it. You handle tenant contact directly.'),
     tag: msg('Verification'),
     gradient: 'from-amber-500 to-amber-700',
     tagColor: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -110,9 +110,9 @@ const benefits = [
   },
   {
     icon: Phone,
-    title: msg('Verified Contact Numbers'),
+    title: msg('A Badge for Verified Numbers'),
     description:
-      msg('Only platform-verified phone numbers are shown to tenants, reducing spam and ensuring real communication.'),
+      msg('Verify your number over WhatsApp and your listing shows a badge, so tenants know they are calling the right person.'),
     tag: msg('No Spam'),
     gradient: 'from-teal-700 to-teal-900',
     tagColor: 'bg-teal-50 text-teal-800 border-teal-200',
@@ -149,7 +149,7 @@ function buildBenefits(viewCountsEnabled: boolean, fullyFree: boolean) {
           ...b,
           title: msg('Free, Unlimited Listings'),
           description:
-            msg('No listing fee and no commission when you find a tenant. List one property or fifty. Paid visibility is optional and never required to publish.'),
+            msg('No listing fee. List one property or fifty. Paid visibility is optional and never required to publish.'),
           tag: msg('Free to List'),
         }
       : b,
@@ -186,9 +186,9 @@ const restOfSteps = [
   },
   {
     number: '3',
-    title: msg('We Verify & Publish'),
+    title: msg('We Review & Publish'),
     description:
-      msg('Our ops team reviews your listing, verifies your contact number, and publishes it.'),
+      msg('Our ops team reviews your listing and publishes it.'),
   },
   {
     number: '4',
@@ -204,7 +204,7 @@ function buildFaqs(conciergeAvailable: boolean, viewCountsEnabled: boolean) {
   const faqs: { q: string; a: string }[] = [
     {
       q: msg('Is it really free?'),
-      a: msg('Yes — totally, 100% free of charge. No listing fee, no subscription, no commission when you find a tenant, and no charge when a tenant calls you. There is no card to enter and no trial to cancel.'),
+      a: msg('Yes — totally, 100% free of charge. No listing fee, no subscription, and no charge when a tenant calls you. There is no card to enter and no trial to cancel.'),
     },
     {
       q: msg('Do I need professional photos?'),
@@ -214,11 +214,11 @@ function buildFaqs(conciergeAvailable: boolean, viewCountsEnabled: boolean) {
     },
     {
       q: msg('Who talks to the tenants?'),
-      a: msg('You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant, and we take no commission when you let your property.'),
+      a: msg('You do, directly. Your phone number and WhatsApp appear on the listing — we do not sit between you and a tenant.'),
     },
     {
       q: msg('I already posted on ikman or Facebook. Why list here too?'),
-      a: msg('Because it costs you absolutely nothing to also be here, and it reaches renters who want reviewed listings with verified contact numbers. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.'),
+      a: msg('Because it costs you absolutely nothing to also be here, and it reaches renters who want reviewed listings. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.'),
     },
     {
       q: msg('How long until my listing goes live?'),
@@ -323,7 +323,7 @@ export default async function ListYourPropertyPage() {
             <p className="text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed mb-4">
               <Tr>
                 {founding
-                  ? 'Reviewed listings, and tenants contact you directly. No listing fee and no commission.'
+                  ? 'Reviewed listings, and tenants contact you directly. No listing fee.'
                   : 'Reach tenants looking for mid-to-long-term rentals in Sri Lanka. Hassle-free management.'}
               </Tr>
             </p>

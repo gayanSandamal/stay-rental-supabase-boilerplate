@@ -10,13 +10,14 @@ export const home: Record<string, string> = {
   'Reviewed before going live': 'පළ කිරීමට පෙර පරීක්ෂා කළ',
   Direct: 'කෙලින්ම',
   'Owner Contact': 'හිමිකරු සම්බන්ධතා',
-  'Phone & WhatsApp, verified': 'දුරකථන හා WhatsApp, තහවුරු කළ',
-  'To list and to rent — no fees, no commission':
-    'දැන්වීම් පළ කිරීමට හා කුලියට ගැනීමට — ගාස්තු නැත, කොමිස් නැත',
+  'By phone or WhatsApp':
+    'දුරකථනයෙන් හෝ WhatsApp හරහා',
+  'To list and to rent — no fees':
+    'දැන්වීම් පළ කිරීමට හා කුලියට ගැනීමට — ගාස්තු නැත',
   Free: 'නොමිලේ',
   'Free of Charge': 'නොමිලේ',
   'To List': 'දැන්වීම් පළ කිරීමට',
-  'No listing fees, no commission': 'දැන්වීම් ගාස්තු නැත, කොමිස් නැත',
+  'No listing fees': 'දැන්වීම් ගාස්තු නැත',
 
   // ── Popular areas ───────────────────────────────────────────────────────
   'Houses & apartments for rent by area': 'ප්‍රදේශය අනුව කුලියට ඇති නිවාස සහ මහල් නිවාස',
@@ -35,8 +36,8 @@ export const home: Record<string, string> = {
   'Renting in Sri Lanka has unique challenges. We built every feature to tackle them head-on — and made the whole thing 100% free of charge.':
     'ශ්‍රී ලංකාවේ නිවසක් කුලියට ගැනීමේදී වෙනම ගැටලු තියෙනවා. ඒවාට කෙලින්ම විසඳුම් දෙන්නයි අපි සෑම පහසුකමක්ම නිර්මාණය කළේ — ඒ සියල්ලම 100%ක්ම නොමිලේ.',
   'Reviewed Listings': 'පරීක්ෂා කළ දැන්වීම්',
-  'Contact numbers are verified by WhatsApp, and we review listings and remove those that break our rules. Always view a property before paying anything.':
-    'දුරකථන අංක WhatsApp හරහා තහවුරු කරනවා. දැන්වීම් අපි පරීක්ෂා කර, නීති කඩන ඒවා ඉවත් කරනවා. කිසිම මුදලක් ගෙවීමට පෙර නිවස ගිහින් බලන්න.',
+  'We review listings and remove those that break our rules, and a badge marks contact numbers verified on WhatsApp. Always view a property before paying anything.':
+    'දැන්වීම් අපි පරීක්ෂා කර, නීති කඩන ඒවා ඉවත් කරනවා. WhatsApp හරහා තහවුරු කළ අංකවලට ලාංඡනයක් පෙන්වනවා. කිසිම මුදලක් ගෙවීමට පෙර නිවස ගිහින් බලන්න.',
   Reviewed: 'පරීක්ෂා කළ',
   'Power Resilience Filters': 'විදුලි බැකප් පෙරහන්',
   'Filter by generator, solar, UPS, or utility only. Find properties that match your power needs — crucial for Sri Lanka.':
@@ -55,16 +56,16 @@ export const home: Record<string, string> = {
     'ශ්‍රී ලංකාවේ කුලී නිවාස වෙළඳපොළ සඳහාම මුල සිටම නිර්මාණය කළා. සෑම පෙරහනක්ම, සෑම තොරතුරක්ම, සෑම පහසුකමක්ම මෙරටට ගැළපෙන ලෙස සැලසුම් කළා.',
   'Built for SL': 'ලංකාව වෙනුවෙන්',
   'Direct Contact': 'කෙලින්ම සම්බන්ධ වන්න',
-  'Contact landlords directly via call or WhatsApp. No booking fees, and every contact number is verified.':
-    'ඇමතුමකින් හෝ WhatsApp හරහා හිමිකරුවන් සමඟ කෙලින්ම කතා කරන්න. වෙන්කිරීමේ ගාස්තු නැහැ, සෑම දුරකථන අංකයක්ම තහවුරු කළ එකක්.',
+  'Contact landlords directly via call or WhatsApp. No booking fees.':
+    'ඇමතුමකින් හෝ WhatsApp හරහා හිමිකරුවන් සමඟ කෙලින්ම කතා කරන්න. වෙන්කිරීමේ ගාස්තු නැහැ.',
   'Easy to Use': 'භාවිතයට පහසුයි',
   'Free to List, Free to Rent': 'දැන්වීම් පළ කිරීම නොමිලේ, කුලියට ගැනීමත් නොමිලේ',
   'Browsing, viewing and contacting owners costs nothing, and listing a property is free and unlimited. Optional paid visibility is the only thing we ever charge for.':
     'නිවාස බැලීමට හා හිමිකරුවන් අමතන්න කිසිවක් ගෙවන්න අවශ්‍ය නැහැ. දැන්වීම් පළ කිරීමත් නොමිලේ, සීමාවක් නැතිව. අප මුදල් අය කරන්නේ ඔබ කැමති නම් පමණක් ලබාගන්නා වැඩි ප්‍රචාරණයට පමණයි.',
   'No Listing Fees': 'දැන්වීම් ගාස්තු නැත',
   'Totally, 100% Free of Charge': 'සම්පූර්ණයෙන්ම, 100%ක්ම නොමිලේ',
-  'Not a trial, not a first-month offer. Browse, view and contact owners free — and list unlimited properties free, with no commission when you find a tenant.':
-    'මෙය අත්හදා බැලීමක් හෝ පළමු මාසයේ දීමනාවක් නොවේ. නිවාස බලන්න, හිමිකරුවන් අමතන්න — නොමිලේ. ඕනෑම තරම් නිවාස නොමිලේ පළ කරන්න; කුලීකරුවෙක් ලැබුණත් කොමිස් නැහැ.',
+  'Not a trial, not a first-month offer. Browse, view and contact owners and agents free — and list unlimited properties free.':
+    'මෙය අත්හදා බැලීමක් හෝ පළමු මාසයේ දීමනාවක් නොවේ. නිවාස බලන්න, හිමිකරුවන් සහ නියෝජිතයන් අමතන්න — නොමිලේ. ඕනෑම තරම් නිවාස නොමිලේ පළ කරන්න.',
   '100% Free': '100% නොමිලේ',
 
   // ── How it works ────────────────────────────────────────────────────────
@@ -83,8 +84,8 @@ export const home: Record<string, string> = {
   'Filter by power backup (for outages), water source, and fiber internet (for remote work) — Sri Lanka-specific features that matter when choosing a home.':
     'විදුලි බැකප් (විදුලිය ඇනහිටීම් සඳහා), ජල ප්‍රභවය සහ ෆයිබර් අන්තර්ජාලය (නිවසේ සිට වැඩට) අනුව පෙරන්න — ලංකාවේ නිවසක් තෝරද්දී වැදගත් වන කරුණු.',
   'Contact the Owner': 'හිමිකරු අමතන්න',
-  'Call the owner directly or message them on WhatsApp. No sign-in and no charge — not to you, and not to them.':
-    'හිමිකරුට කෙලින්ම කතා කරන්න, නැත්නම් WhatsApp පණිවිඩයක් යවන්න. පිවිසීමක් අවශ්‍ය නැහැ, ගාස්තුවකුත් නැහැ — ඔබටත් නැහැ, ඔවුන්ටත් නැහැ.',
+  'Call the owner or agent directly, or message them on WhatsApp. No sign-in, and nothing to pay Easy Rent.':
+    'හිමිකරුට හෝ නියෝජිතයාට කෙලින්ම කතා කරන්න, නැත්නම් WhatsApp පණිවිඩයක් යවන්න. පිවිසීමක් අවශ්‍ය නැහැ, Easy Rent වෙත ගෙවන්න දෙයකුත් නැහැ.',
   'Move Into Your Home': 'ඔබේ නිවසට පදිංචියට යන්න',
   "Finalise the rental agreement and move in. We're here every step of the way — from first search to first night.":
     'කුලී ගිවිසුම අවසන් කර පදිංචියට යන්න. පළමු සෙවීමේ සිට පළමු රාත්‍රිය දක්වා සෑම පියවරකදීම අපි ඔබ සමඟයි.',
@@ -99,9 +100,9 @@ export const home: Record<string, string> = {
   'No listing fee': 'දැන්වීම් ගාස්තු නැත',
   'Post your property without paying a rupee. Not a trial, not a first-month offer — free of charge.':
     'රුපියලක්වත් නොගෙවා ඔබේ නිවස පළ කරන්න. අත්හදා බැලීමක් හෝ පළමු මාසයේ දීමනාවක් නොවේ — සම්පූර්ණයෙන්ම නොමිලේ.',
-  'No commission': 'කොමිස් නැත',
-  'Find a tenant and keep every rupee of the rent. We take no cut, ever, at any point.':
-    'කුලීකරුවෙක් සොයාගෙන කුලියේ සෑම රුපියලක්ම ඔබටම තබාගන්න. අපි කිසිම අවස්ථාවක කිසිම කොටසක් ගන්නේ නැහැ.',
+  'Your own number': 'ඔබේම අංකය',
+  'Tenants call or WhatsApp you on your own number. We never sit in the middle of the conversation.':
+    'කුලීකරුවන් ඔබේම අංකයට කතා කරයි, නැත්නම් WhatsApp කරයි. ඔබේ සංවාදය අතරමැදින් අපි කිසිදා නැහැ.',
   'No limits': 'සීමා නැත',
   'List one property or fifty. Unlimited active listings, still 100% free of charge.':
     'එක නිවසක් හෝ පනහක් පළ කරන්න. ඕනෑම තරම් සක්‍රිය දැන්වීම් — තවමත් 100%ක්ම නොමිලේ.',
@@ -160,14 +161,14 @@ export const home: Record<string, string> = {
   'List Your Property With <g>Easy Rent</g>': '<g>Easy Rent</g> හි ඔබේ නිවස පළ කරන්න',
   'Post unlimited properties free. Need more visibility? Boost from LKR 250.':
     'ඕනෑම තරම් නිවාස නොමිලේ පළ කරන්න. තවත් ප්‍රචාරණයක් අවශ්‍යද? LKR 250 සිට Boost කරන්න.',
-  'Post unlimited properties, totally free of charge. No listing fee, no commission, no subscription.':
-    'ඕනෑම තරම් නිවාස සම්පූර්ණයෙන්ම නොමිලේ පළ කරන්න. දැන්වීම් ගාස්තු නැහැ, කොමිස් නැහැ, මාසික ගාස්තු නැහැ.',
+  'Post unlimited properties, totally free of charge. No listing fee, no subscription.':
+    'ඕනෑම තරම් නිවාස සම්පූර්ණයෙන්ම නොමිලේ පළ කරන්න. දැන්වීම් ගාස්තු නැහැ, මාසික ගාස්තු නැහැ.',
   'Direct Tenant Contact': 'කුලීකරුවන් ඔබව කෙලින්ම අමතයි',
   'Your contact numbers are shown on listings. Tenants call or WhatsApp you directly.':
     'ඔබේ දුරකථන අංක දැන්වීමේ පෙන්වනවා. කුලීකරුවන් ඔබට කෙලින්ම කතා කරයි, නැත්නම් WhatsApp කරයි.',
   'Ops Verification': 'අපේ කණ්ඩායමේ පරීක්ෂාව',
-  'Our team reviews your listing and verifies your contact number before it goes live. You handle tenant contact directly.':
-    'දැන්වීම පළ වීමට පෙර අපේ කණ්ඩායම එය පරීක්ෂා කර, ඔබේ දුරකථන අංකය තහවුරු කරනවා. කුලීකරුවන් සමඟ කතාබහ ඔබම කෙලින්ම කරනවා.',
+  'Our team reviews your listing before it goes live. You handle tenant contact directly.':
+    'දැන්වීම පළ වීමට පෙර අපේ කණ්ඩායම එය පරීක්ෂා කරනවා. කුලීකරුවන් සමඟ කතාබහ ඔබම කෙලින්ම කරනවා.',
   'See How It’s Doing': 'දැන්වීමේ ප්‍රගතිය බලන්න',
   'Every listing shows a 30-day view graph and a 7-day total — on every plan, including free. Counts start the day you publish. Rent comparisons and contact stats come with the paid plans.':
     'සෑම දැන්වීමකටම දින 30ක නැරඹුම් ප්‍රස්තාරයක් සහ දින 7ක එකතුවක් පෙන්වනවා — නොමිලේ සැලසුම ඇතුළුව සෑම සැලසුමකම. ගණන් කිරීම ආරම්භ වන්නේ ඔබ පළ කරන දිනයේ සිටයි. කුලී සංසන්දන සහ ඇමතුම් සංඛ්‍යාලේඛන ගෙවන සැලසුම් සමඟ ලැබෙනවා.',
@@ -194,11 +195,11 @@ export const home: Record<string, string> = {
     'කුලියට දෙන්න නිවසක් තියෙනවද? ඔබේ පළමු දැන්වීම සකසන්න අපි උදව් කරන්නම් — ඡායාරූප එවන්න, ඉතිරි සියල්ල අපි නොමිලේ බලාගන්නම්.',
   'WhatsApp us your photos': 'ඡායාරූප අපට WhatsApp කරන්න',
   'List your property free': 'ඔබේ නිවස නොමිලේ පළ කරන්න',
-  'Listing your property costs nothing — no listing fee, no subscription, and no commission when you find a tenant. Unlimited properties, all free.':
-    'ඔබේ නිවස පළ කිරීමට කිසිවක් ගෙවන්න අවශ්‍ය නැහැ — දැන්වීම් ගාස්තු නැහැ, මාසික ගාස්තු නැහැ, කුලීකරුවෙක් ලැබුණත් කොමිස් නැහැ. ඕනෑම තරම් නිවාස, සියල්ල නොමිලේ.',
+  'Listing your property costs nothing — no listing fee and no subscription. Unlimited properties, all free.':
+    'ඔබේ නිවස පළ කිරීමට කිසිවක් ගෙවන්න අවශ්‍ය නැහැ — දැන්වීම් ගාස්තු නැහැ, මාසික ගාස්තු නැහැ. ඕනෑම තරම් නිවාස, සියල්ල නොමිලේ.',
   'Checked, and we show our work': 'පරීක්ෂා කළා — පරීක්ෂා කළ දේ අපි පෙන්වනවා',
-  'We verify contact numbers and review listings before they go live — and each listing shows you exactly what was checked.':
-    'දැන්වීම් පළ වීමට පෙර අපි දුරකථන අංක තහවුරු කර දැන්වීම් පරීක්ෂා කරනවා — පරීක්ෂා කළේ මොනවාද කියා සෑම දැන්වීමකම පැහැදිලිව පෙන්වනවා.',
+  'We review listings before they go live — and each listing shows you exactly what was checked.':
+    'දැන්වීම් පළ වීමට පෙර අපි ඒවා පරීක්ෂා කරනවා — පරීක්ෂා කළේ මොනවාද කියා සෑම දැන්වීමකම පැහැදිලිව පෙන්වනවා.',
   'Direct to your phone': 'කෙලින්ම ඔබේ දුරකථනයට',
   'Tenants reach you directly by phone or WhatsApp, with no booking fees.':
     'කුලීකරුවන් ඇමතුමකින් හෝ WhatsApp හරහා ඔබව කෙලින්ම සම්බන්ධ කරගන්නවා — වෙන්කිරීමේ ගාස්තු නැහැ.',

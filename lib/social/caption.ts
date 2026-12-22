@@ -43,6 +43,8 @@ export interface CaptionListing {
 /** Instagram's documented ceilings. */
 export const IG_CAPTION_MAX = 2_200;
 export const IG_HASHTAG_MAX = 30;
+/** The TikTok app refuses to publish a post with more (seen 2026-12-22). */
+export const TIKTOK_HASHTAG_MAX = 5;
 /** TikTok's title field is short; the body goes in the description. */
 export const TIKTOK_TITLE_MAX = 90;
 /** Facebook allows far more than we would ever write. */
@@ -213,7 +215,7 @@ export function buildTikTokCaption(listing: CaptionListing, opts: BuildOptions):
   lines.push('');
   lines.push(`👉 ${opts.baseUrl}/listings/${listing.id}`);
   lines.push('');
-  lines.push(hashtagsFor(listing).join(' '));
+  lines.push(hashtagsFor(listing).slice(0, TIKTOK_HASHTAG_MAX).join(' '));
   return lines.join('\n');
 }
 

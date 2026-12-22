@@ -1,3 +1,4 @@
+import { propertyTypeLabel } from '@/lib/listings/property-types';
 import { rentLabel } from '@/lib/listings/rent';
 import { publisherDisplayName } from '@/lib/publisher-name';
 import { importOriginFor } from '@/lib/imports/origin';
@@ -245,7 +246,7 @@ export default async function ListingEditPage({
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-gray-600">
                   <div className="flex items-center">
                     <Home className="h-5 w-5 mr-2" />
-                    {listing.propertyType ? <Tr>{listing.propertyType.charAt(0).toUpperCase() + listing.propertyType.slice(1)}</Tr> : 'N/A'}
+                    {listing.propertyType ? <Tr>{propertyTypeLabel(listing.propertyType)}</Tr> : 'N/A'}
                   </div>
                   <div className="flex items-center">
                     <Bed className="h-5 w-5 mr-2" />

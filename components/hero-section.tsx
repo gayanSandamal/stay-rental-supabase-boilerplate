@@ -84,7 +84,7 @@ export function HeroSection({
       <FloatingCard
         icon={ShieldCheck}
         label={tr('Every listing')}
-        value={tr('Contacts verified')}
+        value={tr('Reviewed')}
         className="top-[22%] left-[6%] animate-float-slow"
         />
       {/* No promise or count we cannot stand behind. "List Free, Forever" was a
@@ -150,25 +150,25 @@ export function HeroSection({
         {/* 3 · Subtitle */}
         <p className="text-center text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed mb-6">
           {/* Was "verified landlords, no scams" — no landlord has ever been
-              KYC-verified (there is no document or ID upload anywhere). What is
-              verified is the CONTACT NUMBER, by WhatsApp OTP.
+              KYC-verified (there is no document or ID upload anywhere).
+              Then "verified contact numbers" — on 2026-12-22 three of 238 live
+              listings had one. The badge on a listing says it where it is true.
 
               Was also "Affordable rentals" — which invites a price comparison
               we do not need to win. Nothing here costs money. */}
           <Tr
             classes={{
               free: 'text-amber-300 font-semibold',
-              verified: 'text-teal-300 font-semibold',
             }}
           >
-            {'Search, browse and contact owners <free>free of charge</free>. Mid- to long-term — <verified>verified</verified> contact numbers, straight from the owner.'}
+            {'Search, browse and contact owners <free>free of charge</free>. Short or long term, by phone or WhatsApp.'}
           </Tr>
         </p>
 
         {/* 3b · The promise, spelled out. Renters assume a catch on a free
             platform; naming the three things we do not charge for removes it. */}
         <p className="text-center text-sm sm:text-base text-teal-200/90 max-w-xl mx-auto mb-10 font-medium">
-          {tr(fullyFree ? 'No listing fees, no commission, no subscription.' : 'Listing is free and unlimited. Pay only if you want extra visibility.')}
+          {tr(fullyFree ? 'No listing fees and no subscription.' : 'Listing is free and unlimited. Pay only if you want extra visibility.')}
         </p>
 
         {/* 4 · Search bar with breathing glow */}

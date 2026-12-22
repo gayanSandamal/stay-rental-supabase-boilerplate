@@ -26,7 +26,7 @@ const STEPS = [
     // old copy ("Sign in to see verified contact numbers") described a gate
     // that does not exist and asked for a signup the product does not need.
     description:
-      msg('Call the owner directly or message them on WhatsApp. No sign-in and no charge — not to you, and not to them.'),
+      msg('Call the owner or agent directly, or message them on WhatsApp. No sign-in, and nothing to pay Easy Rent.'),
     gradient: 'from-amber-500 to-amber-700',
     ringColor: 'ring-amber-400/40',
     accentBg: 'bg-amber-500',

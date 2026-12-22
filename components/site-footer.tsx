@@ -57,8 +57,8 @@ function ctaText(founding: boolean, landlord: boolean, pricingEnabled: boolean):
         : msg('List as a founding landlord — totally, 100% free of charge. Tenants call or WhatsApp you directly.');
     }
     return pricingEnabled
-      ? msg('We verify contact numbers and check listings, and every listing shows you what was checked.')
-      : msg('We verify contact numbers and check listings, and every listing shows you what was checked. Browsing and contacting owners is 100% free of charge.');
+      ? msg('We check listings before they go live, and every listing shows you what was checked.')
+      : msg('We check listings before they go live, and every listing shows you what was checked. Browsing and contacting owners is 100% free of charge.');
   }
   if (landlord) {
     return pricingEnabled
@@ -66,8 +66,8 @@ function ctaText(founding: boolean, landlord: boolean, pricingEnabled: boolean):
       : msg('Manage your listings in one place and let qualified tenants contact you directly — 100% free of charge.');
   }
   return pricingEnabled
-    ? msg('Find checked mid- to long-term rentals and deal with the owner directly.')
-    : msg('Find checked mid- to long-term rentals and deal with the owner directly, 100% free of charge.');
+    ? msg('Find checked mid- to long-term rentals and contact owners and agents directly.')
+    : msg('Find checked mid- to long-term rentals and contact owners and agents directly, 100% free of charge.');
 }
 
 type FooterVariant = 'default' | 'landlord';
@@ -184,8 +184,8 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
             <p className="text-slate-400 text-sm leading-relaxed mb-5 max-w-xs">
               <Tr>
                 {pricingEnabled
-                  ? 'Sri Lanka’s platform for mid- to long-term rentals. Free to list. Deal with the owner directly.'
-                  : 'Sri Lanka’s 100% free platform for mid- to long-term rentals. Deal with the owner directly.'}
+                  ? 'Sri Lanka’s platform for mid- to long-term rentals. Free to list. Contact owners and agents directly.'
+                  : 'Sri Lanka’s 100% free platform for mid- to long-term rentals. Contact owners and agents directly.'}
               </Tr>
             </p>
             {!pricingEnabled && (
@@ -198,7 +198,7 @@ export async function SiteFooter({ variant = 'default' }: SiteFooterProps) {
                 — verification is per-listing and shown on the listing itself. */}
             <div className="flex items-center gap-2 text-xs text-emerald-400 mb-2">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span><Tr>{'Contact numbers verified'}</Tr></span>
+              <span><Tr>{'Listings reviewed'}</Tr></span>
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <Mail className="h-3.5 w-3.5" />

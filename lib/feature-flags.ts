@@ -176,6 +176,14 @@ export const featureFlagDefaults = {
   // Facebook Groups have NO API — Meta removed it 2024-04-22. This only
   // controls whether ops get a paste-ready draft to post by hand.
   socialDraftFacebookGroup: true,
+  // Twice-daily area roundup (lib/social/area-posts): a 4-listing collage to
+  // the Facebook Page and Instagram at 06:30 and 17:30 Colombo time. OFF until
+  // migration 0070 is applied and the first slot is checked by hand.
+  enableAreaSocialPosts: false,
+  // Also send each roundup to the TikTok inbox as a draft, which the owner
+  // finishes and posts from their phone. OFF until migration 0072 is applied
+  // and TikTok has been reconnected, which is what grants `video.upload`.
+  areaPostTikTokDrafts: false,
 
   // Print "Website views / Facebook views / …" on the public listing page, to
   // everyone. ON by default — it is the visible half of the reach a landlord
@@ -636,6 +644,22 @@ export const featureFlagMeta: Record<FeatureFlag, FeatureFlagMeta> = {
     label: '— post to TikTok',
     description:
       'Sub-switch: publish the photos as a TikTok photo post. Leave OFF until TikTok has audited the app — an unaudited client can only post privately (SELF_ONLY), so posts are invisible and the daily creator cap is spent for nothing. No delete endpoint either.',
+    group: 'Platform',
+    appWide: true,
+    public: false,
+  },
+  enableAreaSocialPosts: {
+    label: 'Area roundup posts',
+    description:
+      'Twice a day (06:30 and 17:30 Colombo time) post a collage of four homes in one area to the Easy Rent Facebook Page and Instagram, rotating through six Colombo-suburb areas. Respects the Facebook Page and Instagram sub-switches above. Includes listings whose owner has not confirmed them — the roundup is Easy Rent advertising its own marketplace, not posting a landlord\'s advert on their behalf.',
+    group: 'Platform',
+    appWide: true,
+    public: false,
+  },
+  areaPostTikTokDrafts: {
+    label: '— TikTok drafts for area roundups',
+    description:
+      'Send each area roundup to the TikTok inbox as a draft at the same times; someone opens the notification in the TikTok app, picks a sound and posts it. Press Connect TikTok in Back Office → Social first, so TikTok grants the upload permission. Not affected by the TikTok sub-switch above, which is for direct posts.',
     group: 'Platform',
     appWide: true,
     public: false,

@@ -110,7 +110,7 @@ export default async function ConsentPreviewPage({
       <div className="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
         <p className="font-semibold text-gray-900"><Tr>What listing on Easy Rent means</Tr></p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li><Tr>Tenants contact you directly on your own number. We never take a commission.</Tr></li>
+          <li><Tr>Tenants contact you directly on your own number.</Tr></li>
           <li>
             <Tr>We may also share it on Easy Rent’s Facebook, Instagram and TikTok pages. Your
             phone number is never shown in those posts.</Tr>

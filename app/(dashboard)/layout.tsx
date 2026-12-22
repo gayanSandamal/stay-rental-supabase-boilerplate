@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { Suspense, useState, useEffect, useRef, type FormEvent } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { Home, List, MapPin, PlusCircle, BookOpen, Menu, Search, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { SearchTransitionProvider, useSearchTransition } from '@/components/search-transition';
+import { Home, List, MapPin, PlusCircle, BookOpen, Loader2, Menu, Search, X } from 'lucide-react';
 import { UserMenu } from '@/components/user-menu';
 import { NotificationCenter } from '@/components/notification-center';
 import { EmailUnverifiedBanner } from '@/components/email-unverified-banner';
@@ -35,7 +36,7 @@ function HeaderSearch({
   onDone?: () => void;
   className?: string;
 }) {
-  const router = useRouter();
+  const { isPending, navigate } = useSearchTransition();
   const pathname = usePathname();
   const tr = useTr();
   const [q, setQ] = useState('');
@@ -44,7 +45,9 @@ function HeaderSearch({
     e.preventDefault();
     const term = q.trim();
     pushEvent({ event: 'header_search', from_page: pathname ?? '' });
-    router.push(term ? `/listings?search=${encodeURIComponent(term)}` : '/listings');
+    navigate(term ? `/listings?search=${encodeURIComponent(term)}` : '/listings');
+    // Puts the phone keyboard away, so the results are visible.
+    (document.activeElement as HTMLElement | null)?.blur();
     setQ('');
     onDone?.();
   }
@@ -52,7 +55,11 @@ function HeaderSearch({
   return (
     <form role="search" onSubmit={onSubmit} className={className}>
       <label className="flex items-center gap-2 rounded-full bg-slate-100 px-4 h-10 focus-within:ring-2 focus-within:ring-teal-700">
-        <Search className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
+        {isPending ? (
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-teal-700" aria-hidden="true" />
+        ) : (
+          <Search className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
+        )}
         <span className="sr-only">{tr('Search rentals')}</span>
         <input
           type="search"
@@ -148,7 +155,7 @@ function Header() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 h-16">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <EasyRentMark
@@ -192,7 +199,7 @@ function Header() {
           </nav>
 
           {/* Right side */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-0.5 sm:gap-3">
             <HeaderSearch className="hidden xl:block w-56" />
             {/* Phones get the switcher inside the menu instead: the header row
                 is already full there. */}
@@ -281,10 +288,12 @@ function Header() {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <section className="flex flex-col min-h-screen">
-      <Header />
-      <EmailUnverifiedBanner />
-      {children}
-    </section>
+    <SearchTransitionProvider>
+      <section className="flex flex-col min-h-screen">
+        <Header />
+        <EmailUnverifiedBanner />
+        {children}
+      </section>
+    </SearchTransitionProvider>
   );
 }

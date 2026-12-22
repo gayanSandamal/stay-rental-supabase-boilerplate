@@ -55,19 +55,18 @@ export const common: Record<string, string> = {
   // ── Free-of-charge copy (mirrors lib/free-copy.ts) ──────────────────────
   '100% Free of Charge': 'සම්පූර්ණයෙන්ම නොමිලේ',
   'Free to List': 'නොමිලේ පළ කළ හැක',
-  'No listing fees, no commission, no subscription.':
-    'දැන්වීම් ගාස්තු නැත. කොමිස් නැත. මාසික ගාස්තු නැත.',
+  'No listing fees and no subscription.':
+    'දැන්වීම් ගාස්තු නැත. මාසික ගාස්තු නැත.',
   'Listing is free and unlimited. Pay only if you want extra visibility.':
     'දැන්වීම් පළ කිරීම නොමිලේ, ඕනෑ තරම් පළ කළ හැක. මුදල් ගෙවන්නේ දැන්වීම වැඩි දෙනෙකුට පෙන්වීමට අවශ්‍ය නම් පමණයි.',
   'Browsing, searching and contacting owners is 100% free of charge.':
     'දැන්වීම් බැලීම, සෙවීම සහ හිමිකරුවන් ඇමතීම සම්පූර්ණයෙන්ම නොමිලේ.',
-  'Listing your property is free and unlimited, with no commission when you find a tenant.':
-    'ඔබේ දේපළ පළ කිරීම නොමිලේ, ඕනෑ තරම් පළ කළ හැක. කුලීකරුවෙකු ලැබුණත් කොමිස් අය කරන්නේ නැත.',
+  'Listing your property is free and unlimited.':
+    'ඔබේ දේපළ පළ කිරීම නොමිලේ, ඕනෑ තරම් පළ කළ හැක.',
   'Totally, 100% free of charge': 'සම්පූර්ණයෙන්ම නොමිලේ',
 
   // ── Homepage hero ───────────────────────────────────────────────────────
   'Every listing': 'සෑම දැන්වීමකම',
-  'Contacts verified': 'දුරකථන අංක තහවුරු කර ඇත',
   'Renters & landlords': 'කුලීකරුවන්ට සහ හිමිකරුවන්ට',
   '100% free': 'සම්පූර්ණයෙන්ම නොමිලේ',
   'Founding Landlords': 'මුල්ම හිමිකරුවන්ට',
@@ -82,8 +81,8 @@ export const common: Record<string, string> = {
   'Sri Lanka’s #1 Verified Rental Platform': 'ශ්‍රී ලංකාවේ අංක 1 තහවුරු කළ කුලී නිවාස වෙබ් අඩවිය',
   'Find Your Perfect': 'ඔබට ගැළපෙන',
   'Rental in Sri Lanka': 'කුලී නිවස සොයාගන්න',
-  'Search, browse and contact owners <free>free of charge</free>. Mid- to long-term — <verified>verified</verified> contact numbers, straight from the owner.':
-    'කුලී නිවාස සොයන්න, බලන්න, හිමිකරුවන් අමතන්න — <free>සම්පූර්ණයෙන්ම නොමිලේ</free>. මාස කිහිපයක සිට දිගු කාලයක් දක්වා කුලියට — හිමිකරුගෙන්ම ලැබෙන <verified>තහවුරු කළ</verified> දුරකථන අංක සමඟ.',
+  'Search, browse and contact owners <free>free of charge</free>. Short or long term, by phone or WhatsApp.':
+    'කුලී නිවාස සොයන්න, බලන්න, හිමිකරුවන් අමතන්න — <free>සම්පූර්ණයෙන්ම නොමිලේ</free>. මාස කිහිපයක සිට දිගු කාලයක් දක්වා කුලියට — දුරකථනයෙන් හෝ WhatsApp හරහා.',
   'City, area, district…': 'නගරය හෝ ප්‍රදේශය (උදා: Nugegoda)',
   Search: 'සොයන්න',
   'Browse All Listings': 'සියලු දැන්වීම් බලන්න',
@@ -98,23 +97,24 @@ export const common: Record<string, string> = {
     'මුල්ම හිමිකරුවෙකු ලෙස ඔබේ දේපළ පළ කරන්න — සම්පූර්ණයෙන්ම නොමිලේ. කුලීකරුවන් ඔබට කෙලින්ම කෝල් කරයි, නැත්නම් WhatsApp කරයි.',
   'List as a founding landlord — free and unlimited. Tenants call or WhatsApp you directly.':
     'මුල්ම හිමිකරුවෙකු ලෙස ඔබේ දේපළ පළ කරන්න — නොමිලේ, ඕනෑ තරම්. කුලීකරුවන් ඔබට කෙලින්ම කෝල් කරයි, නැත්නම් WhatsApp කරයි.',
-  'We verify contact numbers and check listings, and every listing shows you what was checked. Browsing and contacting owners is 100% free of charge.':
-    'අපි දුරකථන අංක තහවුරු කර දැන්වීම් පරීක්ෂා කරනවා. පරීක්ෂා කළ දේ සෑම දැන්වීමකම ඔබට පෙනේ. දැන්වීම් බැලීම සහ හිමිකරුවන් ඇමතීම සම්පූර්ණයෙන්ම නොමිලේ.',
-  'We verify contact numbers and check listings, and every listing shows you what was checked.':
-    'අපි දුරකථන අංක තහවුරු කර දැන්වීම් පරීක්ෂා කරනවා. පරීක්ෂා කළ දේ සෑම දැන්වීමකම ඔබට පෙනේ.',
+  'We check listings before they go live, and every listing shows you what was checked. Browsing and contacting owners is 100% free of charge.':
+    'දැන්වීම් පළ වීමට පෙර අපි ඒවා පරීක්ෂා කරනවා. පරීක්ෂා කළ දේ සෑම දැන්වීමකම ඔබට පෙනේ. දැන්වීම් බැලීම සහ හිමිකරුවන් ඇමතීම සම්පූර්ණයෙන්ම නොමිලේ.',
+  'We check listings before they go live, and every listing shows you what was checked.':
+    'දැන්වීම් පළ වීමට පෙර අපි ඒවා පරීක්ෂා කරනවා. පරීක්ෂා කළ දේ සෑම දැන්වීමකම ඔබට පෙනේ.',
   'Manage your listings in one place and let qualified tenants contact you directly — 100% free of charge.':
     'ඔබේ සියලු දැන්වීම් එකම තැනකින් කළමනාකරණය කරන්න. සුදුසු කුලීකරුවන් ඔබව කෙලින්ම අමතයි — සම්පූර්ණයෙන්ම නොමිලේ.',
   'Manage your listings in one place and let qualified tenants contact you directly.':
     'ඔබේ සියලු දැන්වීම් එකම තැනකින් කළමනාකරණය කරන්න. සුදුසු කුලීකරුවන් ඔබව කෙලින්ම අමතයි.',
-  'Find checked mid- to long-term rentals and deal with the owner directly, 100% free of charge.':
-    'පරීක්ෂා කළ, දිගු කාලීන කුලී නිවාස සොයාගෙන හිමිකරු සමඟ කෙලින්ම කතා කරන්න — සම්පූර්ණයෙන්ම නොමිලේ.',
-  'Find checked mid- to long-term rentals and deal with the owner directly.':
-    'පරීක්ෂා කළ, දිගු කාලීන කුලී නිවාස සොයාගෙන හිමිකරු සමඟ කෙලින්ම කතා කරන්න.',
-  'Sri Lanka’s 100% free platform for mid- to long-term rentals. Deal with the owner directly.':
-    'දිගු කාලීන කුලී නිවාස සඳහා ශ්‍රී ලංකාවේ සම්පූර්ණයෙන්ම නොමිලේ වෙබ් අඩවිය. හිමිකරු සමඟ කෙලින්ම කතා කරන්න.',
-  'Sri Lanka’s platform for mid- to long-term rentals. Free to list. Deal with the owner directly.':
-    'දිගු කාලීන කුලී නිවාස සඳහා ශ්‍රී ලංකාවේ වෙබ් අඩවිය. දැන්වීම් පළ කිරීම නොමිලේ. හිමිකරු සමඟ කෙලින්ම කතා කරන්න.',
-  'Contact numbers verified': 'දුරකථන අංක තහවුරු කර ඇත',
+  'Find checked mid- to long-term rentals and contact owners and agents directly, 100% free of charge.':
+    'පරීක්ෂා කළ, දිගු කාලීන කුලී නිවාස සොයාගෙන හිමිකරුවන් සහ නියෝජිතයන් සමඟ කෙලින්ම කතා කරන්න — සම්පූර්ණයෙන්ම නොමිලේ.',
+  'Find checked mid- to long-term rentals and contact owners and agents directly.':
+    'පරීක්ෂා කළ, දිගු කාලීන කුලී නිවාස සොයාගෙන හිමිකරුවන් සහ නියෝජිතයන් සමඟ කෙලින්ම කතා කරන්න.',
+  'Sri Lanka’s 100% free platform for mid- to long-term rentals. Contact owners and agents directly.':
+    'දිගු කාලීන කුලී නිවාස සඳහා ශ්‍රී ලංකාවේ සම්පූර්ණයෙන්ම නොමිලේ වෙබ් අඩවිය. හිමිකරුවන් සහ නියෝජිතයන් සමඟ කෙලින්ම කතා කරන්න.',
+  'Sri Lanka’s platform for mid- to long-term rentals. Free to list. Contact owners and agents directly.':
+    'දිගු කාලීන කුලී නිවාස සඳහා ශ්‍රී ලංකාවේ වෙබ් අඩවිය. දැන්වීම් පළ කිරීම නොමිලේ. හිමිකරුවන් සහ නියෝජිතයන් සමඟ කෙලින්ම කතා කරන්න.',
+  'Listings reviewed':
+    'දැන්වීම් පරීක්ෂා කර ඇත',
   Renters: 'කුලීකරුවන්ට',
   Landlords: 'හිමිකරුවන්ට',
   Company: 'Easy Rent ගැන',
