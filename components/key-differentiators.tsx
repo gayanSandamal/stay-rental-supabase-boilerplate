@@ -14,11 +14,12 @@ const FEATURES = [
     // ID. Our ops team cross-checks before publishing." None of that exists —
     // there is no document, ID or deed upload anywhere in the app, and
     // `landlords.kycVerified` is written only by the seed scripts. What DOES
-    // happen: WhatsApp OTP verification of the contact number, automated text
+    // happen: WhatsApp OTP for owners who verify (3 of 238 live listings on
+    // 2026-12-22, so never claim it for all), automated text
     // and image moderation, unverified numbers stripped from descriptions, and
     // an ops review before publishing.
     description:
-      msg('Contact numbers are verified by WhatsApp, and we review listings and remove those that break our rules. Always view a property before paying anything.'),
+      msg('We review listings and remove those that break our rules, and a badge marks contact numbers verified on WhatsApp. Always view a property before paying anything.'),
     tag: msg('Reviewed'),
     gradient: 'from-emerald-600 to-teal-700',
     tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -63,7 +64,7 @@ const FEATURES = [
     icon: Clock,
     title: msg('Direct Contact'),
     description:
-      msg('Contact landlords directly via call or WhatsApp. No booking fees, and every contact number is verified.'),
+      msg('Contact landlords directly via call or WhatsApp. No booking fees.'),
     tag: msg('Easy to Use'),
     gradient: 'from-teal-700 to-teal-900',
     tagColor: 'bg-teal-50 text-teal-800 border-teal-200',

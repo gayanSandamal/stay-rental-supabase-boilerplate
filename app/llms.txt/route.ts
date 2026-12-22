@@ -24,7 +24,7 @@ export async function GET() {
   const lines = [
     '# Easy Rent',
     '',
-    '> Easy Rent (easyrent.lk) is a rental marketplace for Sri Lanka: houses, apartments, annexes and rooms for rent, listed by owners and agents. Every listing shows a verified contact number, and renters call or WhatsApp the owner or agent directly. Browsing, contacting and listing a property are free.',
+    '> Easy Rent (easyrent.lk) is a rental marketplace for Sri Lanka: houses, apartments, annexes and rooms for rent, listed by owners and agents. Renters call or WhatsApp the owner or agent directly, and a badge marks the contact numbers Easy Rent has verified. Browsing, contacting and listing a property are free.',
     '',
     'Prices are in Sri Lankan rupees (LKR) per month. Listings state the deposit (in months of rent), notice period, power backup, water source and internet availability, because those decide a rental in Sri Lanka.',
     '',

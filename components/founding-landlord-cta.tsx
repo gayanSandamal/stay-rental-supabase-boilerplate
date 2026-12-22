@@ -39,7 +39,7 @@ const PROMISES = [
   {
     icon: Eye,
     title: msg('Checked, and we show our work'),
-    text: msg('We verify contact numbers and review listings before they go live — and each listing shows you exactly what was checked.'),
+    text: msg('We review listings before they go live — and each listing shows you exactly what was checked.'),
     gradient: 'from-emerald-600 to-teal-700',
   },
   {

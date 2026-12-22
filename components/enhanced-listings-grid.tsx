@@ -299,8 +299,7 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
                 )}
               </p>
               <p className="text-sm text-slate-600 mb-4">
-                <Tr>Be the first to list it here — free, verified, and tenants contact
-                you directly.</Tr>
+                <Tr>Be the first to list it here — free, and tenants contact you directly.</Tr>
               </p>
               <div className="flex flex-wrap gap-3 sm:justify-center">
                 {quickListEnabled ? (

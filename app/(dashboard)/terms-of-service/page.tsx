@@ -267,8 +267,8 @@ export default async function TermsOfServicePage() {
             resize photos and add our watermark;
           </li>
           <li>
-            remove contact numbers or links from a listing&rsquo;s description, so that renters
-            only see numbers that have been verified as described in section 3;
+            remove links from a listing&rsquo;s description, and contact numbers that have not
+            been verified as described in section 3;
           </li>
           <li>refuse, unpublish, expire or delete any listing; and</li>
           <li>restrict or close any account.</li>

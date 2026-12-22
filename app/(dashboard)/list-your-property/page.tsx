@@ -94,7 +94,7 @@ const benefits = [
     icon: Users,
     title: msg('Dedicated Ops Support'),
     description:
-      msg('Our ops team verifies your contact number, checks your listing, and publishes it. You handle tenant contact directly.'),
+      msg('Our ops team checks your listing and publishes it. You handle tenant contact directly.'),
     tag: msg('Verification'),
     gradient: 'from-amber-500 to-amber-700',
     tagColor: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -110,9 +110,9 @@ const benefits = [
   },
   {
     icon: Phone,
-    title: msg('Verified Contact Numbers'),
+    title: msg('A Badge for Verified Numbers'),
     description:
-      msg('Only platform-verified phone numbers are shown to tenants, reducing spam and ensuring real communication.'),
+      msg('Verify your number over WhatsApp and your listing shows a badge, so tenants know they are calling the right person.'),
     tag: msg('No Spam'),
     gradient: 'from-teal-700 to-teal-900',
     tagColor: 'bg-teal-50 text-teal-800 border-teal-200',
@@ -186,9 +186,9 @@ const restOfSteps = [
   },
   {
     number: '3',
-    title: msg('We Verify & Publish'),
+    title: msg('We Review & Publish'),
     description:
-      msg('Our ops team reviews your listing, verifies your contact number, and publishes it.'),
+      msg('Our ops team reviews your listing and publishes it.'),
   },
   {
     number: '4',
@@ -214,11 +214,11 @@ function buildFaqs(conciergeAvailable: boolean, viewCountsEnabled: boolean) {
     },
     {
       q: msg('Who talks to the tenants?'),
-      a: msg('You do, directly. Your verified phone number and WhatsApp appear on the listing — we do not sit between you and a tenant.'),
+      a: msg('You do, directly. Your phone number and WhatsApp appear on the listing — we do not sit between you and a tenant.'),
     },
     {
       q: msg('I already posted on ikman or Facebook. Why list here too?'),
-      a: msg('Because it costs you absolutely nothing to also be here, and it reaches renters who want reviewed listings with verified contact numbers. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.'),
+      a: msg('Because it costs you absolutely nothing to also be here, and it reaches renters who want reviewed listings. Your listing stays active for 3 months with no daily re-posting, and verification badges make your property stand out.'),
     },
     {
       q: msg('How long until my listing goes live?'),

@@ -67,8 +67,7 @@ export function ForLandlordsSection() {
               {/* "and optionally visits the property" removed — no property
                   visit has ever happened, and nothing records one. */}
               <p className="text-slate-600 text-sm">
-                <Tr>Our team reviews your listing and verifies your contact number
-                before it goes live. You handle tenant contact directly.</Tr>
+                <Tr>Our team reviews your listing before it goes live. You handle tenant contact directly.</Tr>
               </p>
             </div>
             {viewCountsEnabled && (
