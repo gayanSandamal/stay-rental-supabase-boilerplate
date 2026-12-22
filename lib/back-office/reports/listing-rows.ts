@@ -14,6 +14,7 @@ import {
   users,
 } from '@/lib/db/schema';
 import { normalizePhone } from '@/lib/auth/phone-verification';
+import { parseRent } from '@/lib/listings/rent';
 import { publisherDisplayName } from '@/lib/publisher-name';
 import { localPhone } from './csv';
 import { MAX_REPORT_ROWS, type ReportColumn } from './types';
@@ -122,7 +123,8 @@ export function listingCells(row: ListingReportRow, numbers: ContactNumber[] = [
     id: row.id,
     title: row.title,
     city: row.city,
-    rent: Math.round(Number(row.rentPerMonth)),
+    // Null when the advert states no price (0069); Number(null) would say 0.
+    rent: parseRent(row.rentPerMonth),
     ownerName: ownerCell(row),
     ...phoneCells(numbers, row.waPhone),
     listingUrl: `${REPORT_SITE_URL}/listings/${row.id}`,

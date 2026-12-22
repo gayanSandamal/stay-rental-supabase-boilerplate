@@ -72,6 +72,7 @@ describe('import follow-up', () => {
     consentRequestedAt: null,
     notifyOutcome: null,
     listingStatus: null,
+    ownerUnconfirmed: false,
   };
   const step = (over: Partial<typeof base> | Record<string, unknown>) =>
     followUpFor({ ...base, ...over } as typeof base, NOW);
@@ -86,6 +87,7 @@ describe('import follow-up', () => {
     expect(step({ status: 'published', listingStatus: 'active', notifyOutcome: 'dry_run' })).toMatch(/Tell the owner/);
     expect(step({ status: 'published', listingStatus: 'active', notifyOutcome: 'sent' })).toBe('None');
     expect(step({ status: 'published', listingStatus: 'rented' })).toBe('None');
+    expect(step({ status: 'published', listingStatus: 'active', notifyOutcome: 'sent', ownerUnconfirmed: true })).toMatch(/confirm the owner agrees/);
     expect(step({ status: 'discarded' })).toBe('None');
   });
 
@@ -96,9 +98,8 @@ describe('import follow-up', () => {
   });
 
   it('lists what a draft still needs', () => {
-    expect(missingDetails({ title: 'T', city: null, bedrooms: 0, rentPerMonth: null }, null)).toEqual([
+    expect(missingDetails({ title: 'T', city: null, bedrooms: 0 }, null)).toEqual([
       'town',
-      'rent',
       'phone number',
     ]);
   });
@@ -135,7 +136,9 @@ describe('report availability', () => {
 describe('after publishing or discarding', () => {
   it('lands on a blank import form', () => {
     const src = readFileSync('app/(dashboard)/back-office/imports/actions.ts', 'utf8');
-    expect(src.match(/\/new\?published=\$\{id\}/g)).toHaveLength(2);
+    expect(src.match(/\/new\?published=\$\{id\}/g)).toHaveLength(4);
+    // No publish path may leave the operator on the finished draft.
+    expect(src).not.toContain('/${id}?published=1');
     expect(src).toContain('/new?discarded=${id}');
   });
 });
@@ -159,7 +162,7 @@ describe('listing reports', () => {
 
   it('asks only for what is missing', () => {
     const full = {
-      photoCount: 5, description: 'x'.repeat(60), propertyType: 'house', contactCount: 1,
+      photoCount: 5, description: 'x'.repeat(60), propertyType: 'house', contactCount: 1, rentPerMonth: '50000.00',
       bathrooms: 1, areaSqft: 900, waterSource: 'mains', depositMonths: 3, keyMoney: null,
     };
     expect(missingListingDetails(full)).toEqual({ key: [], other: [] });
@@ -167,11 +170,11 @@ describe('listing reports', () => {
     expect(missingListingDetails({ ...full, depositMonths: null, keyMoney: '500000.00' }).other).toEqual([]);
     expect(
       missingListingDetails({
-        ...full, photoCount: 1, description: 'short', propertyType: null, contactCount: 0,
+        ...full, photoCount: 1, description: 'short', rentPerMonth: null, propertyType: null, contactCount: 0,
         bathrooms: null, depositMonths: null,
       })
     ).toEqual({
-      key: ['more photos (has 1)', 'longer description', 'property type', 'contact number'],
+      key: ['more photos (has 1)', 'longer description', 'rent', 'property type', 'contact number'],
       other: ['bathrooms', 'deposit or key money'],
     });
   });

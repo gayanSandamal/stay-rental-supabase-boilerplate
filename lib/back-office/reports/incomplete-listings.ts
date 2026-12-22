@@ -3,6 +3,7 @@ import { and, eq, gt, gte, inArray, isNull, lt, or } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import { listings } from '@/lib/db/schema';
 import { parsePhotos } from '@/lib/images/manifest';
+import { parseRent } from '@/lib/listings/rent';
 import { colomboTimestamp } from './csv';
 import {
   CONTACT_COLUMNS,
@@ -22,6 +23,7 @@ export interface DetailInput {
   description: string | null;
   propertyType: string | null;
   contactCount: number;
+  rentPerMonth: string | null;
   bathrooms: number | null;
   areaSqft: number | null;
   waterSource: string | null;
@@ -38,6 +40,7 @@ export function missingListingDetails(row: DetailInput): { key: string[]; other:
   const length = row.description?.trim().length ?? 0;
   if (length === 0) key.push('description');
   else if (length <= MIN_DESCRIPTION) key.push('longer description');
+  if (parseRent(row.rentPerMonth) === null) key.push('rent');
   if (!row.propertyType) key.push('property type');
   if (row.contactCount === 0) key.push('contact number');
 
@@ -53,7 +56,7 @@ export function missingListingDetails(row: DetailInput): { key: string[]; other:
 export const incompleteListingsReport: ReportDefinition = {
   id: 'incomplete-listings',
   title: 'Incomplete listings',
-  description: `Listings missing photos (under ${MIN_PHOTOS}), a proper description, a property type or a contact number, and what else to ask the owner for on the same call.`,
+  description: `Listings missing photos (under ${MIN_PHOTOS}), a proper description, a rent, a property type or a contact number, and what else to ask the owner for on the same call.`,
   group: 'Listings',
   dateLabel: 'Created',
   views: [
@@ -116,7 +119,12 @@ export const incompleteListingsReport: ReportDefinition = {
       if (!detail) return [];
       const numbers = contacts.get(row.id) ?? [];
       const photoCount = parsePhotos(detail.photos).length;
-      const missing = missingListingDetails({ ...detail, photoCount, contactCount: numbers.length });
+      const missing = missingListingDetails({
+        ...detail,
+        photoCount,
+        contactCount: numbers.length,
+        rentPerMonth: row.rentPerMonth,
+      });
       const wanted =
         view === 'live' ? missing.key.length > 0 : missing.key.length + missing.other.length > 0;
       if (!wanted) return [];

@@ -668,7 +668,7 @@ export async function publishWithoutConsentAction(formData: FormData): Promise<v
     await publishImport(record, user.id);
   } catch (err) {
     if (err instanceof ImportPublishError && err.message.includes('already been published')) {
-      redirect(`${BASE_PATH}/${id}?published=1`);
+      redirect(`${BASE_PATH}/new?published=${id}`);
     }
     console.error('[imports] no-consent publish failed', err);
     redirect(`${BASE_PATH}/${id}?error=no_consent_publish_failed`);
@@ -676,7 +676,7 @@ export async function publishWithoutConsentAction(formData: FormData): Promise<v
 
   revalidatePath(BASE_PATH);
   revalidatePath(`${BASE_PATH}/${id}`);
-  redirect(`${BASE_PATH}/${id}?published=1`);
+  redirect(`${BASE_PATH}/new?published=${id}`);
 }
 
 export async function discardImportAction(formData: FormData): Promise<void> {

@@ -33,6 +33,8 @@ export interface FollowUpInput {
   consentRequestedAt: Date | null;
   notifyOutcome: string | null;
   listingStatus: string | null;
+  /** Staff published without asking, and nobody has agreed since (0069). */
+  ownerUnconfirmed: boolean;
 }
 
 /** The operator's next step for one import. 'None' means nothing is owed. */
@@ -62,6 +64,7 @@ export function followUpFor(row: FollowUpInput, now: Date): string {
       if (row.listingStatus === 'rejected') return 'Listing was rejected - fix it and resubmit';
       if (row.listingStatus === 'expired') return 'Listing expired - ask if it is still available';
       if (row.listingStatus !== 'active') return 'None';
+      if (row.ownerUnconfirmed) return 'Published without consent - confirm the owner agrees';
       if (row.notifyOutcome === 'failed' || row.notifyOutcome === 'dry_run') {
         return 'Tell the owner it is live (our message did not go out)';
       }
@@ -74,14 +77,13 @@ export function followUpFor(row: FollowUpInput, now: Date): string {
 
 /** The same required fields the review screen checks before asking. */
 export function missingDetails(
-  parsed: { title: unknown; city: unknown; bedrooms: unknown; rentPerMonth: unknown },
+  parsed: { title: unknown; city: unknown; bedrooms: unknown },
   ownerPhone: string | null
 ): string[] {
   const missing: string[] = [];
   if (!parsed.title) missing.push('title');
   if (!parsed.city) missing.push('town');
   if (parsed.bedrooms == null) missing.push('bedrooms');
-  if (parsed.rentPerMonth == null) missing.push('rent');
   if (!ownerPhone) missing.push('phone number');
   return missing;
 }
@@ -138,7 +140,7 @@ export const importFollowUpReport: ReportDefinition = {
 
   async load({ view, from, to }) {
     const rows = await db
-      .select({ record: postImports, listingStatus: listings.status, importedBy: users.name })
+      .select({ record: postImports, listingStatus: listings.status, ownerUnconfirmed: listings.ownerUnconfirmed, importedBy: users.name })
       .from(postImports)
       .leftJoin(listings, eq(postImports.listingId, listings.id))
       .leftJoin(users, eq(postImports.importedBy, users.id))
@@ -154,7 +156,7 @@ export const importFollowUpReport: ReportDefinition = {
       .limit(MAX_REPORT_ROWS);
 
     const now = new Date();
-    const out = rows.map(({ record, listingStatus, importedBy }) => {
+    const out = rows.map(({ record, listingStatus, ownerUnconfirmed, importedBy }) => {
       const parsed = parsePayload(record.parsedPayload);
       const extras = parseExtraPhones(record.extraPhones);
       return {
@@ -169,6 +171,7 @@ export const importFollowUpReport: ReportDefinition = {
             consentRequestedAt: record.consentRequestedAt,
             notifyOutcome: record.notifyOutcome,
             listingStatus,
+            ownerUnconfirmed: ownerUnconfirmed ?? false,
           },
           now
         ),
@@ -191,7 +194,9 @@ export const importFollowUpReport: ReportDefinition = {
           ? `Yes (${record.consentSource === 'manual' ? 'confirmed by staff' : 'WhatsApp'}) ${colomboTimestamp(record.consentGrantedAt)}`
           : record.consentRequestedAt
             ? `Asked ${colomboTimestamp(record.consentRequestedAt)} (${record.consentOutcome ?? 'unknown'})`
-            : 'Not asked',
+            : record.consentWaivedAt
+              ? `No - published without asking ${colomboTimestamp(record.consentWaivedAt)}`
+              : 'Not asked',
         notice: record.notifyOutcome ? (NOTICE_LABELS[record.notifyOutcome] ?? record.notifyOutcome) : null,
         listingStatus,
         listingUrl: record.listingId ? `${SITE_URL}/listings/${record.listingId}` : null,
