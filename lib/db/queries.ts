@@ -1,4 +1,9 @@
 import { cache } from 'react';
+import {
+  OPENING_CHARS,
+  TYPE_TEXT_PATTERNS,
+  type FilterPropertyType,
+} from '@/lib/listings/property-types';
 import { parseRent } from '@/lib/listings/rent';
 import { cookies } from 'next/headers';
 import { unstable_rethrow } from 'next/navigation';
@@ -197,6 +202,29 @@ export async function getUserWithLandlord(userId: number) {
 }
 type ActiveListingFilters = Parameters<typeof getActiveListings>[0];
 
+/**
+ * What a property type matches: the stored value, or an advert that opens by
+ * naming it. See lib/listings/property-types.ts for why the text counts.
+ */
+function propertyTypeCondition(type: string) {
+  // An annex or boarding place stored as a house is not what "House" means now
+  // that both have their own choice. Judged on the title, which says it plainly.
+  if (type === 'house') {
+    return and(
+      eq(listings.propertyType, 'house'),
+      sql`${listings.title} !~* ${TYPE_TEXT_PATTERNS.annex!}`,
+      sql`${listings.title} !~* ${TYPE_TEXT_PATTERNS.boarding!}`
+    );
+  }
+  const pattern = TYPE_TEXT_PATTERNS[type as FilterPropertyType];
+  if (!pattern) return eq(listings.propertyType, type);
+  return or(
+    eq(listings.propertyType, type),
+    sql`${listings.title} ~* ${pattern}`,
+    sql`left(${listings.description}, ${OPENING_CHARS}::int) ~* ${pattern}`
+  );
+}
+
 /** The WHERE of getActiveListings, shared with countActiveListings so a count can never disagree with the list. */
 function activeListingConditions(filters: ActiveListingFilters) {
   return [
@@ -241,7 +269,7 @@ function activeListingConditions(filters: ActiveListingFilters) {
     filters?.district ? like(listings.district, `%${filters.district}%`) : undefined,
     
     // Property Type & Size
-    filters?.propertyType ? eq(listings.propertyType, filters.propertyType) : undefined,
+    filters?.propertyType ? propertyTypeCondition(filters.propertyType) : undefined,
     // The filter offers "5+", so 5 has to mean five or more.
     filters?.bedrooms
       ? filters.bedrooms === 5

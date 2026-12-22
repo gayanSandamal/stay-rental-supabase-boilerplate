@@ -1,5 +1,6 @@
 'use client';
 
+import { STORED_TYPE_OPTIONS } from '@/lib/listings/property-types';
 import { useState, useTransition } from 'react';
 import {
   AlertTriangle,
@@ -323,12 +324,22 @@ export function ReviewForm({
                validation message. Mirrored server-side in mergeParsedFromForm. */
             maxLength={200}
           />
-          <Field
-            label="Property type"
-            name="propertyType"
-            defaultValue={parsed.propertyType}
-            placeholder="house / apartment / room"
-          />
+          <div className="space-y-1.5">
+            <Label htmlFor="propertyType">Property type</Label>
+            <select
+              id="propertyType"
+              name="propertyType"
+              defaultValue={parsed.propertyType ?? ''}
+              className="h-9 w-full rounded-md border border-slate-200 bg-transparent px-3 text-sm shadow-xs focus-visible:border-teal-500 focus-visible:outline-none"
+            >
+              <option value="">Not stated</option>
+              {STORED_TYPE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <Field
             label="Town / city"
             name="city"
