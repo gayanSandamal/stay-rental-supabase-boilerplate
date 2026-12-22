@@ -36,6 +36,11 @@ function hashtags(area: RoundupArea): string {
   return [...BASE_TAGS, area.tag].map((t) => `#${t}`).join(' ');
 }
 
+/** TikTok refuses to publish more than 5 hashtags (TIKTOK_HASHTAG_MAX), so the area leads. */
+function tiktokHashtags(area: RoundupArea): string {
+  return [area.tag, 'HouseForRent', 'ගෙවල්කුලියට', 'SriLanka', 'EasyRent'].map((t) => `#${t}`).join(' ');
+}
+
 /** The town's Sinhala name from the gazetteer, or the English one if it has none. */
 export function sinhalaCity(city: string): string {
   if (SINHALA.test(city)) return city;
@@ -145,7 +150,7 @@ export function tiktokCaption(input: CaptionInput): string {
     englishBlock(input, '🔗 Go to easyrent.lk and search the EZR code for photos, details and contact numbers.'),
     moreLines(input),
     closing(),
-    hashtags(input.area),
+    tiktokHashtags(input.area),
   ]
     .filter(Boolean)
     .join('\n\n');

@@ -147,6 +147,12 @@ describe('captions', () => {
     expect(facebookCaption({ ...input, areaUrl: null })).toContain('https://easyrent.lk/listings\n');
   });
 
+  it('gives TikTok at most the 5 hashtags it accepts, the area among them', () => {
+    const tags = tiktokCaption(input).match(/#\S+/g) ?? [];
+    expect(tags.length).toBeLessThanOrEqual(5);
+    expect(tags).toContain(`#${input.area.tag}`);
+  });
+
   it('never makes the claims the business cannot stand behind', () => {
     for (const text of [facebookCaption(input), instagramCaption(input), tiktokCaption(input)]) {
       expect(text).not.toMatch(/commission|broker|direct from owner|100% free|affordable|budget/i);
