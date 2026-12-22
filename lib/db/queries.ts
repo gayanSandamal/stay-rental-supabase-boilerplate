@@ -502,7 +502,8 @@ export async function getActiveListings(filters?: {
         orderByClause = sql`${listings.rentPerMonth} DESC NULLS LAST`;
         break;
       case 'area_desc':
-        orderByClause = desc(listings.areaSqft);
+        // As for price: unstated is not the largest.
+        orderByClause = sql`${listings.areaSqft} DESC NULLS LAST`;
         break;
       case 'area_asc':
         orderByClause = listings.areaSqft;

@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Grid, List, Map, Loader2, ArrowRight } from 'lucide-react';
 import { SaveSearchButton } from '@/components/save-search-button';
+import { SortMenu } from '@/components/sort-menu';
 import { useSearchTransition } from '@/components/search-transition';
 import { useFeatureFlag } from '@/lib/hooks/use-feature-flags';
 import { WhatsAppConciergeButton } from '@/components/whatsapp-concierge-button';
@@ -158,12 +159,13 @@ export function EnhancedListingsGrid({ initialListings, showPublisher = true }: 
           )}
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <SaveSearchButton />
+          <SortMenu />
           <div
             role="group"
             aria-label={tr('Listing layout')}
-            className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white"
+            className="flex shrink-0 items-center border border-gray-300 rounded-lg overflow-hidden bg-white"
           >
             {VIEW_MODES.map(({ mode, label, icon: Icon }) => (
               <Button

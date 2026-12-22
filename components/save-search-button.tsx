@@ -72,7 +72,7 @@ export function SaveSearchButton() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 h-10 sm:h-9 rounded-lg">
           <BookmarkPlus className="h-4 w-4" />
-          <span aria-hidden className="sm:hidden"><Tr>Save</Tr></span>
+          {/* Icon only on a phone, where the sort menu needs the room. */}
           <span className="sr-only sm:not-sr-only"><Tr>Save this search</Tr></span>
         </Button>
       </DialogTrigger>

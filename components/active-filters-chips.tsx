@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { useSearchTransition } from '@/components/search-transition';
 
 import { Tr, useTr } from '@/lib/i18n/client';
-import { msg } from '@/lib/i18n/msg';
+import { withSort } from '@/lib/listings/filter-draft';
 import { propertyTypeLabel } from '@/lib/listings/property-types';
 import { utilityLabel } from '@/lib/listings/display';
 import { TEMPORARY_RENTAL_LABEL } from '@/lib/forms/listing-form-config';
@@ -93,19 +93,6 @@ export function ActiveFiltersChips() {
           return tr('Verified Only');
         case 'visitedOnly':
           return tr('Visited Only');
-        case 'sortBy': {
-          const sortLabels: Record<string, string> = {
-            newest: msg('Newest First'),
-            oldest: msg('Oldest First'),
-            price_asc: msg('Price: Low to High'),
-            price_desc: msg('Price: High to Low'),
-            area_desc: msg('Area: Largest'),
-            area_asc: msg('Area: Smallest'),
-            bedrooms_desc: msg('Bedrooms: Most'),
-            bedrooms_asc: msg('Bedrooms: Least'),
-          };
-          return tr('Sort: {value}', { value: sortLabels[value] ? tr(sortLabels[value]) : value });
-        }
         default:
           return `${key}: ${value}`;
       }
@@ -114,7 +101,8 @@ export function ActiveFiltersChips() {
     // Iterate through all search params
     searchParams.forEach((value, key) => {
       if (key === 'signed_up') return; // UI-only param for success banner
-      if (value && value !== 'newest') { // Exclude default sort
+      if (key === 'sortBy') return; // the sort menu shows it
+      if (value) {
         filters.push({
           key,
           label: getFilterLabel(key, value),
@@ -135,7 +123,8 @@ export function ActiveFiltersChips() {
 
   const clearAllFilters = () => {
     setLeaving('*');
-    navigate('/listings', { replace: true });
+    const qs = withSort(new URLSearchParams(), searchParams.get('sortBy') ?? '');
+    navigate(qs ? `/listings?${qs}` : '/listings', { replace: true });
   };
 
   if (activeFilters.length === 0) {

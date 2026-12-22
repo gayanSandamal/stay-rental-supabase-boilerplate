@@ -57,6 +57,9 @@ import { msg } from '@/lib/i18n/msg';
  * TWO CONFIG FIELDS ARE LEFT OUT because they cannot work: `locationRadius`
  * needs coordinates nothing supplies, and `visitedOnly` matches nothing, since
  * no property has been visited. A saved URL that carries one keeps it.
+ *
+ * Sorting is not here either: it is not a filter, so it sits beside the results
+ * (components/sort-menu.tsx). Applying the panel keeps the order in use.
  */
 
 type Option = { value: string; label: string };
@@ -361,10 +364,6 @@ function FilterPanel({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         </div>
-
-        <div className="border-t border-slate-200 pt-5">
-          <SelectField label={msg('Sort By')} options={optionsOf('sortBy')} {...bind('sortBy')} />
-        </div>
       </div>
 
       <div className="flex items-center gap-3 border-t border-slate-200 bg-white px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:rounded-b-2xl sm:px-6">
@@ -372,7 +371,7 @@ function FilterPanel({ onClose }: { onClose: () => void }) {
           type="button"
           variant="ghost"
           onClick={() => setDraft(clearDraft(draft))}
-          disabled={picked === 0 && !draft.sortBy}
+          disabled={picked === 0}
           className="h-12 min-w-0 shrink whitespace-normal px-3 leading-tight text-slate-700"
         >
           <Tr>Clear all</Tr>
