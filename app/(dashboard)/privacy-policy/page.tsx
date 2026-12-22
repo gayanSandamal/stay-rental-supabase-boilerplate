@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { LegalPage, LegalSection } from '@/components/legal-page';
 import { LEGAL } from '@/lib/legal';
+import { gtmContainerId } from '@/lib/analytics/gtm';
+import { CookieSettingsLink } from '@/components/cookie-settings-link';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://easyrent.lk';
 
@@ -251,25 +253,46 @@ export default function PrivacyPolicyPage() {
       <LegalSection id="cookies" n={next()} title="Cookies and analytics">
         <ul>
           <li>
-            <strong>Essential cookies</strong> keep you signed in and secure. The Service does
-            not work properly without them.
+            <strong>Essential cookies</strong> keep you signed in and secure, and remember your
+            language and your cookie choice. The Service does not work properly without them, so
+            they do not need your consent.
           </li>
           <li>
-            <strong>Analytics</strong> — on the public website we use Google Analytics through
-            Google Tag Manager, which sets cookies (such as <code>_ga</code>) to measure how the
-            site is used: pages visited, searches and filters, listing views and contact taps,
-            and where visitors come from. We remove phone numbers from search terms before they
-            are sent. Google processes this data under its own terms. We also use Vercel Web
-            Analytics, which does not use cookies.
+            <strong>Analytics cookies — only if you agree.</strong> On the public website we use
+            Google Analytics through Google Tag Manager. When you first visit we ask whether you
+            accept analytics cookies. If you accept, Google Analytics sets cookies (such as{' '}
+            <code>_ga</code>) to measure how the site is used: pages visited, searches and
+            filters, listing views and contact taps, and where visitors come from. If you choose
+            &ldquo;Essential only&rdquo;, or have not answered yet, no analytics cookies are set;
+            Google Tag Manager still sends Google basic, cookieless signals (such as the page and
+            the time of the visit) that do not identify your browser across visits. We remove
+            phone numbers from search terms before anything is sent. Google processes this data
+            under its own terms.
           </li>
+          <li>
+            We also use Vercel Web Analytics, which does not use cookies.
+          </li>
+          <li>We do not use advertising cookies.</li>
         </ul>
         <p>
-          You can block or delete cookies in your browser settings, and you can opt out of Google
-          Analytics on every site with Google&rsquo;s browser add-on at{' '}
+          You can change your choice at any time
+          {gtmContainerId() ? (
+            <>
+              {' '}here —{' '}
+              <CookieSettingsLink className="font-semibold text-teal-700 underline" /> — or with
+              the same link in the site footer
+            </>
+          ) : (
+            <> with <strong>Cookie settings</strong> in the site footer</>
+          )}
+          ; choosing &ldquo;Essential only&rdquo; also deletes the analytics cookies
+          already set. We ask again after six months. You can also block or delete cookies in
+          your browser settings, or opt out of Google Analytics on every site with Google&rsquo;s
+          browser add-on at{' '}
           <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">
             tools.google.com/dlpage/gaoptout
           </a>
-          . Blocking analytics does not affect your use of the Service.
+          . Refusing analytics does not affect your use of the Service.
         </p>
       </LegalSection>
 

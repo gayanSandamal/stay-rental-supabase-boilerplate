@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LEGAL } from '@/lib/legal';
+import { gtmContainerId } from '@/lib/analytics/gtm';
+import { CookieSettingsLink } from '@/components/cookie-settings-link';
 import { PageNav } from '@/components/navigation/page-nav';
 import { HOME } from '@/lib/navigation/sections';
 
@@ -99,6 +101,12 @@ export function LegalPage({
             <Link href="/safety" className="text-teal-700 hover:underline">
               <Tr>Renting safely</Tr>
             </Link>
+            {gtmContainerId() && (
+              <>
+                {' · '}
+                <CookieSettingsLink className="text-teal-700 hover:underline" />
+              </>
+            )}
           </p>
         </footer>
       </div>

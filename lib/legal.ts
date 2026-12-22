@@ -44,5 +44,5 @@ export const LEGAL = {
    * misstates when the terms changed, which is the one thing it is for.
    * Bump it only when the substance of either document changes.
    */
-  effectiveDate: '4 December 2026',
+  effectiveDate: '23 December 2026',
 } as const;
