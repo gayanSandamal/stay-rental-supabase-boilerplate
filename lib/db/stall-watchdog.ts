@@ -6,11 +6,15 @@
  * Vercel killed them at 60s. Postgres and every other instance were healthy,
  * and postgres-js's 2s `idle_timeout` never fired, so the stall was inside that
  * instance. With `max: 1` one stuck connection stalls every query on it. Same
- * shape as 2026-09-12 and 2026-11-05. The trigger is still unproven: the
- * driver, pooler and settings survived ~3,000 rounds of local stress.
+ * shape as 2026-09-12 and 2026-11-05.
+ *
+ * WHAT THE LOG LINES SAY SO FAR (2026-12-22): four stalls in an hour, each
+ * `no_reply`, each with 3 to 6 queries waiting. NOT caused by the driver
+ * pipelining: measured on the wire through Supavisor, this app never has two
+ * queries unanswered on one connection, so `max_pipeline` changes nothing.
  *
  * WHAT THIS DOES. Every query drizzle runs gets a timer. If it has not
- * answered after STALL_MS, the connection pool is replaced with a fresh one and
+ * answered in time, the connection pool is replaced with a fresh one and
  * the old one destroyed, which rejects everything stuck on it. A read is then
  * retried once on the fresh pool. A write is not, because nobody can know
  * whether it was applied. Either way the request ends in seconds, not at 60.
@@ -28,6 +32,12 @@ import type { Sql } from 'postgres';
 
 /** Healthy queries here take milliseconds. Twenty-second ones were seen only while the DB was starved. */
 export const STALL_MS = 10_000;
+/**
+ * First try for a read that can simply be run again. Short, because the visitor
+ * is waiting and a second attempt costs milliseconds. The second attempt gets
+ * the full STALL_MS, so a database that is slow rather than silent still answers.
+ */
+export const READ_STALL_MS = 4_000;
 /** A transaction holds one connection for several statements, so it gets longer. */
 export const TRANSACTION_STALL_MS = 25_000;
 /** A timer this late means the event loop was blocked, not the socket. */
@@ -42,9 +52,12 @@ export class QueryStalledError extends Error {
 
 /** Reads are safe to run twice. Anything else might already have been applied. */
 export function isRetryableRead(query: string): boolean {
-  const q = query.trimStart().toLowerCase();
+  // Names out first. The words below are also column names: `"updated_at"` made
+  // the first version refuse almost every query this app runs, so no stalled
+  // page was ever retried (seen live, 2026-12-22).
+  const q = query.replace(/"[^"]*"/g, ' ').trimStart().toLowerCase();
   if (!/^(select|with)\b/.test(q)) return false;
-  return !/\b(insert|update|delete|merge|for\s+update|for\s+share|nextval|setval|pg_advisory)/.test(q);
+  return !/\b(insert|update|delete|merge|share|nextval|setval|pg_(try_)?advisory\w*)\b/.test(q);
 }
 
 type Log = (message: string, detail: Record<string, unknown>) => void;
@@ -52,6 +65,7 @@ type Log = (message: string, detail: Record<string, unknown>) => void;
 interface WatchdogOptions {
   create: () => Sql;
   stallMs?: number;
+  readStallMs?: number;
   transactionStallMs?: number;
   log?: Log;
   now?: () => number;
@@ -63,6 +77,7 @@ interface WatchdogOptions {
  */
 export function watchedClient(opts: WatchdogOptions) {
   const stallMs = opts.stallMs ?? STALL_MS;
+  const readStallMs = opts.readStallMs ?? READ_STALL_MS;
   const txStallMs = opts.transactionStallMs ?? TRANSACTION_STALL_MS;
   const log: Log = opts.log ?? ((m, d) => console.error(m, d));
   const now = opts.now ?? Date.now;
@@ -128,10 +143,11 @@ export function watchedClient(opts: WatchdogOptions) {
   }
 
   async function run<T>(query: string, work: (c: Sql) => Promise<T>): Promise<T> {
+    if (!isRetryableRead(query)) return guard(query, stallMs, work);
     try {
-      return await guard(query, stallMs, work);
+      return await guard(query, readStallMs, work);
     } catch (error) {
-      if (!(error instanceof QueryStalledError) || !isRetryableRead(query)) throw error;
+      if (!(error instanceof QueryStalledError)) throw error;
       return guard(query, stallMs, work);
     }
   }

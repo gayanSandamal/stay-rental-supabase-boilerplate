@@ -45,6 +45,7 @@ describe('watchedClient', () => {
         return p;
       },
       stallMs: 1_000,
+      readStallMs: 1_000,
       transactionStallMs: 3_000,
       log,
     });
@@ -80,6 +81,25 @@ describe('watchedClient', () => {
     const [, detail] = log.mock.calls[0];
     expect(detail).toMatchObject({ cause: 'no_reply', sql: 'select * from listings where id = $1' });
     expect(JSON.stringify(detail)).not.toContain('46');
+  });
+
+  it('gives a read a short first try and a long second one', async () => {
+    hangNext = [true, true, false];
+    const c = watchedClient({
+      create: () => {
+        const p = fakePool(`p${pools.length}`, { hang: hangNext[pools.length] ?? false });
+        pools.push(p);
+        return p;
+      },
+      log,
+    });
+    const settled = expect(Promise.resolve(c.unsafe('select "updated_at" from "a"'))).rejects.toBeInstanceOf(QueryStalledError);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(pools).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(pools).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    await settled;
   });
 
   it('never retries a write, and fails it fast instead of at the platform limit', async () => {
@@ -121,6 +141,7 @@ describe('watchedClient', () => {
         return p;
       },
       stallMs: 1_000,
+      readStallMs: 1_000,
       log,
       now: () => t,
     });
@@ -148,12 +169,21 @@ describe('isRetryableRead', () => {
   it('retries plain reads only', () => {
     expect(isRetryableRead('select * from listings')).toBe(true);
     expect(isRetryableRead('  WITH x as (select 1) select * from x')).toBe(true);
+    // What drizzle really sends. Column names are not statements.
+    expect(
+      isRetryableRead(
+        'select "listings"."id", "listings"."updated_at", "u"."deleted_at", "x"."update" from "listings" where "listings"."id" = $1 limit $2'
+      )
+    ).toBe(true);
+    expect(isRetryableRead('select updated_at, deleted_at from users')).toBe(true);
     for (const q of [
       'insert into a values (1)',
       'update a set b = 1',
       'delete from a',
       'with d as (delete from a returning *) select * from d',
       'select * from a for update',
+      'select "id", "updated_at" from "a" for share',
+      'with "d" as (update "a" set "b" = 1 returning *) select * from "d"',
       "select nextval('s')",
       'select pg_advisory_xact_lock(1)',
     ]) {
