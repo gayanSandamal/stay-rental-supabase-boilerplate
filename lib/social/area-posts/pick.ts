@@ -2,6 +2,7 @@
  * Choosing the four listings a roundup shows. Pure — the query lives in run.ts.
  */
 
+import { broadPropertyType } from '@/lib/listings/property-types';
 import type { RoundupArea } from './areas';
 
 export const LISTINGS_PER_POST = 4;
@@ -84,7 +85,7 @@ export function inArea(area: RoundupArea, city: string): boolean {
 }
 
 export function isEligible(area: RoundupArea, c: Candidate): boolean {
-  const type = norm(c.propertyType ?? '');
+  const type = broadPropertyType(c.propertyType);
   return (
     inArea(area, c.city) &&
     (type === 'house' || type === 'apartment') &&
@@ -117,7 +118,7 @@ export function rankCandidates(
 
 /** `4BR House` · `Studio Apartment`. */
 export function homeLabel(card: Pick<RoundupCard, 'bedrooms' | 'propertyType'>): string {
-  const type = norm(card.propertyType) === 'apartment' ? 'Apartment' : 'House';
+  const type = broadPropertyType(card.propertyType) === 'apartment' ? 'Apartment' : 'House';
   return card.bedrooms > 0 ? `${card.bedrooms}BR ${type}` : `Studio ${type}`;
 }
 

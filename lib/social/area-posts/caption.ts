@@ -17,6 +17,7 @@
  * line. "Listing your property is free" stays, because it is true on every tier.
  */
 
+import { broadPropertyType } from '@/lib/listings/property-types';
 import { CITIES } from '@/lib/intake/parser/gazetteer';
 import type { RoundupArea } from './areas';
 import { headlineFor } from './headline';
@@ -50,7 +51,7 @@ export function sinhalaCity(city: string): string {
 
 /** `කාමර 3ක නිවසක්` · `ස්ටුඩියෝ ඇපාර්ට්මන්ට් එකක්`. */
 export function sinhalaHomeLabel(card: Pick<RoundupCard, 'bedrooms' | 'propertyType'>): string {
-  const apartment = card.propertyType.trim().toLowerCase() === 'apartment';
+  const apartment = broadPropertyType(card.propertyType) === 'apartment';
   if (card.bedrooms <= 0) return apartment ? 'ස්ටුඩියෝ ඇපාර්ට්මන්ට් එකක්' : 'ස්ටුඩියෝ නිවසක්';
   return apartment ? `කාමර ${card.bedrooms}ක ඇපාර්ට්මන්ට් එකක්` : `කාමර ${card.bedrooms}ක නිවසක්`;
 }

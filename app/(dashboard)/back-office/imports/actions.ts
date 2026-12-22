@@ -27,6 +27,7 @@ import {
   waiveImportConsent,
 } from '@/lib/imports/consent';
 import { parseKeyMoney } from '@/lib/listings/upfront';
+import { isStoredPropertyType } from '@/lib/listings/property-types';
 import { parseRent } from '@/lib/listings/rent';
 import {
   cleanExtraPhones,
@@ -763,9 +764,7 @@ function mergeParsedFromForm(base: ParsedIntake, formData: FormData): ParsedInta
     title: text('title')?.slice(0, 200) ?? null,
     description: text('description'),
     propertyType:
-      propertyType === 'house' || propertyType === 'apartment' || propertyType === 'room'
-        ? propertyType
-        : null,
+      isStoredPropertyType(propertyType) ? propertyType : null,
     address: text('address'),
     city: text('city'),
     district: text('district'),

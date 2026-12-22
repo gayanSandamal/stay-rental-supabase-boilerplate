@@ -1,3 +1,4 @@
+import { propertyTypeLabel } from '@/lib/listings/property-types';
 import { utilityLabel } from '@/lib/listings/display';
 import { publisherDisplayName } from '@/lib/publisher-name';
 import { getListingById, getUser, getUserWithLandlord } from '@/lib/db/queries';
@@ -503,7 +504,7 @@ export default async function ListingDetailPage({
                   <span className="text-gray-700">
                     <Tr>Type</Tr>:{' '}
                     {listing.propertyType ? (
-                      <Tr>{listing.propertyType.charAt(0).toUpperCase() + listing.propertyType.slice(1)}</Tr>
+                      <Tr>{propertyTypeLabel(listing.propertyType)}</Tr>
                     ) : (
                       'N/A'
                     )}

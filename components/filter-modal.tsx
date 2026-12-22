@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import {
   BedDouble,
-  Building,
+  BedSingle,
   Building2,
   Cctv,
   ChevronDown,
@@ -13,12 +13,14 @@ import {
   Droplet,
   Fence,
   Home,
-  Hotel,
+  Layers,
   Loader2,
   PawPrint,
   ShieldCheck,
+  Sofa,
   SquareParking,
   UserRoundCheck,
+  Warehouse,
   Wifi,
   X,
   Zap,
@@ -68,8 +70,10 @@ const TYPE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   house: Home,
   apartment: Building2,
   room: DoorOpen,
-  villa: Hotel,
-  townhouse: Building,
+  annex: Warehouse,
+  floor: Layers,
+  studio: Sofa,
+  boarding: BedSingle,
 };
 
 const RENT_PRESETS = [

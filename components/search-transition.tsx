@@ -11,7 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTr } from '@/lib/i18n/client';
 
 /**
@@ -23,8 +23,8 @@ import { useTr } from '@/lib/i18n/client';
  * are ready. Nothing said a search was running, so it read as broken. Routing
  * them through one `useTransition` gives the page something to show.
  *
- * Pages without the provider (/rentals/[area] shares the grid) fall back to a
- * plain navigation and behave as before.
+ * The provider sits in the (dashboard) layout, above the header, because the
+ * header's search box changes these results too.
  */
 interface SearchTransition {
   isPending: boolean;
@@ -46,8 +46,19 @@ export function useSearchTransition(): SearchTransition {
 
 export function SearchTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
   const resultsRef = useRef<HTMLDivElement>(null);
+  /** A search from another page starts at the top of the results page. */
+  const toTop = useRef(false);
+
+  // Done here, not with the router's own `scroll`: that left the new page at
+  // the old page's scroll position (seen live, 2026-12-22).
+  useEffect(() => {
+    if (!toTop.current) return;
+    toTop.current = false;
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const navigate = useCallback<SearchTransition['navigate']>(
     (url, o) => {
@@ -58,12 +69,13 @@ export function SearchTransitionProvider({ children }: { children: ReactNode }) 
         const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         el.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
       }
+      toTop.current = pathname !== '/listings';
       startTransition(() => {
         if (o?.replace) router.replace(url, { scroll: false });
         else router.push(url, { scroll: false });
       });
     },
-    [router]
+    [router, pathname]
   );
 
   return <Context.Provider value={{ isPending, navigate, resultsRef }}>{children}</Context.Provider>;

@@ -25,6 +25,7 @@
  * postponing the prerendered shell (it touches no cookies).
  */
 
+import { broadPropertyType } from '@/lib/listings/property-types';
 import { sql } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import { MIN_COMPARABLES_FOR_RENT } from '@/lib/analytics/comparables';
@@ -100,8 +101,8 @@ export function computeAreaStats(
 
   const typeCounts = { house: 0, apartment: 0, room: 0 };
   for (const r of mine) {
-    const t = (r.propertyType ?? '').toLowerCase();
-    if (t === 'house' || t === 'apartment' || t === 'room') typeCounts[t]++;
+    const t = broadPropertyType(r.propertyType);
+    if (t) typeCounts[t]++;
   }
   const ranked = (Object.entries(typeCounts) as Array<[keyof typeof typeCounts, number]>).sort(
     (a, b) => b[1] - a[1]

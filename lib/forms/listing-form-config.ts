@@ -2,6 +2,7 @@ import { FormConfig } from '@/components/form-builder';
 import { UPFRONT_OPTIONS } from '@/lib/listings/upfront';
 import { DISTRICTS } from '@/lib/intake/parser/gazetteer';
 
+import { STORED_TYPE_OPTIONS } from '@/lib/listings/property-types';
 import { msg } from '@/lib/i18n/msg';
 // Single source for the "temporary rental" copy, reused by the create/edit form,
 // the filter form, the listing card, and the detail page — never restated, so the
@@ -49,11 +50,7 @@ export const listingFormConfig: FormConfig = {
       name: 'propertyType',
       label: msg('Property Type'),
       type: 'select',
-      options: [
-        { label: msg('House'), value: 'house' },
-        { label: msg('Apartment'), value: 'apartment' },
-        { label: msg('Room'), value: 'room' },
-      ],
+      options: STORED_TYPE_OPTIONS,
       required: true,
     },
 
@@ -89,7 +86,7 @@ export const listingFormConfig: FormConfig = {
       showIf: {
         field: 'propertyType',
         operator: 'in',
-        value: ['house', 'apartment'],
+        value: ['house', 'annex', 'apartment', 'studio'],
       },
     },
 
@@ -337,7 +334,7 @@ export const listingFormConfig: FormConfig = {
       showIf: {
         field: 'propertyType',
         operator: 'in',
-        value: ['house', 'apartment'],
+        value: ['house', 'annex', 'apartment', 'studio'],
       },
     },
     {
@@ -349,7 +346,7 @@ export const listingFormConfig: FormConfig = {
       showIf: {
         field: 'propertyType',
         operator: 'in',
-        value: ['house', 'apartment'],
+        value: ['house', 'annex', 'apartment', 'studio'],
       },
     },
     {
@@ -361,7 +358,7 @@ export const listingFormConfig: FormConfig = {
       showIf: {
         field: 'propertyType',
         operator: 'in',
-        value: ['house', 'apartment'],
+        value: ['house', 'annex', 'apartment', 'studio'],
       },
     },
     {
@@ -373,7 +370,7 @@ export const listingFormConfig: FormConfig = {
       showIf: {
         field: 'propertyType',
         operator: 'in',
-        value: ['house', 'apartment'],
+        value: ['house', 'annex', 'apartment', 'studio'],
       },
     },
 

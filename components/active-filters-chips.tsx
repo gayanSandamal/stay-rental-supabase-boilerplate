@@ -7,6 +7,7 @@ import { useSearchTransition } from '@/components/search-transition';
 
 import { Tr, useTr } from '@/lib/i18n/client';
 import { msg } from '@/lib/i18n/msg';
+import { propertyTypeLabel } from '@/lib/listings/property-types';
 import { utilityLabel } from '@/lib/listings/display';
 import { TEMPORARY_RENTAL_LABEL } from '@/lib/forms/listing-form-config';
 
@@ -33,7 +34,7 @@ export function ActiveFiltersChips() {
         case 'district':
           return tr('District: {value}', { value });
         case 'propertyType':
-          return tr(cap(value));
+          return tr(propertyTypeLabel(value));
         case 'bedrooms':
           return value === '1' ? tr('1 bedroom') : tr('{n} bedrooms', { n: value === '5' ? '5+' : value });
         case 'bathrooms':

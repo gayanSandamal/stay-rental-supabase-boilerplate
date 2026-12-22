@@ -2,6 +2,7 @@ import { FormConfig } from '@/components/form-builder';
 import { CITY_NAMES, DISTRICTS } from '@/lib/intake/parser/gazetteer';
 import { TEMPORARY_RENTAL_LABEL, TEMPORARY_RENTAL_HELP_TEXT } from '@/lib/forms/listing-form-config';
 
+import { FILTER_TYPE_OPTIONS } from '@/lib/listings/property-types';
 import { msg } from '@/lib/i18n/msg';
 export const filterFormConfig: FormConfig = {
   title: msg('Filter Listings'),
@@ -65,11 +66,7 @@ export const filterFormConfig: FormConfig = {
       type: 'select',
       options: [
         { label: msg('Any Type'), value: '' },
-        { label: msg('House'), value: 'house' },
-        { label: msg('Apartment'), value: 'apartment' },
-        { label: msg('Room'), value: 'room' },
-        { label: msg('Villa'), value: 'villa' },
-        { label: msg('Townhouse'), value: 'townhouse' },
+        ...FILTER_TYPE_OPTIONS,
       ],
     },
     {
