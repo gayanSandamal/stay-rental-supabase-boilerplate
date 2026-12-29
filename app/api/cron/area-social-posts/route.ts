@@ -23,7 +23,12 @@ import { isSlotKey, slotKeyFor } from '@/lib/social/area-posts/areas';
 export const dynamic = 'force-dynamic';
 // Instagram polls each container for up to 20s, and the collage render is a
 // few seconds on a cold instance.
-export const maxDuration = 120;
+//
+// 300, the most Hobby allows. At 120 a normal run took 100-118s, and the ones
+// that ran over were killed after posting but before the post ids were saved,
+// so the :30 retry posted the same carousel again (five times, 2026-12-23 to
+// 12-29).
+export const maxDuration = 300;
 
 export async function GET(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
@@ -46,7 +51,7 @@ export async function GET(request: NextRequest) {
     const { runAreaRoundup, prepareSlot } = await import('@/lib/social/area-posts/run');
     if (request.nextUrl.searchParams.get('prepare') === '1') {
       const force = request.nextUrl.searchParams.get('force') === '1';
-      return NextResponse.json({ ok: true, slotKey, prepared: await prepareSlot(slotKey, { force, deadline: Date.now() + 100_000 }) });
+      return NextResponse.json({ ok: true, slotKey, prepared: await prepareSlot(slotKey, { force, deadline: Date.now() + 240_000 }) });
     }
     const outcome = await runAreaRoundup(slotKey);
     const failed = outcome.status === 'failed' || outcome.tiktokDraft?.status === 'failed';

@@ -7,8 +7,8 @@ import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import { listings, socialAreaPosts, type SocialAreaPost } from '@/lib/db/schema';
 import { publishablePhotos } from '@/lib/social/images';
-import { AREAS } from './areas';
-import { featureChips, RECENT_POSTS_WINDOW, type Candidate, type FeatureSource, type RoundupCard } from './pick';
+import { AREAS, slotIndex } from './areas';
+import { featureChips, SHOWN_HISTORY_SLOTS, type Candidate, type FeatureSource, type RoundupCard } from './pick';
 
 const listingColumns = {
   id: true,
@@ -83,15 +83,20 @@ export async function loadAreaCandidates(): Promise<CandidateWithCover[]> {
   return rows.map(toCandidate);
 }
 
-/** Listing ids shown in the last few roundups, excluding this slot's own row. */
-export async function recentlyShownIds(slotKey: string): Promise<Set<number>> {
+/** The latest slot each listing appeared in, excluding this slot's own row. */
+export async function lastShownSlots(slotKey: string): Promise<Map<number, number>> {
   const rows = await db
-    .select({ listingIds: socialAreaPosts.listingIds })
+    .select({ slotKey: socialAreaPosts.slotKey, listingIds: socialAreaPosts.listingIds })
     .from(socialAreaPosts)
     .where(ne(socialAreaPosts.slotKey, slotKey))
-    .orderBy(desc(socialAreaPosts.createdAt))
-    .limit(RECENT_POSTS_WINDOW);
-  return new Set(rows.flatMap((r) => parseIds(r.listingIds)));
+    .orderBy(desc(socialAreaPosts.slotKey))
+    .limit(SHOWN_HISTORY_SLOTS);
+  const last = new Map<number, number>();
+  for (const r of rows) {
+    const at = slotIndex(r.slotKey);
+    for (const id of parseIds(r.listingIds)) last.set(id, Math.max(at, last.get(id) ?? at));
+  }
+  return last;
 }
 
 export function parseIds(raw: string): number[] {

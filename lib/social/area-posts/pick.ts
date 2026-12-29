@@ -10,8 +10,8 @@ export const LISTINGS_PER_POST = 4;
 export const MIN_RENT_LKR = 40_000;
 /** A tile needs a cover; three photos is the floor for an advert worth showing. */
 export const MIN_PHOTOS = 3;
-/** Listings shown in any of the last this-many posts are held back. */
-export const RECENT_POSTS_WINDOW = 6;
+/** How many past slots count as history when choosing what has waited longest. */
+export const SHOWN_HISTORY_SLOTS = 120;
 
 export interface Candidate {
   id: number;
@@ -96,21 +96,28 @@ export function isEligible(area: RoundupArea, c: Candidate): boolean {
 }
 
 /**
- * Eligible listings, best first: anything not shown recently before anything
- * that was, then newest first. Recently shown listings are a fallback rather
- * than excluded outright, so a thin area still fills four tiles.
+ * Eligible listings, best first: never shown (newest first), then the ones
+ * shown longest ago. Shown listings are a fallback rather than excluded
+ * outright, so a thin area still fills four tiles.
+ *
+ * Ordering by HOW LONG ago matters: "shown in the last six slots, yes or no"
+ * made every area alternate between its newest eight homes forever.
+ *
+ * `lastShown` maps a listing id to the slot it last appeared in, as any number
+ * that grows with time.
  */
 export function rankCandidates(
   area: RoundupArea,
   candidates: Candidate[],
-  recentlyShown: ReadonlySet<number>
+  lastShown: ReadonlyMap<number, number>
 ): Candidate[] {
   const time = (c: Candidate) => c.publishedAt?.getTime() ?? 0;
+  const shown = (c: Candidate) => lastShown.get(c.id) ?? -1;
   return candidates
     .filter((c) => isEligible(area, c))
     .sort(
       (a, b) =>
-        Number(recentlyShown.has(a.id)) - Number(recentlyShown.has(b.id)) ||
+        shown(a) - shown(b) ||
         time(b) - time(a) ||
         b.id - a.id
     );

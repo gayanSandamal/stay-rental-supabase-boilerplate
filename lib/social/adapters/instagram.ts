@@ -15,7 +15,7 @@
 
 import { isInstagramConfigured, socialConfig } from '../config';
 import { DRY_RUN_ID_PREFIX } from '../types';
-import type { MetricsResult, PublishResult, SocialAdapter, SocialPostInput } from '../types';
+import type { MetricsResult, PublishResult, RecentPostsResult, SocialAdapter, SocialPostInput } from '../types';
 import {
   graphGet,
   graphInsightValue,
@@ -168,6 +168,22 @@ async function publish(input: SocialPostInput): Promise<PublishResult> {
   };
 }
 
+async function recentPosts(): Promise<RecentPostsResult> {
+  const res = await graphGet<{
+    data?: Array<{ id: string; caption?: string; permalink?: string; timestamp: string }>;
+  }>(`${socialConfig.instagramAccountId}/media`, { fields: 'id,caption,permalink,timestamp', limit: '15' });
+  if (!res.ok) return { ok: false, error: res.error.message };
+  return {
+    ok: true,
+    posts: (res.data.data ?? []).map((m) => ({
+      id: m.id,
+      caption: m.caption ?? '',
+      permalink: m.permalink,
+      createdAt: new Date(m.timestamp),
+    })),
+  };
+}
+
 async function remove(): Promise<boolean> {
   // Instagram exposes no delete endpoint. Returning false is the honest answer
   // and makes the ops UI show "remove this by hand" instead of claiming success.
@@ -198,5 +214,6 @@ export const instagramAdapter: SocialAdapter = {
   supportsRemove: false,
   publish,
   remove,
+  recentPosts,
   metrics,
 };

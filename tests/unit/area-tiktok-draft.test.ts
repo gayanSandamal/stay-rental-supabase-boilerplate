@@ -126,7 +126,7 @@ describe('TikTok drafts', () => {
     h.slot.mockResolvedValue(slot({ status: 'failed' }));
     expect((await run.draftToTikTok('2026-12-22-pm')).status).toBe('skipped');
     h.slot.mockResolvedValue(slot());
-    expect((await run.draftToTikTok('2026-12-22-pm', Date.now() - 90_000)).status).toBe('skipped');
+    expect((await run.draftToTikTok('2026-12-22-pm', Date.now() - 200_000)).status).toBe('skipped');
     expect(calls).toHaveLength(0);
   });
 });
