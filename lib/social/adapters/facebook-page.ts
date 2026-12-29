@@ -12,7 +12,7 @@
 
 import { isFacebookPageConfigured, socialConfig } from '../config';
 import { DRY_RUN_ID_PREFIX } from '../types';
-import type { MetricsResult, PublishResult, SocialAdapter, SocialPostInput } from '../types';
+import type { MetricsResult, PublishResult, RecentPostsResult, SocialAdapter, SocialPostInput } from '../types';
 import {
   graphDelete,
   graphGet,
@@ -114,6 +114,27 @@ async function publish(input: SocialPostInput): Promise<PublishResult> {
   return { ok: true, remotePostId: post.data.id, permalink: url ?? undefined };
 }
 
+async function recentPosts(): Promise<RecentPostsResult> {
+  const res = await graphGet<{
+    data?: Array<{ id: string; message?: string; permalink_url?: string; created_time: string }>;
+  }>(`${socialConfig.facebookPageId}/published_posts`, {
+    fields: 'id,message,permalink_url,created_time',
+    limit: '15',
+  });
+  if (!res.ok) return { ok: false, error: res.error.message };
+  const publicPageRef = await resolveFacebookPublicPageRef({ network: true });
+  return {
+    ok: true,
+    posts: (res.data.data ?? []).map((p) => ({
+      id: p.id,
+      caption: p.message ?? '',
+      permalink:
+        facebookPostUrl({ permalink: p.permalink_url ?? null, remotePostId: p.id, publicPageRef }) ?? undefined,
+      createdAt: new Date(p.created_time),
+    })),
+  };
+}
+
 async function remove(remotePostId: string): Promise<boolean> {
   if (!isFacebookPageConfigured()) {
     console.log(`[social:dry-run] facebook_page delete ${remotePostId}`);
@@ -175,5 +196,6 @@ export const facebookPageAdapter: SocialAdapter = {
   supportsRemove: true,
   publish,
   remove,
+  recentPosts,
   metrics,
 };

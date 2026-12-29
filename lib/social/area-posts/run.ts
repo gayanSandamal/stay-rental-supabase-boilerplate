@@ -4,7 +4,9 @@
  * Called by /api/cron/area-social-posts at 06:30 and 17:30 Colombo time, and
  * again half an hour later to retry anything that failed. Safe to call any
  * number of times for one slot: `social_area_posts.slot_key` is UNIQUE, a
- * platform that already has a post id is never posted to again, and a retry
+ * platform's post id is saved the moment it publishes and it is never posted to
+ * again, a retry first looks on the platform for a post an earlier run made but
+ * did not live to record, and a retry
  * reuses the slot's original listings so Facebook and Instagram always show
  * the same collage.
  *
@@ -40,9 +42,9 @@ import { isDryRunPost, type SocialAdapter } from '@/lib/social/types';
 import { AREAS, areasInOrderFor, layoutFor, nextSlotKeys, type RoundupArea } from './areas';
 import { facebookCaption, instagramCaption, tiktokCaption, tiktokTitle, type CaptionInput } from './caption';
 export { type CaptionInput } from './caption';
-import { cardsForIds, findSlot, loadAreaCandidates, parseIds, parsePicks, recentlyShownIds, type PhotoPicks } from './data';
+import { cardsForIds, findSlot, loadAreaCandidates, parseIds, parsePicks, lastShownSlots, type PhotoPicks } from './data';
 import { choosePhotos, scorePhotos } from './photo-scenes';
-import { inArea, LISTINGS_PER_POST, rankCandidates, type RoundupCard } from './pick';
+import { inArea, listingCode, LISTINGS_PER_POST, rankCandidates, type RoundupCard } from './pick';
 
 /** A claim older than this belongs to a run that died; the next tick may take it. */
 const STALE_CLAIM_MS = 10 * 60 * 1000;
@@ -108,8 +110,12 @@ interface Selection {
   picks: PhotoPicks;
 }
 
-/** Listings examined per area before giving up on it. */
-const MAX_EXAMINED = 12;
+/**
+ * Listings examined per area before giving up on it. High because homes with
+ * unusable photos are never shown, so they stay at the front of the ranking;
+ * their verdicts are cached, so passing over them again is cheap.
+ */
+const MAX_EXAMINED = 40;
 
 export class OutOfTimeError extends Error {}
 
@@ -121,10 +127,10 @@ export class OutOfTimeError extends Error {}
  * the classifications it made are cached, and the next run finishes the job.
  */
 async function selectFresh(slotKey: string, deadline = Date.now() + 60_000): Promise<Selection | null> {
-  const [candidates, recent] = [await loadAreaCandidates(), await recentlyShownIds(slotKey)];
+  const [candidates, lastShown] = [await loadAreaCandidates(), await lastShownSlots(slotKey)];
   const byId = new Map(candidates.map((c) => [c.id, c]));
   for (const area of areasInOrderFor(slotKey)) {
-    const ranked = rankCandidates(area, candidates, recent);
+    const ranked = rankCandidates(area, candidates, lastShown);
     if (ranked.length < LISTINGS_PER_POST) continue;
     const picks: PhotoPicks = {};
     const ids: number[] = [];
@@ -203,9 +209,9 @@ export async function prepareSlot(slotKey: string, opts: { force?: boolean; dead
 /** Best-effort: a failure here must never fail the post that is due now. */
 async function prepareAhead(slotKey: string, startedAt: number): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
-  // The route allows 120s; keep the photo checks well inside it, whatever
+  // The route allows 300s; keep the photo checks well inside it, whatever
   // publishing and the TikTok draft have already used.
-  const deadline = Math.min(Date.now() + 50_000, startedAt + 100_000);
+  const deadline = Math.min(Date.now() + 50_000, startedAt + 240_000);
   for (const key of nextSlotKeys(slotKey, PREPARE_AHEAD)) {
     try {
       out[key] = await prepareSlot(key, { deadline });
@@ -290,6 +296,44 @@ async function publishTo(
   }
 }
 
+/** A post this old belongs to an earlier slot, never to this one's first attempt. */
+const SAME_SLOT_MS = 6 * 60 * 60 * 1000;
+
+/** Errors after which the platform may have published anyway. */
+const MAYBE_PUBLISHED_RE = /time(d )?\s?out|abort|fetch failed|network|empty response|HTTP 5\d\d|unknown error|could not check/i;
+
+/**
+ * Publish on a retry, unless an earlier attempt already did.
+ *
+ * A run can die, or Graph can time out, after the post is up and before we
+ * have its id. So look for a recent post naming all of this slot's listings
+ * and adopt it. If the platform will not say, and the earlier attempt may have
+ * got through, do NOT post: a missed slot is better than a visible duplicate.
+ */
+async function publishOnRetry(
+  adapter: SocialAdapter,
+  previous: SocialAreaPost,
+  listingIds: number[],
+  publish: () => Promise<PlatformResult>
+): Promise<PlatformResult> {
+  if (!adapter.recentPosts || !adapter.isConfigured()) return publish();
+  const recent = await adapter.recentPosts().catch((err) => ({
+    ok: false as const,
+    error: err instanceof Error ? err.message : String(err),
+  }));
+  if (recent.ok) {
+    const codes = listingIds.map((id) => new RegExp(`${listingCode(id)}(?!\\d)`));
+    const found = recent.posts.find(
+      (p) => Date.now() - p.createdAt.getTime() < SAME_SLOT_MS && codes.every((c) => c.test(p.caption))
+    );
+    return found ? { ok: true, postId: found.id, permalink: found.permalink, already: true } : publish();
+  }
+  const maybePublished = previous.status === 'claimed' || MAYBE_PUBLISHED_RE.test(previous.error ?? '');
+  return maybePublished
+    ? { ok: false, error: `could not check for an earlier post, so not posting again (${recent.error})` }
+    : publish();
+}
+
 export async function runAreaRoundup(slotKey: string): Promise<RoundupOutcome> {
   const startedAt = Date.now();
   const outcome = await runSlot(slotKey);
@@ -307,8 +351,8 @@ export async function runAreaRoundup(slotKey: string): Promise<RoundupOutcome> {
   return { ...outcome, ...(tiktokDraft ? { tiktokDraft } : {}), prepared };
 }
 
-/** A draft takes up to ~45s; past this, leave it for the :30 run. */
-const DRAFT_START_LIMIT_MS = 70_000;
+/** A draft can take up to ~110s of the route's 300; past this, leave it for the :30 run. */
+const DRAFT_START_LIMIT_MS = 180_000;
 
 /**
  * Send a slot that is out on Facebook/Instagram to the TikTok inbox. Runs on
@@ -417,24 +461,36 @@ async function runSlot(slotKey: string): Promise<RoundupOutcome> {
   const landing = captionInput.areaUrl ?? `${baseUrl().replace(/\/+$/, '')}/listings`;
 
   const platforms: Partial<Record<Platform, PlatformResult>> = {};
-  const set: Partial<typeof socialAreaPosts.$inferInsert> = {};
+  // Saved at once, not with the final status: a run killed in between would
+  // leave a live post nobody knows about, and the retry would post it again.
+  const save = (set: Partial<typeof socialAreaPosts.$inferInsert>) =>
+    db.update(socialAreaPosts).set({ ...set, updatedAt: new Date() }).where(eq(socialAreaPosts.id, row.id));
+  const send = (adapter: SocialAdapter, caption: string) => {
+    const publish = () => publishTo(adapter, caption, imageUrls, landing, cards[0].id);
+    const isRetry = existing !== null && existing.status !== 'prepared';
+    return isRetry ? publishOnRetry(adapter, existing, listingIds, publish) : publish();
+  };
 
   if (isFeatureEnabled('socialPublishFacebookPage')) {
     platforms.facebook = row.facebookPostId
       ? { ok: true, postId: row.facebookPostId, already: true }
-      : await publishTo(facebookPageAdapter, facebookCaption(captionInput), imageUrls, landing, cards[0].id);
+      : await send(facebookPageAdapter, facebookCaption(captionInput));
     if (platforms.facebook.ok && !row.facebookPostId) {
-      set.facebookPostId = platforms.facebook.postId;
-      set.facebookPermalink = platforms.facebook.permalink ?? null;
+      await save({
+        facebookPostId: platforms.facebook.postId,
+        facebookPermalink: platforms.facebook.permalink ?? null,
+      });
     }
   }
   if (isFeatureEnabled('socialPublishInstagram')) {
     platforms.instagram = row.instagramPostId
       ? { ok: true, postId: row.instagramPostId, already: true }
-      : await publishTo(instagramAdapter, instagramCaption(captionInput), imageUrls, landing, cards[0].id);
+      : await send(instagramAdapter, instagramCaption(captionInput));
     if (platforms.instagram.ok && !row.instagramPostId) {
-      set.instagramPostId = platforms.instagram.postId;
-      set.instagramPermalink = platforms.instagram.permalink ?? null;
+      await save({
+        instagramPostId: platforms.instagram.postId,
+        instagramPermalink: platforms.instagram.permalink ?? null,
+      });
     }
   }
 
@@ -450,10 +506,7 @@ async function runSlot(slotKey: string): Promise<RoundupOutcome> {
           .map(([p, r]) => `${p}: ${r.error}`)
           .join(' | ') || null;
 
-  await db
-    .update(socialAreaPosts)
-    .set({ ...set, status, error, updatedAt: new Date() })
-    .where(eq(socialAreaPosts.id, row.id));
+  await save({ status, error });
 
   return {
     status,

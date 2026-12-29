@@ -87,6 +87,15 @@ export type MetricsResult =
   | { ok: true; views: number }
   | { ok: false; error: string; permanent?: boolean };
 
+export interface RecentPost {
+  id: string;
+  caption: string;
+  permalink?: string;
+  createdAt: Date;
+}
+
+export type RecentPostsResult = { ok: true; posts: RecentPost[] } | { ok: false; error: string };
+
 export interface SocialAdapter {
   readonly platform: SocialPlatform;
   /**
@@ -102,6 +111,12 @@ export interface SocialAdapter {
   readonly supportsRemove: boolean;
   publish(input: SocialPostInput): Promise<PublishResult>;
   remove(remotePostId: string): Promise<boolean>;
+  /**
+   * The account's newest posts with their captions, or an error if they could
+   * not be read. For a caller retrying after a run that may have published
+   * without recording it — see lib/social/area-posts/run.ts.
+   */
+  recentPosts?(): Promise<RecentPostsResult>;
   /**
    * How many views the platform reports for a post. Optional: Facebook Groups
    * have no API at all, so the absence of this method is the honest way to say

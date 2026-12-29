@@ -87,23 +87,38 @@ describe('picking listings', () => {
         { ...base, id: 6, rent: null },
         { ...base, id: 7, photoCount: 1 },
       ],
-      new Set()
+      new Map()
     );
     expect(ranked.map((c) => c.id).sort()).toEqual([1, 2]);
   });
 
-  it('puts recently shown homes last, newest first otherwise', () => {
-    const m = area('malabe');
+  it('puts never-shown homes first, then the ones shown longest ago', () => {
     const ranked = rankCandidates(
-      m,
+      area('malabe'),
       [
         { ...base, id: 1, publishedAt: new Date('2026-12-10') },
         { ...base, id: 2, publishedAt: new Date('2026-12-01') },
         { ...base, id: 3, publishedAt: new Date('2026-12-15') },
+        { ...base, id: 4, publishedAt: new Date('2026-12-14') },
       ],
-      new Set([3])
+      new Map([
+        [3, 50],
+        [4, 44],
+      ])
     );
-    expect(ranked.map((c) => c.id)).toEqual([1, 2, 3]);
+    expect(ranked.map((c) => c.id)).toEqual([1, 2, 4, 3]);
+  });
+
+  it('works through a whole area before repeating a home', () => {
+    const homes = Array.from({ length: 12 }, (_, i) => ({ ...base, id: i + 1 }));
+    const shown = new Map<number, number>();
+    const sets = [0, 6, 12, 18].map((slot) => {
+      const ids = rankCandidates(area('malabe'), homes, shown).slice(0, 4).map((c) => c.id);
+      ids.forEach((id) => shown.set(id, slot));
+      return ids;
+    });
+    expect(new Set(sets.slice(0, 3).flat()).size).toBe(12);
+    expect(sets[3].sort()).toEqual(sets[0].sort());
   });
 
   it('labels a home', () => {
